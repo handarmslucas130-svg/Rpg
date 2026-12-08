@@ -1,0 +1,31 @@
+fase,ordem,nome,arquivo,linha_celula,coluna_celula,linha_folha,coluna_folha
+E,1,Orc Berserker,E/01_orc-berserker.png,4,1,1,1
+E,2,Minotauro,E/02_minotauro.png,4,4,1,2
+D,3,Gigante de Gelo,D/03_gigante-de-gelo.png,5,5,1,3
+D,4,Rainha Aranha,D/04_rainha-aranha.png,2,4,1,4
+C,5,Colosso de Pedra,C/05_colosso-de-pedra.png,1,4,1,5
+C,6,Golem de Lava,C/06_golem-de-lava.png,3,1,2,1
+C,7,Mago das Trevas,C/07_mago-das-trevas.png,2,5,2,2
+B,8,Cavaleiro Espectral,B/08_cavaleiro-espectral.png,2,3,2,3
+B,9,Espectro Guerreiro,B/09_espectro-guerreiro.png,4,2,2,4
+B,10,Serpente Colossal,B/10_serpente-colossal.png,3,2,2,5
+A,11,Arqueiro Demoníaco,A/11_arqueiro-demoniaco.png,4,5,3,1
+A,12,Elemental de Gelo,A/12_elemental-de-gelo.png,5,1,3,2
+A,13,Kraken,A/13_kraken.png,4,3,3,3
+A,14,Senhor das Bestas,A/14_senhor-das-bestas.png,5,3,3,4
+S,15,Titã Gigante,S/15_tita-gigante.png,2,2,3,5
+S,16,Guardião do Templo,S/16_guardiao-do-templo.png,5,2,4,1
+S,17,Senhor das Chamas,S/17_senhor-das-chamas.png,6,1,4,2
+S,18,Hidra Infernal,S/18_hidra-infernal.png,3,3,4,3
+Nacional,19,Rei Demônio,Nacional/19_rei-demonio.png,1,1,4,4
+Nacional,20,Vampiro Supremo,Nacional/20_vampiro-supremo.png,6,3,4,5
+Nacional,21,Vidente Proibido,Nacional/21_vidente-proibido.png,5,4,5,1
+Nacional,22,Deusa da Guerra,Nacional/22_deusa-da-guerra.png,1,5,5,2
+Monarca,23,Senhor do Caos,Monarca/23_senhor-do-caos.png,2,1,5,3
+Monarca,24,Anjo Caído,Monarca/24_anjo-caido.png,3,4,5,4
+Monarca,25,Guardião Celestial,Monarca/25_guardiao-celestial.png,6,2,5,5
+Monarca,26,Dragão Negro,Monarca/26_dragao-negro.png,3,5,6,1
+Monarca,27,Dragão Ancião,Monarca/27_dragao-anciao.png,1,2,6,2
+Monarca,28,Lich Supremo,Monarca/28_lich-supremo.png,1,3,6,3
+Monarca,29,Sustento da Morte,Monarca/29_sustento-da-morte.png,6,4,6,4
+Monarca,30,Monarca do Abismo,Monarca/30_monarca-do-abismo.png,6,5,6,5

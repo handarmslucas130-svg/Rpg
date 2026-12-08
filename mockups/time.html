@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sombra do Monarca — Mock: tela Time</title>
+<style>
+  :root{
+    --bg:#07050c; --panel:rgba(18,13,30,.82);
+    --line:rgba(157,107,255,.22);
+    --violet:#9d6bff; --gold:#e0b45c;
+    --text:#ece8f6; --muted:#9a90b4;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0; background:radial-gradient(900px 620px at 50% 10%, #1b1230 0%, #07050c 70%);
+    color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:16px;
+  }
+
+  /* ---------- moldura do aparelho (escala para caber na janela) ---------- */
+  .device{
+    zoom:var(--z,1);
+    width:390px; height:844px; border-radius:38px; padding:10px; flex:0 0 auto;
+    background:linear-gradient(180deg,#2a2140,#120d1e);
+    box-shadow:0 30px 80px rgba(0,0,0,.65), 0 0 0 1px rgba(157,107,255,.18);
+  }
+  .screen{
+    position:relative; width:100%; height:100%; border-radius:30px; overflow:hidden;
+    background:#0a0712; display:flex; flex-direction:column;
+  }
+  .screen::before{
+    content:""; position:absolute; inset:0;
+    background:url("/assets/scenes/bg_E_caverna.jpg") center 20%/cover no-repeat;
+    filter:blur(2px) brightness(.34) saturate(.8); transform:scale(1.08);
+  }
+  .screen::after{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:
+      radial-gradient(120% 55% at 50% 0%, rgba(157,107,255,.18), transparent 62%),
+      linear-gradient(180deg, rgba(7,5,12,.62) 0%, rgba(7,5,12,.28) 34%, rgba(7,5,12,.94) 100%);
+  }
+  .layer{position:relative; z-index:2; display:flex; flex-direction:column; height:100%; padding-bottom:0}
+
+  /* ---------- barra superior ---------- */
+  .topbar{display:flex; align-items:center; gap:10px; padding:13px 16px 4px}
+  .icon-btn{
+    width:30px; height:30px; border-radius:10px; display:grid; place-items:center;
+    background:rgba(20,15,34,.75); border:1px solid var(--line); font-size:14px;
+  }
+  .topbar h1{
+    margin:0; font-size:13px; letter-spacing:.26em; font-weight:800; text-transform:uppercase;
+    flex:1; text-align:center; color:#fff; text-shadow:0 0 18px rgba(157,107,255,.55);
+  }
+  .gold{
+    display:flex; align-items:center; gap:5px; padding:5px 9px 5px 6px; border-radius:999px;
+    background:rgba(20,15,34,.8); border:1px solid rgba(224,180,92,.32); font-size:11px; font-weight:700;
+  }
+  .gold img{width:14px; height:14px; object-fit:contain}
+  .gold span{color:var(--gold)}
+
+  /* ---------- poder ---------- */
+  .power{padding:4px 16px 10px; text-align:center}
+  .power .label{font-size:9px; letter-spacing:.22em; color:var(--muted); font-weight:700}
+  .power .value{
+    font-size:32px; font-weight:850; line-height:1.02; letter-spacing:-.5px;
+    background:linear-gradient(100deg,#fff 5%,#c8a6ff 45%,var(--violet) 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .power .delta{font-size:9.5px; color:#7fe0a8; font-weight:700}
+
+  /* ---------- cartas do time ---------- */
+  .team{
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px;
+    padding:0 16px; max-width:346px; width:100%; margin:0 auto;
+  }
+  .slot{position:relative; border-radius:14px; isolation:isolate; overflow:hidden}
+  .slot .card{width:100%; display:block; aspect-ratio:720/1000; object-fit:cover}
+  .slot::after{
+    content:""; position:absolute; inset:0; border-radius:14px; pointer-events:none;
+    box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.10), 0 8px 20px rgba(0,0,0,.5);
+  }
+  .slot.lendario::after{box-shadow:inset 0 0 0 1.5px rgba(242,179,61,.55), 0 8px 22px rgba(242,179,61,.14)}
+  .slot.epico::after{box-shadow:inset 0 0 0 1.5px rgba(168,85,247,.5), 0 8px 22px rgba(168,85,247,.14)}
+  .slot.raro::after{box-shadow:inset 0 0 0 1.5px rgba(74,155,255,.45), 0 8px 22px rgba(74,155,255,.12)}
+  .lv{
+    position:absolute; left:7px; top:7px; z-index:3; font-size:9.5px; font-weight:800;
+    padding:2px 6px; border-radius:7px; background:rgba(9,6,16,.82);
+    border:1px solid rgba(255,255,255,.14);
+  }
+  .lv b{color:var(--gold)}
+  .lock{
+    position:absolute; right:7px; top:7px; z-index:3; width:18px; height:18px; border-radius:6px;
+    display:grid; place-items:center; font-size:9px; background:rgba(9,6,16,.8);
+    border:1px solid rgba(255,255,255,.14); color:#cfc6e6;
+  }
+
+  /* ---------- sinergias ---------- */
+  .sec{padding:12px 16px 0; display:flex; align-items:baseline; justify-content:space-between}
+  .sec h2{margin:0; font-size:9px; letter-spacing:.2em; color:var(--muted); font-weight:800}
+  .sec .hint{font-size:9px; color:#8f86a8}
+  .synergies{display:flex; flex-direction:column; gap:6px; padding:6px 16px 0}
+  .syn{
+    display:flex; align-items:center; gap:9px; padding:7px 10px; border-radius:12px;
+    background:linear-gradient(100deg, rgba(107,63,212,.30), rgba(20,15,34,.75));
+    border:1px solid rgba(157,107,255,.34);
+  }
+  .syn .dot{width:5px; height:5px; border-radius:50%; background:#a98bff; box-shadow:0 0 10px #a98bff}
+  .syn .name{flex:1; font-size:11px; font-weight:700}
+  .syn .name small{display:block; font-weight:600; color:var(--muted); font-size:9px}
+  .syn .val{font-size:10.5px; font-weight:800; color:#a98bff}
+  .syn.off{background:rgba(20,15,34,.55); border-color:rgba(255,255,255,.08)}
+  .syn.off .val{color:#6f6689}
+
+  /* ---------- status do time ---------- */
+  .stats{
+    margin:10px 16px 0; padding:9px 10px; border-radius:13px; display:grid;
+    grid-template-columns:repeat(4,1fr); gap:4px; background:var(--panel);
+    border:1px solid rgba(255,255,255,.07); backdrop-filter:blur(6px);
+  }
+  .stat{text-align:center}
+  .stat .k{font-size:8px; letter-spacing:.14em; color:var(--muted); font-weight:700}
+  .stat .v{font-size:12.5px; font-weight:800; margin-top:1px}
+
+  /* ---------- navegação ---------- */
+  .spacer{flex:1; min-height:6px}
+  .nav{
+    display:grid; grid-template-columns:repeat(5,1fr); align-items:end; gap:2px;
+    padding:8px 8px 12px; background:linear-gradient(180deg, rgba(9,6,16,.15), rgba(9,6,16,.95) 45%);
+    border-top:1px solid rgba(255,255,255,.06);
+  }
+  .tab{display:flex; flex-direction:column; align-items:center; gap:3px; color:#6f6689; font-size:8px; font-weight:700}
+  .tab img{width:19px; height:19px; object-fit:contain; opacity:.4; filter:grayscale(1)}
+  .tab.active{color:#dcd3ff}
+  .tab.active img{opacity:1; filter:drop-shadow(0 0 8px rgba(157,107,255,.85))}
+
+  .caption{font-size:11px; color:#6f6689; letter-spacing:.04em}
+  .caption b{color:#a98bff}
+
+  /* ---------- modo exportação: só a tela, sem moldura ---------- */
+  body.bare{padding:0; gap:0; background:#0a0712; display:block; overflow:hidden}
+  body.bare .device{border-radius:0; padding:0; box-shadow:none; background:none; margin:0}
+  body.bare .screen{border-radius:0}
+  body.bare .caption{display:none}
+</style>
+</head>
+<body>
+
+<div class="device">
+  <div class="screen">
+    <div class="layer">
+
+      <div class="topbar">
+        <div class="icon-btn">‹</div>
+        <h1>Time</h1>
+        <div class="gold"><img src="/assets/icons/ic_gold.png" alt=""><span>1.284.500</span></div>
+      </div>
+
+      <div class="power">
+        <div class="label">PODER DO TIME</div>
+        <div class="value">12.480</div>
+        <div class="delta">▲ 1.240 esta semana</div>
+      </div>
+
+      <div class="team">
+        <div class="slot lendario">
+          <div class="lv">Nv. <b>24</b></div><div class="lock">⚔</div>
+          <img class="card" src="/assets/cards/01_sable.png" alt="Sable">
+        </div>
+        <div class="slot lendario">
+          <div class="lv">Nv. <b>22</b></div><div class="lock">⚔</div>
+          <img class="card" src="/assets/cards/08_noctis.png" alt="Noctis">
+        </div>
+        <div class="slot epico">
+          <div class="lv">Nv. <b>21</b></div><div class="lock">⚔</div>
+          <img class="card" src="/assets/cards/02_seraphine.png" alt="Seraphine">
+        </div>
+        <div class="slot epico">
+          <div class="lv">Nv. <b>19</b></div><div class="lock">⚔</div>
+          <img class="card" src="/assets/cards/03_bjorn.png" alt="Bjorn">
+        </div>
+      </div>
+
+      <div class="sec">
+        <h2>SINERGIAS</h2>
+        <div class="hint">1 de 6 ativa</div>
+      </div>
+      <div class="synergies">
+        <div class="syn">
+          <span class="dot"></span>
+          <div class="name">Sable + Noctis<small>Sombras gêmeas · 2 Lendários</small></div>
+          <div class="val">+15% dano</div>
+        </div>
+        <div class="syn off">
+          <span class="dot"></span>
+          <div class="name">Falta 1 Épico de cura<small>Troque Bjorn por Aurelia</small></div>
+          <div class="val">bloqueada</div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="k">ATK</div><div class="v">1.860</div></div>
+        <div class="stat"><div class="k">VIDA</div><div class="v">24,1 mil</div></div>
+        <div class="stat"><div class="k">DEF</div><div class="v">1.420</div></div>
+        <div class="stat"><div class="k">VEL</div><div class="v">+18%</div></div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <div class="nav">
+        <div class="tab"><img src="/assets/icons/ic_shield.png" alt="">Base</div>
+        <div class="tab active"><img src="/assets/icons/ic_sword.png" alt="">Time</div>
+        <div class="tab"><img src="/assets/icons/ic_key.png" alt="">Dungeons</div>
+        <div class="tab"><img src="/assets/icons/ic_gem.png" alt="">Upgrades</div>
+        <div class="tab"><img src="/assets/icons/ic_magic.png" alt="">Sombras</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="caption"><b>mock</b> · tela Time · dados de exemplo · 390 × 844</div>
+
+<script>
+  const device = document.querySelector('.device');
+  const params = new URLSearchParams(location.search);
+  const size = params.get('size');           // ex.: ?size=1080x2340
+  const bare = params.has('bare') || !!size; // sem moldura, só a tela
+  const BASE_W = 390, BASE_H = 844;
+
+  function fit(){
+    if (bare){
+      document.body.classList.add('bare');
+      // largura do alvo manda na escala; altura do layout acompanha a janela
+      const z = (window.innerWidth || BASE_W) / BASE_W;
+      device.style.setProperty('--z', z.toFixed(4));
+      device.style.height = Math.round((window.innerHeight || BASE_H) / z) + 'px';
+      return;
+    }
+    const z = Math.min(1, (window.innerHeight - 70) / BASE_H, (window.innerWidth - 40) / BASE_W);
+    device.style.setProperty('--z', z.toFixed(3));
+  }
+  fit(); addEventListener('resize', fit);
+</script>
+</body>
+</html>

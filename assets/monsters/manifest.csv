@@ -1,0 +1,101 @@
+fase,ordem,nome,arquivo,linha_folha,coluna_folha
+E,1,Rei Humildade,E/01_rei-humildade.png,1,1
+E,2,Dragão Ancião,E/02_dragao-anciao.png,1,2
+E,3,Lich Supremo,E/03_lich-supremo.png,1,3
+E,4,Colosso de Pedra,E/04_colosso-de-pedra.png,1,4
+E,5,Deusa da Guerra,E/05_deusa-da-guerra.png,1,5
+E,6,Sombra de Crepúsculo,E/06_sombra-de-crepusculo.png,1,6
+E,7,Troll Gigante,E/07_troll-gigante.png,1,7
+E,8,Cavaleiro Espectral,E/08_cavaleiro-espectral.png,1,8
+E,9,Rainha Aranha,E/09_rainha-aranha.png,1,9
+E,10,Mago dos Trevos,E/10_mago-dos-trevos.png,1,10
+E,11,Sombra de Gelo,E/11_sombra-de-gelo.png,2,1
+E,12,Serpente Colossal,E/12_serpente-colossal.png,2,2
+D,13,Hydra Infernal,D/13_hydra-infernal.png,2,3
+D,14,Anjo Caído,D/14_anjo-caido.png,2,4
+D,15,Dragão Negro,D/15_dragao-negro.png,2,5
+D,16,Rei Devorador,D/16_rei-devorador.png,2,6
+D,17,Esqueleto Guerreiro,D/17_esqueleto-guerreiro.png,2,7
+D,18,Monstro,D/18_monstro.png,2,8
+D,19,Minotauro,D/19_minotauro.png,2,9
+D,20,Arqueiro Mortífero,D/20_arqueiro-mortifero.png,2,10
+D,21,Elemental do Fogo,D/21_elemental-do-fogo.png,3,1
+D,22,Guardião de Pedra,D/22_guardiao-de-pedra.png,3,2
+D,23,Senhor das Kengas,D/23_senhor-das-kengas.png,3,3
+D,24,Símbolo Proibido,D/24_simbolo-proibido.png,3,4
+C,25,Gigante de Gelo,C/25_gigante-de-gelo.png,3,5
+C,26,Demônio dos Chifres,C/26_demonio-dos-chifres.png,3,6
+C,27,Cavaleiro Divino,C/27_cavaleiro-divino.png,3,7
+C,28,Vampiro Sombrio,C/28_vampiro-sombrio.png,3,8
+C,29,Escorpião da Morte,C/29_escorpiao-da-morte.png,3,9
+C,30,Monstro do Pântano,C/30_monstro-do-pantano.png,3,10
+C,31,Sol das Sombras,C/31_sol-das-sombras.png,4,1
+C,32,Dragão de Sangue,C/32_dragao-de-sangue.png,4,2
+C,33,Guerreiro Orc,C/33_guerreiro-orc.png,4,3
+C,34,Behemoth,C/34_behemoth.png,4,4
+C,35,Inquisidor Sombrio,C/35_inquisidor-sombrio.png,4,5
+C,36,Mago Sombrio,C/36_mago-sombrio.png,4,6
+C,37,Cérbero Vermelho,C/37_cerbero-vermelho.png,4,7
+C,38,Fênix Esmeralda,C/38_fenix-esmeralda.png,4,8
+B,39,Yeti de Gelo,B/39_yeti-de-gelo.png,4,9
+B,40,Lorde Vampiro,B/40_lorde-vampiro.png,4,10
+B,41,Rainha das Fadas,B/41_rainha-das-fadas.png,5,1
+B,42,General Sombrio,B/42_general-sombrio.png,5,2
+B,43,Abominação,B/43_abominacao.png,5,3
+B,44,Rei Vermim,B/44_rei-vermim.png,5,4
+B,45,Colosso de Ferro,B/45_colosso-de-ferro.png,5,5
+B,46,Cavaleiro da Morte,B/46_cavaleiro-da-morte.png,5,6
+B,47,Esfinge Alada,B/47_esfinge-alada.png,5,7
+B,48,Rei Orc,B/48_rei-orc.png,5,8
+B,49,Serpente do Abismo,B/49_serpente-do-abismo.png,5,9
+B,50,Sentinela Mala,B/50_sentinela-mala.png,5,10
+B,51,Guardião da Cripta,B/51_guardiao-da-cripta.png,6,1
+B,52,Golem de Cristal,B/52_golem-de-cristal.png,6,2
+A,53,Ceifador de Almas,A/53_ceifador-de-almas.png,6,3
+A,54,Necromante Sanguinário,A/54_necromante-sanguinario.png,6,4
+A,55,Guerreiro das Sombras,A/55_guerreiro-das-sombras.png,6,5
+A,56,Mitico,A/56_monstro-56.png,6,6
+A,57,Carniçal Ardorol,A/57_carnical-ardorol.png,6,7
+A,58,Súcubo Real,A/58_sucubo-real.png,6,8
+A,59,Elfo Macabro,A/59_elfo-macabro.png,6,9
+A,60,Deus da Guerra Caído,A/60_deus-da-guerra-caido.png,6,10
+A,61,Dragão Esmeralda,A/61_dragao-esmeralda.png,7,1
+A,62,Aranha Fundo do Solo,A/62_aranha-fundo-do-solo.png,7,2
+A,63,Gigante de Planta,A/63_gigante-de-planta.png,7,3
+A,64,Espírito Vingativo,A/64_espirito-vingativo.png,7,4
+A,65,Morte dos Monstros,A/65_morte-dos-monstros.png,7,5
+A,66,Besta de Lava,A/66_besta-de-lava.png,7,6
+A,67,Guaxinim de Ouro,A/67_guaxinim-de-ouro.png,7,7
+A,68,Guiverne do Abismo,A/68_guiverne-do-abismo.png,7,8
+S,69,Senhor das Matas,S/69_senhor-das-matas.png,7,9
+S,70,Sacerdote de Fogo,S/70_sacerdote-de-fogo.png,7,10
+S,71,Sombra de Mineral,S/71_sombra-de-mineral.png,8,1
+S,72,Rei Lagarto,S/72_rei-lagarto.png,8,2
+S,73,Basilísco Ancião,S/73_basilisco-anciao.png,8,3
+S,74,Hydra Sombria,S/74_hydra-sombria.png,8,4
+S,75,Lorde Demônio,S/75_lorde-demonio.png,8,5
+S,76,Monstro,S/76_monstro-76.png,8,6
+S,77,Centauro Gigantesco,S/77_centauro-gigantesco.png,8,7
+S,78,Colosso de Aço,S/78_colosso-de-aco.png,8,8
+S,79,Dragão Celestial,S/79_dragao-celestial.png,8,9
+S,80,Guardião de Portão,S/80_guardiao-de-portao.png,8,10
+S,81,Demônio de Sangue,S/81_demonio-de-sangue.png,9,1
+S,82,Horta de Gelo,S/82_horta-de-gelo.png,9,2
+S,83,Guerreiro de Ferro,S/83_guerreiro-de-ferro.png,9,3
+S,84,Golem de Marro,S/84_golem-de-marro.png,9,4
+Nacional,85,Bruxa das Trevas,Nacional/85_bruxa-das-trevas.png,9,5
+Nacional,86,Senhor dos Lobos,Nacional/86_senhor-dos-lobos.png,9,6
+Nacional,87,Medivoro,Nacional/87_medivoro.png,9,7
+Nacional,88,Lantis de Pedra,Nacional/88_lantis-de-pedra.png,9,8
+Nacional,89,Duende de Fogo,Nacional/89_duende-de-fogo.png,9,9
+Nacional,90,Espectro Monarca,Nacional/90_espectro-monarca.png,9,10
+Nacional,91,Rei de Gelo,Nacional/91_rei-de-gelo.png,10,1
+Nacional,92,Imperatriz dos Ventos,Nacional/92_imperatriz-dos-ventos.png,10,2
+Nacional,93,Colosso Sombrio,Nacional/93_colosso-sombrio.png,10,3
+Nacional,94,Deus de Pedra,Nacional/94_deus-de-pedra.png,10,4
+Monarca,95,Besta Divina,Monarca/95_besta-divina.png,10,5
+Monarca,96,Dragão da Apocalipse,Monarca/96_dragao-da-apocalipse.png,10,6
+Monarca,97,Guardião do Trono,Monarca/97_guardiao-do-trono.png,10,7
+Monarca,98,Senhor Supremo,Monarca/98_senhor-supremo.png,10,8
+Monarca,99,Imperator Sombrio,Monarca/99_imperator-sombrio.png,10,9
+Monarca,100,Deus Monarca,Monarca/100_deus-monarca.png,10,10

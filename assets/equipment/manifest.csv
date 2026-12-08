@@ -1,0 +1,31 @@
+folha,tipo,raridade,ordem,nome,arquivo,linha,coluna
+_sources/equipment/amuleto.png,Amuleto,Comum,1,Amuleto Rachado,amuleto/01_amuleto-rachado.png,1,1
+_sources/equipment/amuleto.png,Amuleto,Incomum,2,Amuleto de Prata,amuleto/02_amuleto-de-prata.png,1,2
+_sources/equipment/amuleto.png,Amuleto,Raro,3,Amuleto do Caçador,amuleto/03_amuleto-do-cacador.png,1,3
+_sources/equipment/amuleto.png,Amuleto,Épico,4,Amuleto do Monarca,amuleto/04_amuleto-do-monarca.png,1,4
+_sources/equipment/amuleto.png,Amuleto,Lendário,5,Amuleto do Vazio,amuleto/05_amuleto-do-vazio.png,1,5
+_sources/equipment/anel.png,Anel,Comum,6,Anel de Cobre,anel/06_anel-de-cobre.png,1,1
+_sources/equipment/anel.png,Anel,Incomum,7,Anel de Ferro,anel/07_anel-de-ferro.png,1,2
+_sources/equipment/anel.png,Anel,Raro,8,Anel Rúnico,anel/08_anel-runico.png,1,3
+_sources/equipment/anel.png,Anel,Épico,9,Anel da Ruína,anel/09_anel-da-ruina.png,1,4
+_sources/equipment/anel.png,Anel,Lendário,10,Anel Soberano,anel/10_anel-soberano.png,1,5
+_sources/equipment/elmo.png,Elmo,Comum,11,Capuz de Couro,elmo/11_capuz-de-couro.png,1,1
+_sources/equipment/elmo.png,Elmo,Incomum,12,Elmo de Aço,elmo/12_elmo-de-aco.png,1,2
+_sources/equipment/elmo.png,Elmo,Raro,13,Elmo Rúnico,elmo/13_elmo-runico.png,1,3
+_sources/equipment/elmo.png,Elmo,Épico,14,Elmo do Abismo,elmo/14_elmo-do-abismo.png,1,4
+_sources/equipment/elmo.png,Elmo,Lendário,15,Coroa do Monarca,elmo/15_coroa-do-monarca.png,1,5
+_sources/equipment/peitoral.png,Peitoral,Comum,16,Peitoral de Couro,peitoral/16_peitoral-de-couro.png,1,1
+_sources/equipment/peitoral.png,Peitoral,Incomum,17,Peitoral de Malha,peitoral/17_peitoral-de-malha.png,1,2
+_sources/equipment/peitoral.png,Peitoral,Raro,18,Peitoral Rúnico,peitoral/18_peitoral-runico.png,1,3
+_sources/equipment/peitoral.png,Peitoral,Épico,19,Peitoral do Carrasco,peitoral/19_peitoral-do-carrasco.png,1,4
+_sources/equipment/peitoral.png,Peitoral,Lendário,20,Peitoral do Vazio,peitoral/20_peitoral-do-vazio.png,1,5
+_sources/equipment/botas.png,Botas,Comum,21,Botas Gastas,botas/21_botas-gastas.png,1,1
+_sources/equipment/botas.png,Botas,Incomum,22,Botas de Couro,botas/22_botas-de-couro.png,1,2
+_sources/equipment/botas.png,Botas,Raro,23,Botas Rúnicas,botas/23_botas-runicas.png,1,3
+_sources/equipment/botas.png,Botas,Épico,24,Botas do Crepúsculo,botas/24_botas-do-crepusculo.png,1,4
+_sources/equipment/botas.png,Botas,Lendário,25,Botas do Vento,botas/25_botas-do-vento.png,1,5
+_sources/equipment/cinto.png,Cinto,Comum,26,Cinto Simples,cinto/26_cinto-simples.png,1,1
+_sources/equipment/cinto.png,Cinto,Incomum,27,Cinto de Couro,cinto/27_cinto-de-couro.png,1,2
+_sources/equipment/cinto.png,Cinto,Raro,28,Cinto Rúnico,cinto/28_cinto-runico.png,1,3
+_sources/equipment/cinto.png,Cinto,Épico,29,Cinto do Caos,cinto/29_cinto-do-caos.png,1,4
+_sources/equipment/cinto.png,Cinto,Lendário,30,Cinto do Monarca,cinto/30_cinto-do-monarca.png,1,5

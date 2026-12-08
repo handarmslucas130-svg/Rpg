@@ -1,0 +1,41 @@
+folha,tipo,raridade,ordem,nome,arquivo,linha,coluna
+_sources/weapons/espada.png,Espada,Comum,1,Espada Enferrujada,espada/01_espada-enferrujada.png,1,1
+_sources/weapons/espada.png,Espada,Incomum,2,Espada de Aço,espada/02_espada-de-aco.png,1,2
+_sources/weapons/espada.png,Espada,Raro,3,Lâmina Rúnica,espada/03_lamina-runica.png,1,3
+_sources/weapons/espada.png,Espada,Épico,4,Espada do Carrasco,espada/04_espada-do-carrasco.png,1,4
+_sources/weapons/espada.png,Espada,Lendário,5,Lâmina do Monarca,espada/05_lamina-do-monarca.png,1,5
+_sources/weapons/adaga.png,Adaga,Comum,6,Adaga Simples,adaga/06_adaga-simples.png,1,1
+_sources/weapons/adaga.png,Adaga,Incomum,7,Adaga Gêmea,adaga/07_adaga-gemea.png,1,2
+_sources/weapons/adaga.png,Adaga,Raro,8,Adaga Sombria,adaga/08_adaga-sombria.png,1,3
+_sources/weapons/adaga.png,Adaga,Épico,9,Presas do Crepúsculo,adaga/09_presas-do-crepusculo.png,1,4
+_sources/weapons/adaga.png,Adaga,Lendário,10,Adagas do Vazio,adaga/10_adagas-do-vazio.png,1,5
+_sources/weapons/arco.png,Arco,Comum,11,Arco de Caça,arco/11_arco-de-caca.png,1,1
+_sources/weapons/arco.png,Arco,Incomum,12,Arco Reforçado,arco/12_arco-reforcado.png,1,2
+_sources/weapons/arco.png,Arco,Raro,13,Arco Élfico,arco/13_arco-elfico.png,1,3
+_sources/weapons/arco.png,Arco,Épico,14,Arco do Caçador,arco/14_arco-do-cacador.png,1,4
+_sources/weapons/arco.png,Arco,Lendário,15,Arco Celestial,arco/15_arco-celestial.png,1,5
+_sources/weapons/cajado.png,Cajado,Comum,16,Cajado de Madeira,cajado/16_cajado-de-madeira.png,1,1
+_sources/weapons/cajado.png,Cajado,Incomum,17,Cajado Rúnico,cajado/17_cajado-runico.png,1,2
+_sources/weapons/cajado.png,Cajado,Raro,18,Cetro Arcano,cajado/18_cetro-arcano.png,1,3
+_sources/weapons/cajado.png,Cajado,Épico,19,Cetro do Eclipse,cajado/19_cetro-do-eclipse.png,1,4
+_sources/weapons/cajado.png,Cajado,Lendário,20,Cetro da Aurora,cajado/20_cetro-da-aurora.png,1,5
+_sources/weapons/orbe.png,Orbe,Comum,21,Orbe de Vidro,orbe/21_orbe-de-vidro.png,1,1
+_sources/weapons/orbe.png,Orbe,Incomum,22,Grimório Simples,orbe/22_grimorio-simples.png,1,2
+_sources/weapons/orbe.png,Orbe,Raro,23,Orbe Arcano,orbe/23_orbe-arcano.png,1,3
+_sources/weapons/orbe.png,Orbe,Épico,24,Tomo Proibido,orbe/24_tomo-proibido.png,1,4
+_sources/weapons/orbe.png,Orbe,Lendário,25,Orbe do Abismo,orbe/25_orbe-do-abismo.png,1,5
+_sources/weapons/manopla.png,Manopla,Comum,26,Manopla de Couro,manopla/26_manopla-de-couro.png,1,1
+_sources/weapons/manopla.png,Manopla,Incomum,27,Manopla de Ferro,manopla/27_manopla-de-ferro.png,1,2
+_sources/weapons/manopla.png,Manopla,Raro,28,Manopla Espectral,manopla/28_manopla-espectral.png,1,3
+_sources/weapons/manopla.png,Manopla,Épico,29,Garras do Caos,manopla/29_garras-do-caos.png,1,4
+_sources/weapons/manopla.png,Manopla,Lendário,30,Punho do Titã,manopla/30_punho-do-tita.png,1,5
+_sources/weapons/martelo.png,Martelo,Comum,31,Martelo de Pedra,martelo/31_martelo-de-pedra.png,1,1
+_sources/weapons/martelo.png,Martelo,Incomum,32,Martelo de Guerra,martelo/32_martelo-de-guerra.png,1,2
+_sources/weapons/martelo.png,Martelo,Raro,33,Martelo Runado,martelo/33_martelo-runado.png,1,3
+_sources/weapons/martelo.png,Martelo,Épico,34,Martelo do Colosso,martelo/34_martelo-do-colosso.png,1,4
+_sources/weapons/martelo.png,Martelo,Lendário,35,Martelo do Juízo,martelo/35_martelo-do-juizo.png,1,5
+_sources/weapons/pistola.png,Pistola,Comum,36,Pistola Velha,pistola/36_pistola-velha.png,1,1
+_sources/weapons/pistola.png,Pistola,Incomum,37,Revólver de Ferro,pistola/37_revolver-de-ferro.png,1,2
+_sources/weapons/pistola.png,Pistola,Raro,38,Pistola Sombria,pistola/38_pistola-sombria.png,1,3
+_sources/weapons/pistola.png,Pistola,Épico,39,Revólver do Caos,pistola/39_revolver-do-caos.png,1,4
+_sources/weapons/pistola.png,Pistola,Lendário,40,Pistola do Monarca,pistola/40_pistola-do-monarca.png,1,5
