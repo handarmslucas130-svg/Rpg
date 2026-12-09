@@ -5,3 +5,4 @@ server.log
 server.pid
 .DS_Store
 Thumbs.db
+/freebuff-sites-build/

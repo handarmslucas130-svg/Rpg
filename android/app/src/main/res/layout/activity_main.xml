@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:background="#0B0B12">
+
+    <TextView
+        android:id="@+id/titleText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Sombra do Monarca"
+        android:textColor="#E8E8F0"
+        android:textSize="20sp"
+        android:gravity="center"
+        android:layout_marginBottom="8dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:layout_marginBottom="8dp">
+        <TextView android:id="@+id/lvlText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Nível 1" android:textColor="#FFD700" android:layout_marginEnd="16dp"/>
+        <TextView android:id="@+id/goldText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Ouro 0" android:textColor="#FFD700" android:layout_marginEnd="16dp"/>
+        <TextView android:id="@+id/powerText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Poder 0" android:textColor="#B388FF"/>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal"
+        android:gravity="center">
+
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <ImageView android:id="@+id/heroImg" android:layout_width="140dp" android:layout_height="140dp" android:src="@drawable/sable" android:contentDescription="Sable"/>
+            <ProgressBar android:id="@+id/heroHpBar" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="100" android:layout_marginTop="8dp"/>
+            <TextView android:id="@+id/heroHpText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="100 / 100" android:textColor="#4CAF50" android:textSize="12sp"/>
+        </LinearLayout>
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="VS" android:textColor="#888" android:textSize="18sp" android:layout_margin="8dp"/>
+
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <ImageView android:id="@+id/monImg" android:layout_width="140dp" android:layout_height="140dp" android:src="@drawable/mon1" android:contentDescription="Monstro"/>
+            <ProgressBar android:id="@+id/monHpBar" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="100" android:layout_marginTop="8dp"/>
+            <TextView android:id="@+id/monHpText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0 / 0" android:textColor="#F44336" android:textSize="12sp"/>
+            <TextView android:id="@+id/monName" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Monstro" android:textColor="#E8E8F0" android:textSize="12sp"/>
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:layout_marginTop="8dp">
+        <Button android:id="@+id/btnAtk" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Melhorar ATK" android:layout_marginEnd="4dp"/>
+        <Button android:id="@+id/btnHp" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Melhorar HP" android:layout_marginEnd="4dp"/>
+        <Button android:id="@+id/btnLvl" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Subir nível"/>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/logText"
+        android:layout_width="match_parent"
+        android:layout_height="80dp"
+        android:textColor="#AAAAAA"
+        android:textSize="11sp"
+        android:layout_marginTop="8dp"
+        android:scrollbars="vertical"/>
+</LinearLayout>
+PY

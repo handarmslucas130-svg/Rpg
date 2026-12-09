@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sombra do Monarca — Idle</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Sombra do Monarca</h1>
+  <div class="stats">
+    <span>Nível <b id="lvl">1</b></span>
+    <span>Ouro <b id="gold">0</b></span>
+    <span>Poder <b id="power">0</b></span>
+  </div>
+</header>
+<main>
+  <div id="dungeonSelect" class="dungeon-select">
+    <h2>Escolha a Dungeon</h2>
+    <div class="dungeon-grid" id="dungeonGrid"></div>
+  </div>
+  <section class="battle" id="battle" style="display:none">
+    <div class="hero">
+      <img id="heroImg" src="../assets/heroes/sable.png" alt="Sable">
+      <div class="bar"><div id="heroHpBar"></div></div>
+      <small id="heroHpText"></small>
+    </div>
+    <div class="vs">VS</div>
+    <div class="monster">
+      <img id="monImg" src="" alt="Monstro">
+      <div class="bar"><div id="monHpBar"></div></div>
+      <small id="monHpText"></small>
+      <small id="monName"></small>
+    </div>
+  </section>
+  <section class="upgrades" id="upgrades" style="display:none">
+    <button id="upAtk">Melhorar ATK (<span id="costAtk">10</span> ouro)</button>
+    <button id="upHp">Melhorar HP (<span id="costHp">10</span> ouro)</button>
+    <button id="upLvl">Subir nível (<span id="costLvl">50</span> ouro)</button>
+    <button id="backBtn">Voltar</button>
+  </section>
+  <section class="log" id="log"></section>
+</main>
+<script src="game.js"></script>
+</body>
+</html>
+PY

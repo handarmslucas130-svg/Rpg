@@ -1,0 +1,36 @@
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#0b0b12;color:#e8e8f0;min-height:100vh;padding:12px}
+header{text-align:center;margin-bottom:12px}
+header h1{font-size:20px;margin-bottom:6px}
+.stats{display:flex;gap:16px;justify-content:center;font-size:14px}
+.stats b{color:#ffd700}
+main{max-width:720px;margin:0 auto}
+.battle{display:flex;align-items:center;justify-content:space-around;gap:8px;margin:16px 0;position:relative}
+.hero,.monster{text-align:center;flex:1}
+.hero img,.monster img{width:120px;height:120px;object-fit:contain;image-rendering:pixelated}
+.hero img{animation:bob 2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.monster img.hit{animation:shake .3s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.vs{font-weight:700;opacity:.6}
+.bar{width:100%;height:12px;background:#222;border-radius:6px;overflow:hidden;margin-top:6px}
+.bar>div{height:100%;background:linear-gradient(90deg,#4caf50,#8bc34a);width:100%;transition:width .3s ease}
+.monster .bar>div{background:linear-gradient(90deg,#f44336,#ff7043)}
+small{display:block;font-size:12px;opacity:.8;margin-top:4px}
+.upgrades{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0}
+button{padding:10px 14px;border:none;border-radius:8px;background:#6200ee;color:#fff;font-size:14px;cursor:pointer;transition:transform .15s}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.log{font-size:12px;opacity:.7;max-height:120px;overflow:auto;border-top:1px solid #333;padding-top:8px}
+.dungeon-select{text-align:center;margin:16px 0}
+.dungeon-select h2{margin-bottom:12px}
+.dungeon-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dungeon-card{background:#1a1a2e;border:1px solid #333;border-radius:8px;padding:8px;cursor:pointer;text-align:center;transition:transform .15s}
+.dungeon-card:hover{transform:scale(1.05);border-color:#b388ff}
+.dungeon-card img{width:60px;height:60px;object-fit:contain;image-rendering:pixelated}
+.dungeon-card span{display:block;font-size:12px;margin-top:4px}
+.dmg{position:absolute;font-weight:700;color:#ff5252;pointer-events:none;animation:floatUp 1s ease-out forwards}
+@keyframes floatUp{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-40px)}}
+.goldflash{animation:goldflash .4s ease}
+@keyframes goldflash{0%{color:#ffd700}100%{color:#e8e8f0}}
+PY
