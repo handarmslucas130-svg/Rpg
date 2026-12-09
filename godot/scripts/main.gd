@@ -36,7 +36,15 @@ extends Control
 @onready var close_menu_btn: Button = $MenuPanel/VBox/CloseBtn
 @onready var save_btn: Button = $MenuPanel/VBox/Tabs/Ajustes/VBox/SaveBtn
 @onready var reset_btn: Button = $MenuPanel/VBox/Tabs/Ajustes/VBox/ResetBtn
+@onready var vol_slider: HSlider = $MenuPanel/VBox/Tabs/Ajustes/VBox/VolSlider
 @onready var loot_layer: Control = $LootLayer
+
+# Audio players
+var _hit_player: AudioStreamPlayer
+var _crit_player: AudioStreamPlayer
+var _loot_player: AudioStreamPlayer
+var _levelup_player: AudioStreamPlayer
+var _prev_level: int = 1
 
 # Floating text pool
 var _float_pool: Array[Label] = []
@@ -47,6 +55,15 @@ var _loot_pool: Array[Control] = []
 const LOOT_POOL_SIZE := 12
 
 func _ready() -> void:
+	# audio bus
+	if AudioServer.get_bus_index("SFX") == -1:
+		AudioServer.add_bus(1)
+		AudioServer.set_bus_name(1, "SFX")
+	_hit_player = _make_player("res://assets/audio/hit.wav")
+	_crit_player = _make_player("res://assets/audio/crit.wav")
+	_loot_player = _make_player("res://assets/audio/loot.wav")
+	_levelup_player = _make_player("res://assets/audio/levelup.wav")
+	_prev_level = GameState.level
 	hero_img.texture = load("res://assets/heroes/sable.png")
 	_build_dungeon_grid()
 	_build_shop()
@@ -58,6 +75,13 @@ func _ready() -> void:
 	_init_loot_pool()
 	menu_panel.visible = false
 	_refresh_inventory()
+
+func _make_player(path: String) -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	p.stream = load(path)
+	p.bus = "SFX"
+	add_child(p)
+	return p
 
 func _init_float_pool() -> void:
 	for i in POOL_SIZE:
@@ -164,6 +188,7 @@ func _connect_signals() -> void:
 	close_menu_btn.pressed.connect(_toggle_menu)
 	save_btn.pressed.connect(func(): GameState.save(); _on_log("Jogo salvo"))
 	reset_btn.pressed.connect(_on_reset)
+	vol_slider.value_changed.connect(_on_volume_changed)
 	up_atk_btn.pressed.connect(func():
 		if GameState.upgrade_atk(): _refresh_upgrades())
 	up_hp_btn.pressed.connect(func():
@@ -186,6 +211,9 @@ func _on_mana(v: int) -> void:
 
 func _on_level(v: int) -> void:
 	lvl_label.text = "Nível %d" % v
+	if v > _prev_level:
+		_levelup_player.play()
+	_prev_level = v
 
 func _on_stats(atk: int, max_hp: int) -> void:
 	power_label.text = "Poder %d" % (atk + max_hp)
@@ -239,8 +267,10 @@ func _on_damage_monster(amount: int, is_crit: bool) -> void:
 	var pos := mon_img.global_position - dmg_layer.global_position
 	if is_crit:
 		show_damage("CRÍTICO -%d" % amount, pos.x + 40, pos.y, Color(1, 0.85, 0.2))
+		_crit_player.play()
 	else:
 		show_damage("-%d" % amount, pos.x + 40, pos.y, Color(1, 0.32, 0.32))
+		_hit_player.play()
 
 func _on_damage_hero(amount: int) -> void:
 	var pos := hero_img.global_position - dmg_layer.global_position
@@ -254,6 +284,7 @@ func _on_skill() -> void:
 	GameState.use_skill()
 
 func _on_loot_dropped(items: Array) -> void:
+	_loot_player.play()
 	for it in items:
 		_spawn_loot(it)
 
@@ -309,6 +340,11 @@ func _on_reset() -> void:
 	_refresh_all()
 	_refresh_inventory()
 	_on_log("Progresso resetado")
+
+func _on_volume_changed(v: float) -> void:
+	var idx := AudioServer.get_bus_index("SFX")
+	AudioServer.set_bus_volume_db(idx, linear_to_db(v))
+	AudioServer.set_bus_mute(idx, v <= 0.0)
 
 func _toggle_menu() -> void:
 	menu_panel.visible = not menu_panel.visible
