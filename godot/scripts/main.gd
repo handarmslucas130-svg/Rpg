@@ -131,6 +131,7 @@ func _ready() -> void:
 			battle.scale = Vector2.ONE)
 	ajustes_vbox.add_child(cb_motion)
 	start_btn.grab_focus()
+	call_deferred("_log_start_button")
 	if OS.get_environment("SMOKE") == "1" or OS.get_cmdline_args().has("--smoke"):
 		call_deferred("_run_smoke")
 
@@ -435,6 +436,7 @@ func _on_volume_changed(v: float) -> void:
 func _on_start() -> void:
 	start_screen.visible = false
 	char_create.visible = true
+	print("CHARSELECT")
 	_build_hero_grid()
 	name_input.grab_focus()
 
@@ -529,6 +531,14 @@ func _handle_back() -> void:
 		char_create.visible = false
 		start_screen.visible = true
 		start_btn.grab_focus()
+
+func _log_start_button() -> void:
+	await get_tree().process_frame
+	var vp := get_viewport().get_visible_rect().size
+	if vp.x <= 0 or vp.y <= 0:
+		return
+	var c := start_btn.get_global_rect().get_center()
+	print("STARTBTN %.6f %.6f" % [c.x / vp.x, c.y / vp.y])
 
 func _run_smoke() -> void:
 	await get_tree().process_frame
