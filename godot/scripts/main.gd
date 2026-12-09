@@ -1065,12 +1065,23 @@ func _build_attrs_screen() -> void:
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(right)
+	var points_box := PanelContainer.new()
+	var points_vb := VBoxContainer.new()
+	points_box.add_child(points_vb)
 	var panel_title := Label.new(); panel_title.text = "DISTRIBUIR PONTOS"
 	panel_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	right.add_child(panel_title)
+	panel_title.add_theme_font_size_override("font_size", 36)
+	points_vb.add_child(panel_title)
 	_attrs_points_lbl2 = Label.new(); _attrs_points_lbl2.text = "PONTOS DISPONÍVEIS: 0"
 	_attrs_points_lbl2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	right.add_child(_attrs_points_lbl2)
+	_attrs_points_lbl2.add_theme_font_size_override("font_size", 36)
+	points_vb.add_child(_attrs_points_lbl2)
+	var _pst := StyleBoxFlat.new()
+	_pst.bg_color = Color(0, 0, 0, 0.25)
+	_pst.border_color = Color(0.55, 0.35, 0.85, 0.9)
+	_pst.set_border_width_all(2)
+	points_box.add_theme_stylebox_override("panel", _pst)
+	right.add_child(points_box)
 	_attrs_list = VBoxContainer.new()
 	right.add_child(_attrs_list)
 	_attrs_summary = Label.new(); _attrs_summary.text = ""
