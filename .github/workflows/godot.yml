@@ -109,6 +109,7 @@ jobs:
           arch: x86_64
           profile: pixel_4
           disable-animations: true
+          emulator-options: -no-snapshot-save -no-boot-anim -gpu swiftshader_indirect
           script: |
             set -e
             tap_from_log() {
