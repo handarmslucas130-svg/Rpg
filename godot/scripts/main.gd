@@ -105,6 +105,8 @@ var _pending_unequip_key: String = ""
 var _pending_buy_item: Dictionary = {}
 var _mon_flash_tween: Tween
 var _battle_zoom_tween: Tween
+var _footer_xp_bar: ProgressBar
+var _footer_xp_pct: Label
 
 func _ready() -> void:
 	_gs = get_node_or_null("/root/GameState")
@@ -129,6 +131,7 @@ func _ready() -> void:
 	_add_screen_border(dungeon_select)
 	_add_screen_border(game_root)
 	_add_screen_border(menu_panel)
+	_build_xp_footer()
 	# align char selection screen layout to the mockup
 	preview_img.custom_minimum_size = Vector2(220, 220)
 	hero_grid.columns = 8
@@ -568,7 +571,7 @@ func _connect_signals() -> void:
 	_gs.mana_stones_changed.connect(_on_mana_stones)
 	_gs.mana_resource_changed.connect(_on_mana_resource)
 	_gs.level_changed.connect(_on_level)
-	_gs.exp_changed.connect(func(_c, _n): _refresh_attrs())
+	_gs.exp_changed.connect(func(_c, _n): _refresh_attrs(); _refresh_footer_xp())
 	_gs.level_changed.connect(func(_v): _rebuild_dungeon_grid())
 	_gs.stats_changed.connect(_on_stats)
 	_gs.stat_points_changed.connect(_on_stat_points)
@@ -864,6 +867,44 @@ func _add_screen_border(parent: Control) -> void:
 	style.set_corner_radius_all(6)
 	border.add_theme_stylebox_override("panel", style)
 	parent.add_child(border)
+
+func _build_xp_footer() -> void:
+	var footer := HBoxContainer.new()
+	footer.name = "XpFooter"
+	footer.add_theme_constant_override("separation", 8)
+	var lbl := Label.new()
+	lbl.text = "EXP"
+	footer.add_child(lbl)
+	_footer_xp_bar = ProgressBar.new()
+	_footer_xp_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_footer_xp_bar.custom_minimum_size = Vector2(0, 20)
+	var bg_style := StyleBoxFlat.new()
+	bg_style.bg_color = Color(0.12, 0.25, 0.78, 1)
+	bg_style.border_color = Color(0.05, 0.12, 0.5, 1)
+	bg_style.set_border_width_all(2)
+	bg_style.set_corner_radius_all(4)
+	_footer_xp_bar.add_theme_stylebox_override("background", bg_style)
+	var fill_style := StyleBoxFlat.new()
+	fill_style.bg_color = Color(0.85, 0.15, 0.15, 1)
+	fill_style.set_corner_radius_all(4)
+	_footer_xp_bar.add_theme_stylebox_override("fill", fill_style)
+	footer.add_child(_footer_xp_bar)
+	_footer_xp_pct = Label.new()
+	_footer_xp_pct.text = "0%"
+	_footer_xp_pct.custom_minimum_size = Vector2(52, 0)
+	footer.add_child(_footer_xp_pct)
+	game_root.add_child(footer)
+	_refresh_footer_xp()
+
+func _refresh_footer_xp() -> void:
+	if _footer_xp_bar == null or not is_instance_valid(_footer_xp_bar):
+		return
+	var need: int = maxi(1, _gs.exp_to_next)
+	_footer_xp_bar.max_value = need
+	_footer_xp_bar.value = clampi(_gs.exp, 0, need)
+	var pct: int = int(round(100.0 * float(_gs.exp) / float(need)))
+	if _footer_xp_pct != null and is_instance_valid(_footer_xp_pct):
+		_footer_xp_pct.text = "%d%%" % pct
 
 func _build_onboarding_screens() -> void:
 	# Team select screen
@@ -1385,6 +1426,7 @@ func _refresh_all() -> void:
 	_refresh_upgrades()
 	_refresh_shop_buttons()
 	_refresh_attrs()
+	_refresh_footer_xp()
 
 func _refresh_upgrades() -> void:
 	cost_atk.text = str(_gs.up_atk_cost)
