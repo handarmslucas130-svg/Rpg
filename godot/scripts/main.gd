@@ -157,9 +157,9 @@ func _ready() -> void:
 	# left character stats panel (matches mockup)
 	_char_stats_panel = PanelContainer.new()
 	_char_stats_panel.name = "CharStatsPanel"
-	_char_stats_panel.anchor_left = 0.02
+	_char_stats_panel.anchor_left = 0.70
 	_char_stats_panel.anchor_top = 0.12
-	_char_stats_panel.anchor_right = 0.30
+	_char_stats_panel.anchor_right = 0.98
 	_char_stats_panel.anchor_bottom = 0.88
 	char_create.add_child(_char_stats_panel)
 	var sp_vb := VBoxContainer.new()
