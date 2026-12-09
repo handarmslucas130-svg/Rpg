@@ -133,7 +133,6 @@ const RARITY_COLORS := {
 
 const SAVE_VERSION := 1
 const SAVE_PATH := "user://save.json"
-const SAVE_BAK := "user://save.json.bak"
 const SAVE_TMP := "user://save.json.tmp"
 
 const SETTINGS_VERSION := 2
@@ -442,7 +441,7 @@ func reset() -> void:
 
 # ---------- Save / Load ----------
 func save() -> void:
-	_save_to(SAVE_PATH, SAVE_TMP, SAVE_BAK)
+	_save_to(SAVE_PATH, SAVE_TMP)
 
 func save_settings() -> void:
 	var data := {"version": SETTINGS_VERSION, "audio": {"sfx_volume": sfx_volume}, "accessibility": {"reduce_shake": reduce_shake, "reduce_flash": reduce_flash, "reduce_motion": reduce_motion}}
@@ -483,7 +482,7 @@ func load_settings() -> void:
 	reduce_flash = bool(acc.get("reduce_flash", false))
 	reduce_motion = bool(acc.get("reduce_motion", false))
 
-func _save_to(save_path: String, tmp_path: String, bak_path: String) -> void:
+func _save_to(save_path: String, tmp_path: String) -> void:
 	var data := {
 		"version": SAVE_VERSION,
 		"hero": {
@@ -506,12 +505,12 @@ func _save_to(save_path: String, tmp_path: String, bak_path: String) -> void:
 	f.store_string(JSON.stringify(data))
 	f.close()
 	if FileAccess.file_exists(save_path):
-		DirAccess.rename_absolute(save_path, bak_path)
+		DirAccess.remove_absolute(save_path)
 	DirAccess.rename_absolute(tmp_path, save_path)
 
 func load_game() -> void:
 	var data: Dictionary = {}
-	for p in [SAVE_PATH, SAVE_BAK]:
+	for p in [SAVE_PATH]:
 		if FileAccess.file_exists(p):
 			var parsed = JSON.parse_string(FileAccess.get_file_as_string(p))
 			if parsed is Dictionary and parsed.has("version"):
