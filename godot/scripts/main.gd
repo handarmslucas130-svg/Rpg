@@ -72,6 +72,7 @@ var _char_stats_rank: Label
 var _char_stats_bars: Array = []
 var _char_stats_desc: Label
 var _char_stats_radar: Control
+var _char_stats_radar_vals: Array = []
 var _team_select_screen: Control
 var _class_race_screen: Control
 var _attrs_screen: Control
@@ -148,7 +149,10 @@ func _ready() -> void:
 	var _cc_vbox2 := char_create.get_node_or_null("VBox")
 	if _cc_vbox2:
 		_cc_vbox2.offset_top = 40
-	start_game_btn.text = "CONFIRMAR\nINICIAR JORNADA"
+	start_game_btn.text = "INICIAR JORNADA"
+	start_game_btn.custom_minimum_size = Vector2(400, 100)
+	start_game_btn.add_theme_font_size_override("font_size", 48)
+	start_game_btn.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	back_btn_cc.visible = false
 	# left character stats panel (matches mockup)
 	_char_stats_panel = PanelContainer.new()
@@ -182,15 +186,48 @@ func _ready() -> void:
 		row.add_child(bar)
 		sp_vb.add_child(row)
 		_char_stats_bars.append(bar)
-	_char_stats_radar = Control.new(); _char_stats_radar.custom_minimum_size = Vector2(120, 120)
+	_char_stats_radar = Control.new(); _char_stats_radar.custom_minimum_size = Vector2(180, 180)
 	_char_stats_radar.draw.connect(func():
 		var center := _char_stats_radar.size * 0.5
-		var radius: float = min(_char_stats_radar.size.x, _char_stats_radar.size.y) * 0.5 - 6.0
+		var radius: float = min(_char_stats_radar.size.x, _char_stats_radar.size.y) * 0.5 - 14.0
+		var n: int = 5
+		var names := ["HP", "MANA", "ATK", "DEF", "VEL"]
+		# axes
+		for i in n:
+			var ang := i * TAU / float(n) - PI * 0.5
+			var p := center + Vector2(cos(ang), sin(ang)) * radius
+			_char_stats_radar.draw_line(center, p, Color(0.5, 0.5, 0.7, 0.6), 1.0)
+			# label
+			var lp := center + Vector2(cos(ang), sin(ang)) * (radius + 12.0)
+			var f := ThemeDB.fallback_font
+			_char_stats_radar.draw_string(f, lp + Vector2(-12, 4), names[i], HORIZONTAL_ALIGNMENT_CENTER, 24, 10, Color(0.85, 0.8, 1.0))
+		# outline polygon
 		var pts := PackedVector2Array()
-		for i in 6:
-			var ang := i * PI / 3.0 - PI * 0.5
+		for i in n:
+			var ang := i * TAU / float(n) - PI * 0.5
 			pts.append(center + Vector2(cos(ang), sin(ang)) * radius)
-		_char_stats_radar.draw_polyline(pts + PackedVector2Array([pts[0]]), Color(0.7, 0.4, 0.95), 2.0)
+		_char_stats_radar.draw_polyline(pts + PackedVector2Array([pts[0]]), Color(0.7, 0.4, 0.95, 0.7), 1.5)
+		# data polygon
+		if _char_stats_radar_vals.size() == n:
+			var maxv := 1.0
+			for v in _char_stats_radar_vals:
+				maxv = max(maxv, float(v))
+			var dpts := PackedVector2Array()
+			for i in n:
+				var ang := i * TAU / float(n) - PI * 0.5
+				var r: float = (float(_char_stats_radar_vals[i]) / maxv) * radius
+				dpts.append(center + Vector2(cos(ang), sin(ang)) * r)
+			# fill
+			var cols := PackedColorArray()
+			for i in dpts.size():
+				cols.append(Color(0.7, 0.4, 0.95, 0.35))
+			_char_stats_radar.draw_colored_polygon(dpts, Color(0.7, 0.4, 0.95, 0.35))
+			_char_stats_radar.draw_polyline(dpts + PackedVector2Array([dpts[0]]), Color(0.9, 0.7, 1.0), 2.0)
+		# points
+		for i in n:
+			var ang := i * TAU / float(n) - PI * 0.5
+			var p := center + Vector2(cos(ang), sin(ang)) * radius
+			_char_stats_radar.draw_circle(p, 2.0, Color(0.7, 0.4, 0.95))
 	)
 	sp_vb.add_child(_char_stats_radar)
 	_char_stats_radar.queue_redraw()
@@ -209,16 +246,15 @@ func _ready() -> void:
 			var tar := HBoxContainer.new()
 			tar.name = "TopActionRow"
 			tar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			var cls_btn := Button.new(); cls_btn.text = "CLASSE"
 			var atr_btn := Button.new(); atr_btn.text = "ATRIBUTOS"
 			var ret_btn := Button.new(); ret_btn.text = "RETORNAR"
 			ret_btn.pressed.connect(func(): char_create.visible = false; start_screen.visible = true; start_btn.grab_focus())
-			cls_btn.pressed.connect(func():
-				char_create.visible = false
-				_class_race_screen.visible = true)
 			atr_btn.pressed.connect(func():
 				_open_attrs_screen())
-			tar.add_child(cls_btn)
+			# increase size 1.5x
+			for _b in [atr_btn, ret_btn]:
+				_b.custom_minimum_size = Vector2(180, 54)
+				_b.add_theme_font_size_override("font_size", 36)
 			tar.add_child(atr_btn)
 			tar.add_child(ret_btn)
 			_cc_vbox.add_child(tar)
@@ -1247,6 +1283,7 @@ func _refresh_char_stats_panel() -> void:
 	_char_stats_sub.text = str(info.get("sub", ""))
 	_char_stats_rank.text = str(info.get("rank", "RANK: ★★★ S"))
 	var vals := [int(info.get("hp", 100)), int(info.get("mana", 50)), int(info.get("atk", 10)) * 10, int(info.get("def", 5)), int(info.get("speed", 5))]
+	_char_stats_radar_vals = vals.duplicate()
 	for i in _char_stats_bars.size():
 		var bar: ProgressBar = _char_stats_bars[i]
 		var v: float = float(vals[i])
