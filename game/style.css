@@ -33,4 +33,3 @@ button:disabled{opacity:.4;cursor:not-allowed}
 @keyframes floatUp{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-40px)}}
 .goldflash{animation:goldflash .4s ease}
 @keyframes goldflash{0%{color:#ffd700}100%{color:#e8e8f0}}
-PY

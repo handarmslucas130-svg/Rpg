@@ -14,4 +14,3 @@ dependencyResolutionManagement {
 }
 rootProject.name = "SombraDoMonarca"
 include(":app")
-PY

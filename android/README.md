@@ -24,4 +24,3 @@ jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 \
 
 - No JDK or Android SDK is installed in this workspace, so the project has not been built here.
 - Art comes from `../assets/`. Copy more PNGs into `app/src/main/res/drawable/` as needed.
-PY

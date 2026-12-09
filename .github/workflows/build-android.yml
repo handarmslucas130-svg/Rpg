@@ -61,4 +61,3 @@ jobs:
           name: sombra-do-monarca-release-apk
           path: android/app/build/outputs/apk/release/*.apk
           retention-days: 30
-PY

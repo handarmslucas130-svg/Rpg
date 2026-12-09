@@ -155,4 +155,3 @@ state.hp = state.maxHp;
 buildDungeonGrid();
 updateUI();
 setInterval(tick, 1000);
-PY
