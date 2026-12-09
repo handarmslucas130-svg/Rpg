@@ -62,6 +62,7 @@ var _long_press_item_idx: int = -1
 var _long_press_triggered: bool = false
 var _item_popup: PopupMenu = null
 var _popup_item_idx: int = -1
+var _inv_page: int = 0
 var _shop_entries: Array = []
 var _char_stats_name: Label
 var _char_stats_sub: Label
@@ -1936,33 +1937,47 @@ func _refresh_inventory() -> void:
 	bag_title.text = "Inventário"
 	bag_title.add_theme_font_size_override("font_size", 28)
 	inv_list.add_child(bag_title)
-	if _gs.inventory.is_empty():
-		var empty := Label.new()
-		empty.text = "Inventário vazio"
-		empty.modulate = Color(0.7, 0.7, 0.7)
-		inv_list.add_child(empty)
-	else:
-		var bag_grid := GridContainer.new()
-		bag_grid.columns = 4
-		inv_list.add_child(bag_grid)
-		for i in range(_gs.inventory.size()):
-			var item: Dictionary = _gs.inventory[i]
+
+	var total: int = _gs.inventory.size()
+	var per_page: int = 100
+	var pages: int = maxi(1, int((total + per_page - 1) / per_page))
+	if pages > 10:
+		pages = 10
+	if _inv_page >= pages:
+		_inv_page = pages - 1
+	if _inv_page < 0:
+		_inv_page = 0
+
+	# bordered 10x10 grid
+	var border_panel := PanelContainer.new()
+	var bst := StyleBoxFlat.new()
+	bst.bg_color = Color(0, 0, 0, 0.25)
+	bst.border_color = Color(0.55, 0.35, 0.85, 0.9)
+	bst.set_border_width_all(2)
+	bst.set_corner_radius_all(4)
+	border_panel.add_theme_stylebox_override("panel", bst)
+	inv_list.add_child(border_panel)
+
+	var bag_grid := GridContainer.new()
+	bag_grid.columns = 10
+	border_panel.add_child(bag_grid)
+
+	var start_idx: int = _inv_page * per_page
+	for local in range(per_page):
+		var global_idx: int = start_idx + local
+		if global_idx < total and global_idx < _gs.inventory.size():
+			var item: Dictionary = _gs.inventory[global_idx]
 			var card := PanelContainer.new()
 			var vb := VBoxContainer.new()
-			vb.add_theme_constant_override("separation", 4)
+			vb.add_theme_constant_override("separation", 2)
 			card.add_child(vb)
-			vb.add_child(_icon_for(str(item.get("icon", "")), 40))
+			vb.add_child(_icon_for(str(item.get("icon", "")), 36))
 			var lbl := Label.new()
-			lbl.text = "%s (%s)" % [item.get("name", "?"), item.get("rarity", "Comum")]
+			lbl.text = str(item.get("name", "?"))
 			lbl.modulate = _gs.RARITY_COLORS.get(item.get("rarity", "Comum"), Color.WHITE)
 			lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			lbl.add_theme_font_size_override("font_size", 14)
+			lbl.add_theme_font_size_override("font_size", 10)
 			vb.add_child(lbl)
-			var stats_lbl := Label.new()
-			stats_lbl.text = _item_stats_text(item).strip_edges()
-			stats_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			stats_lbl.add_theme_font_size_override("font_size", 12)
-			vb.add_child(stats_lbl)
 			var is_cons: bool = bool(item.get("consumable", false))
 			var eq := Button.new()
 			if is_cons:
@@ -1970,15 +1985,14 @@ func _refresh_inventory() -> void:
 			else:
 				eq.text = "Equipar"
 				eq.disabled = str(item.get("slot_key", "")) == ""
-				eq.add_theme_font_size_override("font_size", 14)
-			var idx := i
+			eq.add_theme_font_size_override("font_size", 10)
+			var idx := global_idx
 			# long-press support
 			eq.button_down.connect(func():
 				_long_press_item_idx = idx
 				_long_press_triggered = false
 				_long_press_timer.start())
 			eq.button_up.connect(func(): _long_press_timer.stop())
-			eq.canceled.connect(func(): _long_press_timer.stop())
 			if is_cons:
 				eq.pressed.connect(func():
 					if _long_press_triggered:
@@ -2008,6 +2022,33 @@ func _refresh_inventory() -> void:
 					_equip_dialog.popup_centered())
 			vb.add_child(eq)
 			bag_grid.add_child(card)
+		else:
+			var empty_slot := PanelContainer.new()
+			var est := StyleBoxFlat.new()
+			est.bg_color = Color(0, 0, 0, 0.1)
+			est.border_color = Color(0.3, 0.3, 0.4, 0.5)
+			est.set_border_width_all(1)
+			empty_slot.add_theme_stylebox_override("panel", est)
+			empty_slot.custom_minimum_size = Vector2(48, 48)
+			bag_grid.add_child(empty_slot)
+
+	# pagination at bottom: pages 1..10
+	var page_box := HBoxContainer.new()
+	page_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	inv_list.add_child(page_box)
+	for p in range(pages):
+		var btn := Button.new()
+		btn.text = str(p + 1)
+		btn.custom_minimum_size = Vector2(36, 36)
+		btn.add_theme_font_size_override("font_size", 14)
+		if p == _inv_page:
+			btn.modulate = Color(1, 0.85, 0.2)
+		var pi := p
+		btn.pressed.connect(func():
+			_inv_page = pi
+			_refresh_inventory())
+		page_box.add_child(btn)
+
 	_apply_button_effects()
 
 func _on_equip_confirmed() -> void:
