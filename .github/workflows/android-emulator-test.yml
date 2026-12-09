@@ -8,24 +8,33 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3.0
     steps:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - name: Export Godot Android APK
-        uses: barichello/godot-ci:4.3.0
-        with:
-          godot_export_templates: 4.3-stable
-          relative_project_path: ./godot
-          export: true
-          export_path: build/sombra.apk
-          export_preset: Android
+      - name: Import project
+        run: godot --headless --path godot --import
+
+      - name: Export debug APK (signed with CI debug keystore)
+        run: |
+          mkdir -p build
+          godot --headless --path godot --export-debug "Android" "$(pwd)/build/sombra.apk"
+
+      - name: Verify APK exists and is signed
+        run: |
+          set -e
+          test -s build/sombra.apk
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | head -1)"
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --verbose build/sombra.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v5
         with:
           name: sombra-apk
-          path: build/*.apk
+          path: build/sombra.apk
           retention-days: 7
 
   emulator:
