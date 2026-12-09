@@ -1078,9 +1078,13 @@ func _build_attrs_screen() -> void:
 	var btns := HBoxContainer.new()
 	right.add_child(btns)
 	var resetb := Button.new(); resetb.text = "REDEFINIR"
+	resetb.custom_minimum_size = Vector2(150, 60)
+	resetb.add_theme_font_size_override("font_size", 42)
 	resetb.pressed.connect(func(): _gs.reset_points(); _refresh_attrs_screen())
 	btns.add_child(resetb)
 	var confirmb := Button.new(); confirmb.text = "CONFIRMAR"
+	confirmb.custom_minimum_size = Vector2(150, 60)
+	confirmb.add_theme_font_size_override("font_size", 42)
 	confirmb.pressed.connect(_finish_onboarding)
 	btns.add_child(confirmb)
 
