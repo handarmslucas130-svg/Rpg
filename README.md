@@ -9,11 +9,17 @@ progressão está na planilha *"Sombra do Monarca — Balanceamento (monstros e 
 
 ```
 .
-├── index.html        galeria de arte (serve em http://localhost:3000)
-├── assets/           árvore de arte — ver assets/README.md (heróis, 40 armas, 30 equipamentos, bosses, cenas)
+├── index.html        página inicial do jogo (heróis, dungeons, como jogar)
+├── galeria.html      galeria de arte (gerada por tools/make_gallery.py)
+├── game/             demo jogável no navegador (HTML/CSS/JS)
+├── godot/            jogo Android em Godot 4.3
+├── android/          build nativo Kotlin
+├── assets/           árvore de arte — ver assets/README.md
+│   ├── _sources/     folhas de origem (ex.: monsters.png)
 │   └── shop/         catalogo.csv, o que a tela de loja consome
+├── mockups/          telas de referência (time.html, time.png)
 ├── tools/            scripts de processamento de imagem
-├── server.pid        pid do servidor estático da galeria
+├── .github/workflows/  CI: build, testes e emulador Android
 └── .venv/            Pillow + numpy (recriar com: python3 -m venv .venv && .venv/bin/pip install pillow numpy)
 ```
 
@@ -28,7 +34,7 @@ Todos rodam com o Python do venv: `.venv/bin/python tools/<script>.py`
 | `split_bosses.py` | corta a folha 5×6 dos 30 bosses nas pastas por fase |
 | `split_grid.py` | corta qualquer grade a partir de um manifesto CSV (40 armas, 30 equipamentos) |
 | `make_shop.py` | gera `assets/shop/catalogo.csv` — 70 itens com preço, capítulo, fonte e ícone |
-| `make_gallery.py` | gera `index.html` varrendo `assets/` e os manifestos (nada de lista na mão) |
+| `make_gallery.py` | gera `galeria.html` varrendo `assets/` e os manifestos (nada de lista na mão) |
 
 Exemplo de recorte em lote:
 
@@ -36,10 +42,13 @@ Exemplo de recorte em lote:
 .venv/bin/python tools/cutout_background.py assets/_sources/*.jpg --out assets/enemies --skip bg_dungeon
 ```
 
-## Galeria
+## Site
 
-`index.html` na raiz, servido por `python3 -m http.server 3000` (o `server.pid`
-guarda o processo). Ele lê as imagens de `assets/_sources/`.
+`python3 -m http.server 3000` na raiz. Abra `http://localhost:3000/`:
+
+- `index.html` — página inicial do jogo.
+- `galeria.html` — galeria de arte gerada a partir de `assets/`.
+- `game/` — demo jogável no navegador.
 
 ## Halo de recorte
 

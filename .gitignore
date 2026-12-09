@@ -22,6 +22,7 @@ freebuff-sites-build/
 # Godot import cache
 .godot/
 *.import
+*.translation
 godot/.godot/
 
 # Server runtime

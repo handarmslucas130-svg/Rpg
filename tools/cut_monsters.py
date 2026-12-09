@@ -17,7 +17,7 @@ from cutout_background import contact_sheet, cutout_image
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SHEET = os.path.join(ROOT, "monsters.png")
+SHEET = os.path.join(ROOT, "assets", "_sources", "monsters.png")
 OUT_ROOT = os.path.join(ROOT, "assets", "monsters")
 
 # Fronteiras de coluna (vales profundos na projeção horizontal do alfa).

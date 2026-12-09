@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gera a galeria de arte (index.html) a partir do que existe em assets/.
+"""Gera a galeria de arte (galeria.html) a partir do que existe em assets/.
 
 Varre as pastas e os manifestos, então a galeria nunca fica desatualizada:
 qualquer sprite novo aparece sozinho. Rode depois de gerar/recortar arte:
@@ -12,7 +12,7 @@ import html
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "index.html")
+OUT = os.path.join(ROOT, "galeria.html")
 
 CSS = """
 :root{
@@ -64,7 +64,7 @@ a.plain{color:var(--violet)}
 def fig(src, name, file, use="", rarity=None, thumb=""):
     rar = f'<span class="rar {html.escape(rarity)}">{html.escape(rarity)}</span>' if rarity else ""
     cap = f'<div class="use" style="font-size:11.5px;color:#8f86a8;margin-top:5px">{html.escape(use)}</div>' if use else ""
-    return (f'<figure><div class="thumb {thumb}"><img loading="lazy" src="/{src}" alt="{html.escape(name)}"></div>'
+    return (f'<figure><div class="thumb {thumb}"><img loading="lazy" src="{src}" alt="{html.escape(name)}"></div>'
             f'<figcaption><div class="name">{rar}{html.escape(name)}</div>'
             f'<div class="file">{html.escape(file)}</div>{cap}</figcaption></figure>')
 
@@ -231,10 +231,10 @@ def main():
     mock = []
     png = "mockups/time.png"
     if os.path.exists(os.path.join(ROOT, png)):
-        mock.append(f'<figure><div class="thumb tall"><img loading="lazy" src="/{png}" alt="Mock da tela Time"></div>'
+        mock.append(f'<figure><div class="thumb tall"><img loading="lazy" src="{png}" alt="Mock da tela Time"></div>'
                     f'<figcaption><div class="name">Tela Time (mock)</div>'
                     f'<div class="file">mockups/time.html</div>'
-                    f'<div class="use"><a class="plain" href="/mockups/time.html">abrir o mock</a> · '
+                    f'<div class="use"><a class="plain" href="mockups/time.html">abrir o mock</a> · '
                     f'exports em <span class="file">mockups/export/</span></div></figcaption></figure>')
     if mock:
         nav.append("Mock")
@@ -257,7 +257,7 @@ def main():
   <p>Galeria de arte do projeto — {total} imagens em assets/</p>
   <span class="badge">heróis · armas · equipamento · cenários · ícones · mock</span>
 </header>
-<nav>{nav_html}</nav>
+<nav><a href="index.html">Início</a><a href="game/">Jogar</a>{nav_html}</nav>
 <main>
 {''.join(sections)}
 </main>
