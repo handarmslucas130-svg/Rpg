@@ -78,6 +78,8 @@ const LOOT_POOL_SIZE := 12
 
 func _ready() -> void:
 	_gs = get_node("/root/GameState")
+	_apply_safe_area()
+	get_viewport().size_changed.connect(_apply_safe_area)
 	# show start screen first
 	start_screen.visible = true
 	game_root.visible = false
@@ -108,6 +110,7 @@ func _ready() -> void:
 	_init_loot_pool()
 	menu_panel.visible = false
 	_refresh_inventory()
+	start_btn.grab_focus()
 
 func _make_player(path: String) -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new()
@@ -307,10 +310,15 @@ func _on_dungeon_changed(dname: String) -> void:
 		dungeon_select.visible = true
 		battle.visible = false
 		upgrades.visible = false
+		# focus first dungeon card for gamepad
+		if dungeon_grid.get_child_count() > 0:
+			dungeon_grid.get_child(0).grab_focus()
 	else:
 		dungeon_select.visible = false
 		battle.visible = true
 		upgrades.visible = true
+		if up_atk_btn:
+			up_atk_btn.grab_focus()
 
 func _on_log(text: String) -> void:
 	log_box.append_text(text + "\n")
@@ -422,6 +430,7 @@ func _on_start() -> void:
 	start_screen.visible = false
 	char_create.visible = true
 	_build_hero_grid()
+	name_input.grab_focus()
 
 func _build_hero_grid() -> void:
 	for c in hero_grid.get_children():
@@ -476,6 +485,25 @@ func _on_start_game() -> void:
 		upgrades.visible = true
 	_gs.save()
 
+func _apply_safe_area() -> void:
+	var safe := DisplayServer.get_display_safe_area()
+	var vp := get_viewport().get_visible_rect().size
+	if vp.x <= 0 or vp.y <= 0:
+		return
+	offset_left = safe.position.x
+	offset_top = safe.position.y
+	offset_right = safe.end.x - vp.x
+	offset_bottom = safe.end.y - vp.y
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		if menu_panel.visible:
+			_toggle_menu()
+		elif not game_root.visible and char_create.visible:
+			char_create.visible = false
+			start_screen.visible = true
+			start_btn.grab_focus()
+
 func _process(delta: float) -> void:
 	if _dying:
 		return
@@ -501,6 +529,8 @@ func _toggle_menu() -> void:
 	menu_panel.visible = not menu_panel.visible
 	if menu_panel.visible:
 		close_menu_btn.grab_focus()
+	else:
+		menu_btn.grab_focus()
 
 func _refresh_all() -> void:
 	lvl_label.text = "Nível %d" % _gs.level
