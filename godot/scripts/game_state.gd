@@ -65,6 +65,7 @@ var inventory: Array = []
 var sfx_volume: float = 1.0
 var reduce_shake: bool = false
 var reduce_flash: bool = false
+var reduce_motion: bool = false
 
 # ---------- Dungeon data ----------
 const DUNGEONS: Array = [
@@ -453,7 +454,7 @@ func autosave() -> void:
 	_save_to(AUTOSAVE_PATH, AUTOSAVE_TMP, AUTOSAVE_BAK)
 
 func save_settings() -> void:
-	var data := {"version": SETTINGS_VERSION, "audio": {"sfx_volume": sfx_volume}, "accessibility": {"reduce_shake": reduce_shake, "reduce_flash": reduce_flash}}
+	var data := {"version": SETTINGS_VERSION, "audio": {"sfx_volume": sfx_volume}, "accessibility": {"reduce_shake": reduce_shake, "reduce_flash": reduce_flash, "reduce_motion": reduce_motion}}
 	var f := FileAccess.open(SETTINGS_TMP, FileAccess.WRITE)
 	if f == null:
 		return
@@ -489,6 +490,7 @@ func load_settings() -> void:
 	var acc: Dictionary = data.get("accessibility", {})
 	reduce_shake = bool(acc.get("reduce_shake", false))
 	reduce_flash = bool(acc.get("reduce_flash", false))
+	reduce_motion = bool(acc.get("reduce_motion", false))
 
 func _on_autosave_timer() -> void:
 	autosave()

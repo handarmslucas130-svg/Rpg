@@ -69,6 +69,7 @@ var _hit_stop_id: int = 0
 var _dying: bool = false
 var _mon_squash_tween: Tween
 var _mon_flash_tween: Tween
+var _battle_zoom_tween: Tween
 
 # Floating text pool
 var _float_pool: Array[Label] = []
@@ -129,6 +130,16 @@ func _ready() -> void:
 	cb_flash.button_pressed = _gs.reduce_flash
 	cb_flash.toggled.connect(func(v: bool): _gs.reduce_flash = v; _gs.save_settings())
 	ajustes_vbox.add_child(cb_flash)
+	var cb_motion := CheckBox.new()
+	cb_motion.text = "Reduzir movimento de camera"
+	cb_motion.button_pressed = _gs.reduce_motion
+	cb_motion.toggled.connect(func(v: bool):
+		_gs.reduce_motion = v
+		_gs.save_settings()
+		if v:
+			battle.rotation = 0.0
+			battle.scale = Vector2.ONE)
+	ajustes_vbox.add_child(cb_motion)
 	start_btn.grab_focus()
 	if OS.get_environment("SMOKE") == "1" or OS.get_cmdline_args().has("--smoke"):
 		call_deferred("_run_smoke")
@@ -387,6 +398,8 @@ func _on_damage_monster(amount: int, is_crit: bool) -> void:
 		_crit_player.play()
 		_trauma = clampf(_trauma + 0.8, 0.0, 1.0)
 		_hit_stop(0.10, 0.05)
+		if not _gs.reduce_motion:
+			_zoom_punch()
 	else:
 		show_damage("-%d" % amount, pos.x + 40, pos.y, Color(1, 0.32, 0.32))
 		_hit_player.play()
@@ -553,6 +566,14 @@ func _run_smoke() -> void:
 	print("SMOKE OK")
 	get_tree().quit(0)
 
+func _zoom_punch() -> void:
+	if _battle_zoom_tween and _battle_zoom_tween.is_valid():
+		_battle_zoom_tween.kill()
+	battle.pivot_offset = battle.size * 0.5
+	battle.scale = Vector2(1.03, 1.03)
+	_battle_zoom_tween = create_tween()
+	_battle_zoom_tween.tween_property(battle, "scale", Vector2.ONE, 0.15).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
 func _process(delta: float) -> void:
 	if _dying:
 		return
@@ -564,8 +585,13 @@ func _process(delta: float) -> void:
 	var shake_strength := 0.3 if _gs.reduce_shake else 1.0
 	var shake := _trauma * _trauma * shake_strength
 	battle.position = Vector2(12 * shake * sin(_shake_t * 1.7), 8 * shake * sin(_shake_t * 2.3))
+	if not _gs.reduce_motion:
+		battle.rotation = 0.03 * shake * sin(_shake_t * 1.1)
+	else:
+		battle.rotation = 0.0
 	if _trauma == 0.0:
 		battle.position = Vector2.ZERO
+		battle.rotation = 0.0
 
 func _hit_stop(duration: float = 0.08, slow: float = 0.05) -> void:
 	_hit_stop_id += 1
