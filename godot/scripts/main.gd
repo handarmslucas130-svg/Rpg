@@ -57,6 +57,8 @@ var selected_hero: String = "sable"
 # char selection stats panel refs
 var _char_stats_panel: PanelContainer
 var _skill_buttons: Array = []
+var _hero_mp_bar: ProgressBar = null
+var _hero_sp_bar: ProgressBar = null
 var _shop_entries: Array = []
 var _char_stats_name: Label
 var _char_stats_sub: Label
@@ -336,6 +338,7 @@ func _ready() -> void:
 	tick_timer.timeout.connect(_on_tick)
 	tick_timer.start()
 	_refresh_all()
+	_build_hero_portrait()
 	menu_panel.visible = false
 	_refresh_inventory()
 	# settings tab new layout
@@ -887,6 +890,55 @@ func _on_use_skill(idx: int) -> void:
 	_gs.log_message.emit("Usou habilidade: " + names[idx])
 	_gs.use_skill()
 
+func _style_bar(bar: ProgressBar, color: Color) -> void:
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.15, 0.15, 0.15, 0.8)
+	bar.add_theme_stylebox_override("background", st)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = color
+	bar.add_theme_stylebox_override("fill", fill)
+
+func _build_hero_portrait() -> void:
+	var hero_vbox := get_node_or_null("VBox/Battle/Hero/VBox")
+	if hero_vbox == null:
+		return
+	# circle portrait
+	var panel := PanelContainer.new()
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0, 0, 0, 0)
+	st.border_color = Color(0.9, 0.9, 0.9, 0.9)
+	st.set_border_width_all(2)
+	st.corner_radius_top_left = 40
+	st.corner_radius_top_right = 40
+	st.corner_radius_bottom_left = 40
+	st.corner_radius_bottom_right = 40
+	panel.add_theme_stylebox_override("panel", st)
+	panel.custom_minimum_size = Vector2(80, 80)
+	if hero_img.get_parent() != null:
+		hero_img.get_parent().remove_child(hero_img)
+	hero_img.custom_minimum_size = Vector2(76, 76)
+	hero_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	hero_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	panel.add_child(hero_img)
+	hero_vbox.add_child(panel)
+	hero_vbox.move_child(panel, 0)
+	# style HP bar red
+	_style_bar(hero_bar, Color(1, 0.2, 0.2))
+	# MP bar blue
+	_hero_mp_bar = ProgressBar.new()
+	_hero_mp_bar.custom_minimum_size = Vector2(120, 12)
+	_hero_mp_bar.max_value = _gs.mana_max
+	_hero_mp_bar.value = _gs.mana_cur
+	_style_bar(_hero_mp_bar, Color(0.2, 0.4, 1.0))
+	hero_vbox.add_child(_hero_mp_bar)
+	# SP bar green
+	_hero_sp_bar = ProgressBar.new()
+	_hero_sp_bar.custom_minimum_size = Vector2(120, 12)
+	_hero_sp_bar.max_value = 100
+	_hero_sp_bar.value = 0
+	_style_bar(_hero_sp_bar, Color(0.2, 0.9, 0.3))
+	hero_vbox.add_child(_hero_sp_bar)
+
 func _on_tick() -> void:
 	_gs.tick()
 
@@ -901,6 +953,9 @@ func _on_mana_stones(v: int) -> void:
 func _on_mana_resource(cur: int, mx: int) -> void:
 	if has_node("VBox/Header/Stats/MP"):
 		get_node("VBox/Header/Stats/MP").text = "MP %d/%d" % [cur, mx]
+	if _hero_mp_bar:
+		_hero_mp_bar.max_value = mx
+		_hero_mp_bar.value = cur
 	_refresh_vitals()
 
 func _on_level(v: int) -> void:
@@ -920,6 +975,8 @@ func _on_hp(cur: int, mx: int) -> void:
 	hero_bar.max_value = mx
 	hero_bar.value = cur
 	hero_hp_text.text = "%d / %d" % [maxi(0, cur), mx]
+	if _hero_sp_bar:
+		_hero_sp_bar.value = _gs.combo
 	_refresh_vitals()
 
 func _vitals_text() -> String:
@@ -991,6 +1048,8 @@ func _on_back() -> void:
 
 func _on_combo(v: int) -> void:
 	combo_label.text = "Combo %d" % v
+	if _hero_sp_bar:
+		_hero_sp_bar.value = v
 
 func _on_damage_monster(amount: int, is_crit: bool) -> void:
 	# hero attack pulse
