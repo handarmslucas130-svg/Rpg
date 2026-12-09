@@ -67,6 +67,8 @@ var _trauma: float = 0.0
 var _shake_t: float = 0.0
 var _hit_stop_id: int = 0
 var _dying: bool = false
+var _mon_squash_tween: Tween
+var _mon_flash_tween: Tween
 
 # Floating text pool
 var _float_pool: Array[Label] = []
@@ -111,6 +113,18 @@ func _ready() -> void:
 	_init_loot_pool()
 	menu_panel.visible = false
 	_refresh_inventory()
+	# accessibility toggles in Ajustes
+	var ajustes_vbox := menu_panel.get_node("VBox/Tabs/Ajustes/VBox")
+	var cb_shake := CheckBox.new()
+	cb_shake.text = "Reduzir tremor de tela"
+	cb_shake.button_pressed = _gs.reduce_shake
+	cb_shake.toggled.connect(func(v: bool): _gs.reduce_shake = v; _gs.save_settings())
+	ajustes_vbox.add_child(cb_shake)
+	var cb_flash := CheckBox.new()
+	cb_flash.text = "Reduzir flashes"
+	cb_flash.button_pressed = _gs.reduce_flash
+	cb_flash.toggled.connect(func(v: bool): _gs.reduce_flash = v; _gs.save_settings())
+	ajustes_vbox.add_child(cb_flash)
 	start_btn.grab_focus()
 
 func _make_player(path: String) -> AudioStreamPlayer:
@@ -328,6 +342,7 @@ func _on_died() -> void:
 	_dying = true
 	_trauma = 0.0
 	battle.position = Vector2.ZERO
+	_hit_stop(0.12, 0.05)
 	var tw := create_tween()
 	tw.tween_property(battle, "position:x", 10.0, 0.05)
 	tw.tween_property(battle, "position:x", -10.0, 0.05)
@@ -342,10 +357,19 @@ func _on_combo(v: int) -> void:
 
 func _on_damage_monster(amount: int, is_crit: bool) -> void:
 	var pos := mon_img.global_position - dmg_layer.global_position
+	# flash (white, or static tint if reduce-flash)
+	if _mon_flash_tween and _mon_flash_tween.is_valid():
+		_mon_flash_tween.kill()
+	var flash_color := Color(1.6, 1.6, 1.6) if not _gs.reduce_flash else Color(1.15, 0.95, 0.95)
+	mon_img.modulate = flash_color
+	_mon_flash_tween = create_tween()
+	_mon_flash_tween.tween_property(mon_img, "modulate", Color.WHITE, 0.12)
 	# squash & stretch
+	if _mon_squash_tween and _mon_squash_tween.is_valid():
+		_mon_squash_tween.kill()
 	mon_img.scale = Vector2(1.25, 0.75)
-	var tw := create_tween()
-	tw.tween_property(mon_img, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_mon_squash_tween = create_tween()
+	_mon_squash_tween.tween_property(mon_img, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	if is_crit:
 		show_damage("CRÍTICO -%d" % amount, pos.x + 40, pos.y, Color(1, 0.85, 0.2))
 		_crit_player.play()
@@ -503,7 +527,8 @@ func _process(delta: float) -> void:
 	var real_dt := delta / maxf(Engine.time_scale, 0.0001)
 	_trauma = maxf(_trauma - 1.2 * real_dt, 0.0)
 	_shake_t += real_dt * 30.0
-	var shake := _trauma * _trauma
+	var shake_strength := 0.3 if _gs.reduce_shake else 1.0
+	var shake := _trauma * _trauma * shake_strength
 	battle.position = Vector2(12 * shake * sin(_shake_t * 1.7), 8 * shake * sin(_shake_t * 2.3))
 	if _trauma == 0.0:
 		battle.position = Vector2.ZERO

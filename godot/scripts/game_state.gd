@@ -63,6 +63,8 @@ var skill_cooldown_left: float = 0.0
 
 var inventory: Array = []
 var sfx_volume: float = 1.0
+var reduce_shake: bool = false
+var reduce_flash: bool = false
 
 # ---------- Dungeon data ----------
 const DUNGEONS: Array = [
@@ -137,7 +139,7 @@ const AUTOSAVE_BAK := "user://autosave.json.bak"
 const AUTOSAVE_TMP := "user://autosave.json.tmp"
 const AUTOSAVE_INTERVAL := 60.0
 
-const SETTINGS_VERSION := 1
+const SETTINGS_VERSION := 2
 const SETTINGS_PATH := "user://settings.json"
 const SETTINGS_BAK := "user://settings.json.bak"
 const SETTINGS_TMP := "user://settings.json.tmp"
@@ -451,7 +453,7 @@ func autosave() -> void:
 	_save_to(AUTOSAVE_PATH, AUTOSAVE_TMP, AUTOSAVE_BAK)
 
 func save_settings() -> void:
-	var data := {"version": SETTINGS_VERSION, "audio": {"sfx_volume": sfx_volume}}
+	var data := {"version": SETTINGS_VERSION, "audio": {"sfx_volume": sfx_volume}, "accessibility": {"reduce_shake": reduce_shake, "reduce_flash": reduce_flash}}
 	var f := FileAccess.open(SETTINGS_TMP, FileAccess.WRITE)
 	if f == null:
 		return
@@ -484,6 +486,9 @@ func load_settings() -> void:
 		data["version"] = v
 	var audio: Dictionary = data.get("audio", {})
 	sfx_volume = float(audio.get("sfx_volume", 1.0))
+	var acc: Dictionary = data.get("accessibility", {})
+	reduce_shake = bool(acc.get("reduce_shake", false))
+	reduce_flash = bool(acc.get("reduce_flash", false))
 
 func _on_autosave_timer() -> void:
 	autosave()
