@@ -131,6 +131,10 @@ const SAVE_VERSION := 1
 const SAVE_PATH := "user://save.json"
 const SAVE_BAK := "user://save.json.bak"
 const SAVE_TMP := "user://save.json.tmp"
+const AUTOSAVE_PATH := "user://autosave.json"
+const AUTOSAVE_BAK := "user://autosave.json.bak"
+const AUTOSAVE_TMP := "user://autosave.json.tmp"
+const AUTOSAVE_INTERVAL := 60.0
 
 # ---------- Hero stats ----------
 func hero_stats() -> void:
@@ -259,6 +263,7 @@ func enter_dungeon(d: Dictionary) -> bool:
 	spawn_monster()
 	dungeon_changed.emit(d["name"])
 	save()
+	autosave()
 	return true
 
 func leave_dungeon() -> void:
@@ -330,6 +335,7 @@ func upgrade_level() -> bool:
 	stat_points_changed.emit(stat_points)
 	log_message.emit("Nível %d (+10 pontos)" % level)
 	save()
+	autosave()
 	return true
 
 # ---------- Skill ----------
@@ -433,6 +439,15 @@ func reset() -> void:
 
 # ---------- Save / Load ----------
 func save() -> void:
+	_save_to(SAVE_PATH, SAVE_TMP, SAVE_BAK)
+
+func autosave() -> void:
+	_save_to(AUTOSAVE_PATH, AUTOSAVE_TMP, AUTOSAVE_BAK)
+
+func _on_autosave_timer() -> void:
+	autosave()
+
+func _save_to(save_path: String, tmp_path: String, bak_path: String) -> void:
 	var data := {
 		"version": SAVE_VERSION,
 		"hero": {
@@ -449,18 +464,18 @@ func save() -> void:
 		"dungeon": ({} if dungeon.is_empty() else {"name": dungeon["name"], "mon_index": mon_index}),
 		"inv": {"items": inventory},
 	}
-	var f := FileAccess.open(SAVE_TMP, FileAccess.WRITE)
+	var f := FileAccess.open(tmp_path, FileAccess.WRITE)
 	if f == null:
 		return
 	f.store_string(JSON.stringify(data))
 	f.close()
-	if FileAccess.file_exists(SAVE_PATH):
-		DirAccess.rename_absolute(SAVE_PATH, SAVE_BAK)
-	DirAccess.rename_absolute(SAVE_TMP, SAVE_PATH)
+	if FileAccess.file_exists(save_path):
+		DirAccess.rename_absolute(save_path, bak_path)
+	DirAccess.rename_absolute(tmp_path, save_path)
 
 func load_game() -> void:
 	var data: Dictionary = {}
-	for p in [SAVE_PATH, SAVE_BAK]:
+	for p in [SAVE_PATH, SAVE_BAK, AUTOSAVE_PATH, AUTOSAVE_BAK]:
 		if FileAccess.file_exists(p):
 			var parsed = JSON.parse_string(FileAccess.get_file_as_string(p))
 			if parsed is Dictionary and parsed.has("version"):
@@ -514,6 +529,11 @@ func load_game() -> void:
 
 func _ready() -> void:
 	load_game()
+	var t := Timer.new()
+	t.wait_time = AUTOSAVE_INTERVAL
+	t.autostart = true
+	t.timeout.connect(_on_autosave_timer)
+	add_child(t)
 	level_changed.emit(level)
 	gold_changed.emit(gold)
 	mana_stones_changed.emit(mana_stones)
