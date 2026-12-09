@@ -1,0 +1,2 @@
+rootProject.name = "AnimeRPG"
+include("core", "android")
