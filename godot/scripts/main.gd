@@ -1,5 +1,7 @@
 extends Control
 
+var _gs: Node
+
 # Node refs (cached)
 @onready var lvl_label: Label = $VBox/Header/Stats/Lvl
 @onready var gold_label: Label = $VBox/Header/Stats/Gold
@@ -77,6 +79,11 @@ var _loot_pool: Array[Control] = []
 const LOOT_POOL_SIZE := 12
 
 func _ready() -> void:
+	_gs = get_node_or_null("/root/GameState")
+	if _gs == null:
+		push_error("FATAL: GameState autoload missing at /root/GameState")
+		get_tree().quit(1)
+		return
 	_apply_safe_area()
 	get_viewport().size_changed.connect(_apply_safe_area)
 	# show start screen first
@@ -93,11 +100,11 @@ func _ready() -> void:
 	_crit_player = _make_player("res://assets/audio/crit.wav")
 	_loot_player = _make_player("res://assets/audio/loot.wav")
 	_levelup_player = _make_player("res://assets/audio/levelup.wav")
-	_prev_level = GameState.level
-	GameState.load_settings()
-	vol_slider.value = GameState.sfx_volume
-	if ResourceLoader.exists("res://assets/heroes/%s.png" % GameState.hero_id):
-		hero_img.texture = load("res://assets/heroes/%s.png" % GameState.hero_id)
+	_prev_level = _gs.level
+	_gs.load_settings()
+	vol_slider.value = _gs.sfx_volume
+	if ResourceLoader.exists("res://assets/heroes/%s.png" % _gs.hero_id):
+		hero_img.texture = load("res://assets/heroes/%s.png" % _gs.hero_id)
 	else:
 		hero_img.texture = load("res://assets/heroes/sable.png")
 	_build_dungeon_grid()
@@ -114,13 +121,13 @@ func _ready() -> void:
 	var ajustes_vbox := menu_panel.get_node("VBox/Tabs/Ajustes/VBox")
 	var cb_shake := CheckBox.new()
 	cb_shake.text = "Reduzir tremor de tela"
-	cb_shake.button_pressed = GameState.reduce_shake
-	cb_shake.toggled.connect(func(v: bool): GameState.reduce_shake = v; GameState.save_settings())
+	cb_shake.button_pressed = _gs.reduce_shake
+	cb_shake.toggled.connect(func(v: bool): _gs.reduce_shake = v; _gs.save_settings())
 	ajustes_vbox.add_child(cb_shake)
 	var cb_flash := CheckBox.new()
 	cb_flash.text = "Reduzir flashes"
-	cb_flash.button_pressed = GameState.reduce_flash
-	cb_flash.toggled.connect(func(v: bool): GameState.reduce_flash = v; GameState.save_settings())
+	cb_flash.button_pressed = _gs.reduce_flash
+	cb_flash.toggled.connect(func(v: bool): _gs.reduce_flash = v; _gs.save_settings())
 	ajustes_vbox.add_child(cb_flash)
 	start_btn.grab_focus()
 	if OS.get_environment("SMOKE") == "1" or OS.get_cmdline_args().has("--smoke"):
@@ -169,7 +176,7 @@ func _build_dungeon_grid() -> void:
 func _rebuild_dungeon_grid() -> void:
 	for c in dungeon_grid.get_children():
 		c.queue_free()
-	for d in GameState.DUNGEONS:
+	for d in _gs.DUNGEONS:
 		var card := _make_dungeon_card(d)
 		dungeon_grid.add_child(card)
 
@@ -194,20 +201,20 @@ func _make_dungeon_card(d: Dictionary) -> Button:
 	vbox.add_child(lbl)
 	vbox.add_child(lock_lbl)
 	btn.add_child(vbox)
-	if GameState.level < req:
+	if _gs.level < req:
 		btn.disabled = true
 		img.modulate = Color(0.4, 0.4, 0.4)
 	else:
 		lock_lbl.visible = false
-	btn.pressed.connect(func(): GameState.enter_dungeon(d))
+	btn.pressed.connect(func(): _gs.enter_dungeon(d))
 	return btn
 
 func _build_shop() -> void:
-	for item in GameState.SHOP_ITEMS:
+	for item in _gs.SHOP_ITEMS:
 		var row := HBoxContainer.new()
 		var name_lbl := Label.new()
 		name_lbl.text = "%s  (%s)" % [item["name"], item["rarity"]]
-		name_lbl.modulate = GameState.RARITY_COLORS.get(item["rarity"], Color.WHITE)
+		name_lbl.modulate = _gs.RARITY_COLORS.get(item["rarity"], Color.WHITE)
 		name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var cost_lbl := Label.new()
 		cost_lbl.text = "%d ouro" % item["cost"]
@@ -220,60 +227,60 @@ func _build_shop() -> void:
 		shop_list.add_child(row)
 
 func _on_buy(item: Dictionary) -> void:
-	GameState.buy_item(item)
+	_gs.buy_item(item)
 	_refresh_shop_buttons()
 
 func _refresh_shop_buttons() -> void:
 	for row in shop_list.get_children():
 		var btn: Button = row.get_child(2)
 		# find matching item by name
-		for item in GameState.SHOP_ITEMS:
+		for item in _gs.SHOP_ITEMS:
 			if item["name"] == row.get_child(0).text.split("  ")[0]:
-				btn.disabled = GameState.gold < item["cost"]
+				btn.disabled = _gs.gold < item["cost"]
 
 func _connect_signals() -> void:
-	GameState.gold_changed.connect(_on_gold)
-	GameState.mana_stones_changed.connect(_on_mana_stones)
-	GameState.mana_resource_changed.connect(_on_mana_resource)
-	GameState.level_changed.connect(_on_level)
-	GameState.level_changed.connect(func(_v): _rebuild_dungeon_grid())
-	GameState.stats_changed.connect(_on_stats)
-	GameState.stat_points_changed.connect(_on_stat_points)
-	GameState.hp_changed.connect(_on_hp)
-	GameState.monster_changed.connect(_on_monster)
-	GameState.dungeon_changed.connect(_on_dungeon_changed)
-	GameState.log_message.connect(_on_log)
-	GameState.died.connect(_on_died)
-	GameState.inventory_changed.connect(_refresh_inventory)
-	GameState.combo_changed.connect(_on_combo)
-	GameState.skill_ready_changed.connect(_on_skill_ready)
-	GameState.damage_dealt_to_monster.connect(_on_damage_monster)
-	GameState.damage_dealt_to_hero.connect(_on_damage_hero)
-	GameState.loot_dropped.connect(_on_loot_dropped)
+	_gs.gold_changed.connect(_on_gold)
+	_gs.mana_stones_changed.connect(_on_mana_stones)
+	_gs.mana_resource_changed.connect(_on_mana_resource)
+	_gs.level_changed.connect(_on_level)
+	_gs.level_changed.connect(func(_v): _rebuild_dungeon_grid())
+	_gs.stats_changed.connect(_on_stats)
+	_gs.stat_points_changed.connect(_on_stat_points)
+	_gs.hp_changed.connect(_on_hp)
+	_gs.monster_changed.connect(_on_monster)
+	_gs.dungeon_changed.connect(_on_dungeon_changed)
+	_gs.log_message.connect(_on_log)
+	_gs.died.connect(_on_died)
+	_gs.inventory_changed.connect(_refresh_inventory)
+	_gs.combo_changed.connect(_on_combo)
+	_gs.skill_ready_changed.connect(_on_skill_ready)
+	_gs.damage_dealt_to_monster.connect(_on_damage_monster)
+	_gs.damage_dealt_to_hero.connect(_on_damage_hero)
+	_gs.loot_dropped.connect(_on_loot_dropped)
 
 	menu_btn.pressed.connect(_toggle_menu)
 	start_btn.pressed.connect(_on_start)
 	start_game_btn.pressed.connect(_on_start_game)
 	back_btn_cc.pressed.connect(func(): char_create.visible = false; start_screen.visible = true)
 	close_menu_btn.pressed.connect(_toggle_menu)
-	save_btn.pressed.connect(func(): GameState.save(); _on_log("Jogo salvo"))
+	save_btn.pressed.connect(func(): _gs.save(); _on_log("Jogo salvo"))
 	reset_btn.pressed.connect(_on_reset)
 	vol_slider.value_changed.connect(_on_volume_changed)
 	up_atk_btn.pressed.connect(func():
-		if GameState.upgrade_atk(): _refresh_upgrades())
+		if _gs.upgrade_atk(): _refresh_upgrades())
 	up_def_btn.pressed.connect(func():
-		if GameState.upgrade_def(): _refresh_upgrades())
+		if _gs.upgrade_def(): _refresh_upgrades())
 	up_esp_btn.pressed.connect(func():
-		if GameState.upgrade_esp(): _refresh_upgrades())
+		if _gs.upgrade_esp(): _refresh_upgrades())
 	up_hp_btn.pressed.connect(func():
-		if GameState.upgrade_hp(): _refresh_upgrades())
+		if _gs.upgrade_hp(): _refresh_upgrades())
 	up_lvl_btn.pressed.connect(func():
-		if GameState.upgrade_level(): _refresh_upgrades())
+		if _gs.upgrade_level(): _refresh_upgrades())
 	back_btn.pressed.connect(_on_back)
 	skill_btn.pressed.connect(_on_skill)
 
 func _on_tick() -> void:
-	GameState.tick()
+	_gs.tick()
 
 func _on_gold(v: int) -> void:
 	gold_label.text = "Ouro %d" % v
@@ -355,7 +362,7 @@ func _on_died() -> void:
 	tw.finished.connect(func(): _dying = false)
 
 func _on_back() -> void:
-	GameState.leave_dungeon()
+	_gs.leave_dungeon()
 
 func _on_combo(v: int) -> void:
 	combo_label.text = "Combo %d" % v
@@ -365,7 +372,7 @@ func _on_damage_monster(amount: int, is_crit: bool) -> void:
 	# flash (white, or static tint if reduce-flash)
 	if _mon_flash_tween and _mon_flash_tween.is_valid():
 		_mon_flash_tween.kill()
-	var flash_color := Color(1.6, 1.6, 1.6) if not GameState.reduce_flash else Color(1.15, 0.95, 0.95)
+	var flash_color := Color(1.6, 1.6, 1.6) if not _gs.reduce_flash else Color(1.15, 0.95, 0.95)
 	mon_img.modulate = flash_color
 	_mon_flash_tween = create_tween()
 	_mon_flash_tween.tween_property(mon_img, "modulate", Color.WHITE, 0.12)
@@ -394,7 +401,7 @@ func _on_skill_ready(ready: bool) -> void:
 	skill_btn.text = "Habilidade" if ready else "Recarregando..."
 
 func _on_skill() -> void:
-	GameState.use_skill()
+	_gs.use_skill()
 
 func _on_loot_dropped(items: Array) -> void:
 	_loot_player.play()
@@ -422,7 +429,7 @@ func _spawn_loot(it: Dictionary) -> void:
 				img.texture = load("res://assets/icons/ic_gem.png")
 		"gear":
 			text = it["name"]
-			img.modulate = GameState.RARITY_COLORS.get(it.get("rarity", "Comum"), Color.WHITE)
+			img.modulate = _gs.RARITY_COLORS.get(it.get("rarity", "Comum"), Color.WHITE)
 	lbl.text = text
 	node.position = Vector2(mon_img.global_position.x - loot_layer.global_position.x, mon_img.global_position.y - loot_layer.global_position.y)
 	node.visible = true
@@ -434,7 +441,7 @@ func _spawn_loot(it: Dictionary) -> void:
 		node.modulate.a = 1.0)
 
 func _on_reset() -> void:
-	GameState.reset()
+	_gs.reset()
 	_refresh_all()
 	_refresh_inventory()
 	_on_log("Progresso resetado")
@@ -443,8 +450,8 @@ func _on_volume_changed(v: float) -> void:
 	var idx := AudioServer.get_bus_index("SFX")
 	AudioServer.set_bus_volume_db(idx, linear_to_db(v))
 	AudioServer.set_bus_mute(idx, v <= 0.0)
-	GameState.sfx_volume = v
-	GameState.save_settings()
+	_gs.sfx_volume = v
+	_gs.save_settings()
 
 func _on_start() -> void:
 	start_screen.visible = false
@@ -489,21 +496,21 @@ func _on_start_game() -> void:
 	var pname: String = name_input.text.strip_edges()
 	if pname == "":
 		pname = selected_hero.capitalize()
-	GameState.hero_id = selected_hero
-	GameState.hero_name = pname
+	_gs.hero_id = selected_hero
+	_gs.hero_name = pname
 	# update hero image
 	if ResourceLoader.exists("res://assets/heroes/%s.png" % selected_hero):
 		hero_img.texture = load("res://assets/heroes/%s.png" % selected_hero)
 	char_create.visible = false
 	game_root.visible = true
 	menu_btn.visible = true
-	if GameState.dungeon.is_empty():
+	if _gs.dungeon.is_empty():
 		dungeon_select.visible = true
 	else:
 		dungeon_select.visible = false
 		battle.visible = true
 		upgrades.visible = true
-	GameState.save()
+	_gs.save()
 
 func _apply_safe_area() -> void:
 	var safe := DisplayServer.get_display_safe_area()
@@ -526,20 +533,20 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _run_smoke() -> void:
 	await get_tree().process_frame
-	var entered = GameState.enter_dungeon(GameState.DUNGEONS[0])
+	var entered = _gs.enter_dungeon(_gs.DUNGEONS[0])
 	if not entered:
 		print("SMOKE FAIL: enter_dungeon")
 		get_tree().quit(1)
 		return
 	for i in range(10):
-		GameState.tick(1.0)
+		_gs.tick(1.0)
 		await get_tree().process_frame
-	GameState.save()
-	GameState.autosave()
-	var lvl_before = GameState.level
-	var gold_before = GameState.gold
-	GameState.load_game()
-	if GameState.level != lvl_before or GameState.gold != gold_before:
+	_gs.save()
+	_gs.autosave()
+	var lvl_before = _gs.level
+	var gold_before = _gs.gold
+	_gs.load_game()
+	if _gs.level != lvl_before or _gs.gold != gold_before:
 		print("SMOKE FAIL: load mismatch")
 		get_tree().quit(1)
 		return
@@ -554,7 +561,7 @@ func _process(delta: float) -> void:
 	var real_dt := delta / maxf(Engine.time_scale, 0.0001)
 	_trauma = maxf(_trauma - 1.2 * real_dt, 0.0)
 	_shake_t += real_dt * 30.0
-	var shake_strength := 0.3 if GameState.reduce_shake else 1.0
+	var shake_strength := 0.3 if _gs.reduce_shake else 1.0
 	var shake := _trauma * _trauma * shake_strength
 	battle.position = Vector2(12 * shake * sin(_shake_t * 1.7), 8 * shake * sin(_shake_t * 2.3))
 	if _trauma == 0.0:
@@ -576,44 +583,44 @@ func _toggle_menu() -> void:
 		menu_btn.grab_focus()
 
 func _refresh_all() -> void:
-	lvl_label.text = "Nível %d" % GameState.level
-	gold_label.text = "Ouro %d" % GameState.gold
-	mana_label.text = "Mana %d" % GameState.mana_stones
-	power_label.text = "Poder %d" % (GameState.atk + GameState.max_hp + GameState.def + GameState.esp + GameState.sorte)
-	combo_label.text = "Combo %d" % GameState.combo
-	hero_bar.max_value = GameState.max_hp
-	hero_bar.value = GameState.hp
-	hero_hp_text.text = "%d / %d" % [maxi(0, GameState.hp), GameState.max_hp]
+	lvl_label.text = "Nível %d" % _gs.level
+	gold_label.text = "Ouro %d" % _gs.gold
+	mana_label.text = "Mana %d" % _gs.mana_stones
+	power_label.text = "Poder %d" % (_gs.atk + _gs.max_hp + _gs.def + _gs.esp + _gs.sorte)
+	combo_label.text = "Combo %d" % _gs.combo
+	hero_bar.max_value = _gs.max_hp
+	hero_bar.value = _gs.hp
+	hero_hp_text.text = "%d / %d" % [maxi(0, _gs.hp), _gs.max_hp]
 	_refresh_upgrades()
 	_refresh_shop_buttons()
 	_refresh_status()
 	_refresh_attrs()
 
 func _refresh_upgrades() -> void:
-	cost_atk.text = str(GameState.up_atk_cost)
-	cost_def.text = str(GameState.up_def_cost)
-	cost_esp.text = str(GameState.up_esp_cost)
-	cost_hp.text = str(GameState.up_hp_cost)
-	cost_lvl.text = str(GameState.up_lvl_cost)
-	up_atk_btn.disabled = GameState.gold < GameState.up_atk_cost
-	up_def_btn.disabled = GameState.gold < GameState.up_def_cost
-	up_esp_btn.disabled = GameState.gold < GameState.up_esp_cost
-	up_hp_btn.disabled = GameState.gold < GameState.up_hp_cost
-	up_lvl_btn.disabled = GameState.gold < GameState.up_lvl_cost
+	cost_atk.text = str(_gs.up_atk_cost)
+	cost_def.text = str(_gs.up_def_cost)
+	cost_esp.text = str(_gs.up_esp_cost)
+	cost_hp.text = str(_gs.up_hp_cost)
+	cost_lvl.text = str(_gs.up_lvl_cost)
+	up_atk_btn.disabled = _gs.gold < _gs.up_atk_cost
+	up_def_btn.disabled = _gs.gold < _gs.up_def_cost
+	up_esp_btn.disabled = _gs.gold < _gs.up_esp_cost
+	up_hp_btn.disabled = _gs.gold < _gs.up_hp_cost
+	up_lvl_btn.disabled = _gs.gold < _gs.up_lvl_cost
 
 func _refresh_attrs() -> void:
 	for c in attr_list.get_children():
 		c.queue_free()
 	var title := Label.new()
-	title.text = "Pontos disponíveis: %d" % GameState.stat_points
+	title.text = "Pontos disponíveis: %d" % _gs.stat_points
 	attr_list.add_child(title)
 	var attrs := [
-		["ATK", "atk", GameState.atk],
-		["HP", "hp", GameState.max_hp],
-		["DEF", "def", GameState.def],
-		["ESP", "esp", GameState.esp],
-		["Sorte", "sorte", GameState.sorte],
-		["Mana", "mana", GameState.mana_max],
+		["ATK", "atk", _gs.atk],
+		["HP", "hp", _gs.max_hp],
+		["DEF", "def", _gs.def],
+		["ESP", "esp", _gs.esp],
+		["Sorte", "sorte", _gs.sorte],
+		["Mana", "mana", _gs.mana_max],
 	]
 	for a in attrs:
 		var row := HBoxContainer.new()
@@ -623,27 +630,27 @@ func _refresh_attrs() -> void:
 		var btn := Button.new()
 		btn.text = "+"
 		var attr_name: String = a[1]
-		btn.pressed.connect(func(): GameState.spend_point(attr_name))
-		btn.disabled = GameState.stat_points <= 0
+		btn.pressed.connect(func(): _gs.spend_point(attr_name))
+		btn.disabled = _gs.stat_points <= 0
 		row.add_child(lbl)
 		row.add_child(btn)
 		attr_list.add_child(row)
 	var reset_btn2 := Button.new()
 	reset_btn2.text = "Resetar pontos"
-	reset_btn2.pressed.connect(GameState.reset_points)
+	reset_btn2.pressed.connect(_gs.reset_points)
 	attr_list.add_child(reset_btn2)
 
 func _refresh_status() -> void:
 	for c in status_list.get_children():
 		c.queue_free()
 	var rows := [
-		["ATK", GameState.atk],
-		["HP", GameState.max_hp],
-		["DEF", GameState.def],
-		["ESP", GameState.esp],
-		["Sorte", GameState.sorte],
-		["Mana Max", GameState.mana_max],
-		["Mana Atual", GameState.mana_cur],
+		["ATK", _gs.atk],
+		["HP", _gs.max_hp],
+		["DEF", _gs.def],
+		["ESP", _gs.esp],
+		["Sorte", _gs.sorte],
+		["Mana Max", _gs.mana_max],
+		["Mana Atual", _gs.mana_cur],
 	]
 	for r in rows:
 		var lbl := Label.new()
@@ -653,12 +660,12 @@ func _refresh_status() -> void:
 func _refresh_inventory() -> void:
 	for c in inv_list.get_children():
 		c.queue_free()
-	for item in GameState.inventory:
+	for item in _gs.inventory:
 		var lbl := Label.new()
 		lbl.text = "%s  (%s)" % [item.get("name", "?"), item.get("rarity", "Comum")]
-		lbl.modulate = GameState.RARITY_COLORS.get(item.get("rarity", "Comum"), Color.WHITE)
+		lbl.modulate = _gs.RARITY_COLORS.get(item.get("rarity", "Comum"), Color.WHITE)
 		inv_list.add_child(lbl)
-	if GameState.inventory.is_empty():
+	if _gs.inventory.is_empty():
 		var empty := Label.new()
 		empty.text = "Mochila vazia"
 		inv_list.add_child(empty)
