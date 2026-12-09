@@ -720,6 +720,10 @@ func _connect_signals() -> void:
 	add_child(_buy_dialog)
 	vol_slider.value_changed.connect(_on_volume_changed)
 	_build_combat_skills()
+	# open menu window with 10% transparency and double button font size
+	menu_panel.modulate = Color(1, 1, 1, 0.9)
+	for b in _collect_buttons(menu_panel):
+		b.add_theme_font_size_override("font_size", 48)
 
 func _build_combat_skills() -> void:
 	_skill_buttons.clear()
