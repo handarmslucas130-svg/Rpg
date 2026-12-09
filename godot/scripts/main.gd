@@ -64,6 +64,14 @@ var _gs: Node
 # Audio players
 var _hit_player: AudioStreamPlayer
 var selected_hero: String = "sable"
+# char selection stats panel refs
+var _char_stats_panel: PanelContainer
+var _char_stats_name: Label
+var _char_stats_sub: Label
+var _char_stats_rank: Label
+var _char_stats_bars: Array = []
+var _char_stats_desc: Label
+var _char_stats_radar: Control
 var _team_select_screen: Control
 var _class_race_screen: Control
 var _attrs_screen: Control
@@ -115,62 +123,65 @@ func _ready() -> void:
 	# load screen backgrounds early so the first frame already has the start image
 	_add_screen_bg(start_screen, "res://assets/ui/screens/tela-inicial.jpg")
 	_add_screen_bg(char_create, "res://assets/ui/screens/tela-de-selecao.jpg")
+	# borders on all screens
+	_add_screen_border(start_screen)
+	_add_screen_border(char_create)
+	_add_screen_border(dungeon_select)
+	_add_screen_border(game_root)
+	_add_screen_border(menu_panel)
 	# align char selection screen layout to the mockup
 	preview_img.custom_minimum_size = Vector2(220, 220)
 	hero_grid.columns = 8
 	start_game_btn.text = "CONFIRMAR\nINICIAR JORNADA"
 	back_btn_cc.visible = false
 	# left character stats panel (matches mockup)
-	var stats_panel := PanelContainer.new()
-	stats_panel.name = "CharStatsPanel"
-	stats_panel.anchor_left = 0.02
-	stats_panel.anchor_top = 0.12
-	stats_panel.anchor_right = 0.30
-	stats_panel.anchor_bottom = 0.88
-	char_create.add_child(stats_panel)
+	_char_stats_panel = PanelContainer.new()
+	_char_stats_panel.name = "CharStatsPanel"
+	_char_stats_panel.anchor_left = 0.02
+	_char_stats_panel.anchor_top = 0.12
+	_char_stats_panel.anchor_right = 0.30
+	_char_stats_panel.anchor_bottom = 0.88
+	char_create.add_child(_char_stats_panel)
 	var sp_vb := VBoxContainer.new()
 	sp_vb.add_theme_constant_override("separation", 6)
-	stats_panel.add_child(sp_vb)
-	var sp_name := Label.new(); sp_name.text = "SUNG JIN-WOO"
-	sp_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sp_vb.add_child(sp_name)
-	var sp_sub := Label.new(); sp_sub.text = "LORD DAS SOMBRAS (NECROMANTE)"
-	sp_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sp_vb.add_child(sp_sub)
-	var sp_rank := Label.new(); sp_rank.text = "RANK: ★★★★ S"
-	sp_rank.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sp_vb.add_child(sp_rank)
-	var stats := [
-		["HP", _gs.max_hp, Color(0.9, 0.2, 0.2)],
-		["MANA", _gs.mana_max, Color(0.2, 0.4, 0.9)],
-		["ATAQUE", _gs.atk * 10, Color(0.95, 0.8, 0.2)],
-		["DEFESA", _gs.def, Color(0.3, 0.6, 0.9)],
-		["VELOCIDADE", _gs.sorte, Color(0.2, 0.8, 0.3)],
-	]
-	for s in stats:
+	_char_stats_panel.add_child(sp_vb)
+	_char_stats_name = Label.new(); _char_stats_name.text = "SABLE"
+	_char_stats_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sp_vb.add_child(_char_stats_name)
+	_char_stats_sub = Label.new(); _char_stats_sub.text = ""
+	_char_stats_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sp_vb.add_child(_char_stats_sub)
+	_char_stats_rank = Label.new(); _char_stats_rank.text = "RANK: ★★★★ S"
+	_char_stats_rank.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sp_vb.add_child(_char_stats_rank)
+	var stat_names := ["HP", "MANA", "ATAQUE", "DEFESA", "VELOCIDADE"]
+	var stat_colors := [Color(0.9, 0.2, 0.2), Color(0.2, 0.4, 0.9), Color(0.95, 0.8, 0.2), Color(0.3, 0.6, 0.9), Color(0.2, 0.8, 0.3)]
+	_char_stats_bars.clear()
+	for i in 5:
 		var row := HBoxContainer.new()
-		var nm := Label.new(); nm.text = str(s[0]); nm.custom_minimum_size = Vector2(90, 0)
+		var nm := Label.new(); nm.text = stat_names[i]; nm.custom_minimum_size = Vector2(90, 0)
 		row.add_child(nm)
-		var bar := ProgressBar.new(); bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL; bar.max_value = max(1.0, float(s[1]) * 1.5); bar.value = float(s[1])
-		bar.modulate = s[2]
+		var bar := ProgressBar.new(); bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL; bar.max_value = 100; bar.value = 0
+		bar.modulate = stat_colors[i]
 		row.add_child(bar)
 		sp_vb.add_child(row)
-	var radar := Control.new(); radar.custom_minimum_size = Vector2(120, 120)
-	radar.draw.connect(func():
-		var center := radar.size * 0.5
-		var radius: float = min(radar.size.x, radar.size.y) * 0.5 - 6.0
+		_char_stats_bars.append(bar)
+	_char_stats_radar = Control.new(); _char_stats_radar.custom_minimum_size = Vector2(120, 120)
+	_char_stats_radar.draw.connect(func():
+		var center := _char_stats_radar.size * 0.5
+		var radius: float = min(_char_stats_radar.size.x, _char_stats_radar.size.y) * 0.5 - 6.0
 		var pts := PackedVector2Array()
 		for i in 6:
 			var ang := i * PI / 3.0 - PI * 0.5
 			pts.append(center + Vector2(cos(ang), sin(ang)) * radius)
-		radar.draw_polyline(pts + PackedVector2Array([pts[0]]), Color(0.7, 0.4, 0.95), 2.0)
+		_char_stats_radar.draw_polyline(pts + PackedVector2Array([pts[0]]), Color(0.7, 0.4, 0.95), 2.0)
 	)
-	sp_vb.add_child(radar)
-	radar.queue_redraw()
-	var sp_desc := Label.new()
-	sp_desc.text = "Mestre das sombras capaz de invocar e\ncomandar exércitos de mortos-vivos.\nSuas lâminas cortam a escuridão."
-	sp_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	sp_vb.add_child(sp_desc)
+	sp_vb.add_child(_char_stats_radar)
+	_char_stats_radar.queue_redraw()
+	_char_stats_desc = Label.new()
+	_char_stats_desc.text = ""
+	_char_stats_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sp_vb.add_child(_char_stats_desc)
 	# align char selection screen labels to the mockup
 	var _cc_title := char_create.get_node_or_null("VBox/Title")
 	if _cc_title:
@@ -538,7 +549,7 @@ func _build_leaderboard() -> void:
 		c.queue_free()
 	var title := Label.new()
 	title.text = "Top 5 jogadores"
-	title.add_theme_font_size_override("font_size", 24)
+	title.add_theme_font_size_override("font_size", 28)
 	rank_list.add_child(title)
 	if _gs.leaderboard.is_empty():
 		var none := Label.new()
@@ -790,7 +801,7 @@ func _spawn_loot(it: Dictionary) -> void:
 			if ResourceLoader.exists(str(it.get("icon", ""))):
 				img.texture = load(str(it.get("icon", "")))
 	lbl.text = text
-	lbl.add_theme_font_size_override("font_size", 24)
+	lbl.add_theme_font_size_override("font_size", 28)
 	node.position = Vector2(mon_img.global_position.x - loot_layer.global_position.x, mon_img.global_position.y - loot_layer.global_position.y)
 	node.scale = Vector2(0.3, 0.3)
 	node.modulate.a = 0.0
@@ -837,6 +848,23 @@ func _add_screen_bg(parent: Control, path: String) -> void:
 	else:
 		parent.move_child(bg, 0)
 
+func _add_screen_border(parent: Control) -> void:
+	if parent == null or not is_instance_valid(parent):
+		return
+	if parent.get_node_or_null("ScreenBorder") != null:
+		return
+	var border := PanelContainer.new()
+	border.name = "ScreenBorder"
+	border.set_anchors_preset(Control.PRESET_FULL_RECT)
+	border.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0, 0, 0, 0)
+	style.border_color = Color(0.55, 0.35, 0.85, 0.9)
+	style.set_border_width_all(3)
+	style.set_corner_radius_all(6)
+	border.add_theme_stylebox_override("panel", style)
+	parent.add_child(border)
+
 func _build_onboarding_screens() -> void:
 	# Team select screen
 	_team_select_screen = Control.new()
@@ -876,6 +904,7 @@ func _build_onboarding_screens() -> void:
 		_team_select_screen.visible = false
 		_class_race_screen.visible = true)
 	ts_vb.add_child(ts_ok)
+	_add_screen_border(_team_select_screen)
 
 	# Class + race select screen
 	_class_race_screen = Control.new()
@@ -909,6 +938,7 @@ func _build_onboarding_screens() -> void:
 	var cr_ok := Button.new(); cr_ok.text = "INICIAR"
 	cr_ok.pressed.connect(_finish_onboarding)
 	cr_vb.add_child(cr_ok)
+	_add_screen_border(_class_race_screen)
 
 func _build_attrs_screen() -> void:
 	_attrs_screen = Control.new()
@@ -916,6 +946,7 @@ func _build_attrs_screen() -> void:
 	_attrs_screen.visible = false
 	add_child(_attrs_screen)
 	_add_screen_bg(_attrs_screen, "res://assets/ui/screens/tela-de-atributos.jpg")
+	_add_screen_border(_attrs_screen)
 	var vb := VBoxContainer.new()
 	vb.set_anchors_preset(Control.PRESET_FULL_RECT)
 	vb.offset_left = 12; vb.offset_top = 12; vb.offset_right = -12; vb.offset_bottom = -12
@@ -1019,7 +1050,7 @@ func _refresh_attrs_screen() -> void:
 		row.add_child(val)
 		var minus := Button.new(); minus.text = "-"
 		minus.custom_minimum_size = Vector2(44, 44)
-		minus.add_theme_font_size_override("font_size", 24)
+		minus.add_theme_font_size_override("font_size", 28)
 		var attr_name: String = a[1]
 		minus.pressed.connect(func():
 			if _gs.unspend_point(attr_name):
@@ -1028,14 +1059,14 @@ func _refresh_attrs_screen() -> void:
 		row.add_child(minus)
 		var plus := Button.new(); plus.text = "+"
 		plus.custom_minimum_size = Vector2(44, 44)
-		plus.add_theme_font_size_override("font_size", 24)
+		plus.add_theme_font_size_override("font_size", 28)
 		plus.pressed.connect(func():
 			if _gs.spend_point(attr_name):
 				_refresh_attrs_screen())
 		plus.disabled = _gs.stat_points <= 0
 		row.add_child(plus)
 		var one := Label.new(); one.text = "+1"
-		one.add_theme_font_size_override("font_size", 16)
+		one.add_theme_font_size_override("font_size", 20)
 		row.add_child(one)
 		_attrs_list.add_child(row)
 	_attrs_summary.text = "Dano Físico: %d  Defesa: %d  Dano Mágico: %d  Velocidade: %d  Crítico: %.1f%%" % [_gs.atk * 10, _gs.def, _gs.esp * 10, _gs.sorte, _gs.sorte * 0.5]
@@ -1102,6 +1133,44 @@ func _highlight_hero() -> void:
 		i += 1
 	if ResourceLoader.exists("res://assets/heroes/%s.png" % selected_hero):
 		preview_img.texture = load("res://assets/heroes/%s.png" % selected_hero)
+	_refresh_char_stats_panel()
+
+func _hero_info(h: String) -> Dictionary:
+	match h:
+		"sable":
+			return {"name": "SABLE", "sub": "LORD DAS SOMBRAS (NECROMANTE)", "rank": "RANK: ★★★★ S", "desc": "Mestre das sombras capaz de invocar e\ncomandar exércitos de mortos-vivos.\nSuas lâminas cortam a escuridão.", "hp": 100, "mana": 50, "atk": 14, "def": 4, "speed": 8}
+		"seraphine":
+			return {"name": "SERAPHINE", "sub": "ARCANISTA DO CREPÚSCULO", "rank": "RANK: ★★★★ A", "desc": "Maga das estrelas que tece feitiços\nde luz e sombra. Seu poder arcano\nquebra as defesas inimigas.", "hp": 80, "mana": 80, "atk": 10, "def": 3, "speed": 6}
+		"bjorn":
+			return {"name": "BJORN", "sub": "GUARDIÃO DA FORJA", "rank": "RANK: ★★★ B", "desc": "Guerreiro robusto forjado no gelo.\nSua armadura resiste aos golpes\nmais pesados do campo de batalha.", "hp": 140, "mana": 40, "atk": 8, "def": 10, "speed": 4}
+		"elyra":
+			return {"name": "ELYRA", "sub": "CAÇADORA DO VENTO", "rank": "RANK: ★★★★ A", "desc": "Arqueira ágil que nunca erra\no alvo. Suas flechas perfuram\naté as armaduras mais densas.", "hp": 90, "mana": 50, "atk": 13, "def": 4, "speed": 9}
+		"kael":
+			return {"name": "KAEL", "sub": "LÂMINA DAS SOMBRAS", "rank": "RANK: ★★★★ A", "desc": "Assassino silencioso que ataca\ndas trevas. Críticos devastadores\nsão sua marca registrada.", "hp": 90, "mana": 50, "atk": 12, "def": 5, "speed": 10}
+		"aurelia":
+			return {"name": "AURELIA", "sub": "PALADINA DA LUZ", "rank": "RANK: ★★★★ S", "desc": "Paladina sagrada que cura\ne protege seus aliados.\nEscudo inquebrável da equipe.", "hp": 120, "mana": 60, "atk": 9, "def": 12, "speed": 5}
+		"vesper":
+			return {"name": "VESPER", "sub": "NECROMANTE DO ABISMO", "rank": "RANK: ★★★★ A", "desc": "Invocador de mortos que\nmanipula almas. Sua magia\ndrena a vida dos inimigos.", "hp": 85, "mana": 90, "atk": 11, "def": 4, "speed": 6}
+		"noctis":
+			return {"name": "NOCTIS", "sub": "CAVALEIRO DA ESCURIDÃO", "rank": "RANK: ★★★★ S", "desc": "Cavaleiro sombrio que\nempunha a lâmina do caos.\nPoder e defesa equilibrados.", "hp": 110, "mana": 45, "atk": 13, "def": 9, "speed": 5}
+	return {"name": h.to_upper(), "sub": "", "rank": "RANK: ★★★ S", "desc": "", "hp": 100, "mana": 50, "atk": 10, "def": 5, "speed": 5}
+
+func _refresh_char_stats_panel() -> void:
+	if _char_stats_name == null or not is_instance_valid(_char_stats_name):
+		return
+	var info := _hero_info(selected_hero)
+	_char_stats_name.text = str(info.get("name", selected_hero.to_upper()))
+	_char_stats_sub.text = str(info.get("sub", ""))
+	_char_stats_rank.text = str(info.get("rank", "RANK: ★★★ S"))
+	var vals := [int(info.get("hp", 100)), int(info.get("mana", 50)), int(info.get("atk", 10)) * 10, int(info.get("def", 5)), int(info.get("speed", 5))]
+	for i in _char_stats_bars.size():
+		var bar: ProgressBar = _char_stats_bars[i]
+		var v: float = float(vals[i])
+		bar.max_value = max(1.0, v * 1.5)
+		bar.value = v
+	_char_stats_desc.text = str(info.get("desc", ""))
+	if _char_stats_radar != null and is_instance_valid(_char_stats_radar):
+		_char_stats_radar.queue_redraw()
 
 func _on_start_game() -> void:
 	var pname: String = name_input.text.strip_edges()
@@ -1334,7 +1403,7 @@ func _refresh_attrs() -> void:
 		c.queue_free()
 	var status := Label.new()
 	status.text = "Nível %d | Poder %d" % [_gs.level, _gs.atk + _gs.max_hp + _gs.def + _gs.esp + _gs.sorte + _gs.inteligencia]
-	status.add_theme_font_size_override("font_size", 24)
+	status.add_theme_font_size_override("font_size", 28)
 	attr_list.add_child(status)
 	var exp_lbl := Label.new()
 	exp_lbl.text = "EXP %d / %d" % [_gs.exp, _gs.exp_to_next]
@@ -1390,7 +1459,7 @@ func _refresh_inventory() -> void:
 
 	var eq_title := Label.new()
 	eq_title.text = "Equipados"
-	eq_title.add_theme_font_size_override("font_size", 24)
+	eq_title.add_theme_font_size_override("font_size", 28)
 	inv_list.add_child(eq_title)
 	if _gs.equipped.is_empty():
 		var none := Label.new()
@@ -1426,7 +1495,7 @@ func _refresh_inventory() -> void:
 
 	var bag_title := Label.new()
 	bag_title.text = "Mochila"
-	bag_title.add_theme_font_size_override("font_size", 24)
+	bag_title.add_theme_font_size_override("font_size", 28)
 	inv_list.add_child(bag_title)
 	if _gs.inventory.is_empty():
 		var empty := Label.new()
@@ -1487,7 +1556,7 @@ func _on_unequip_confirmed() -> void:
 # Floating damage text
 func show_damage(text: String, x: float, y: float, color: Color = Color(1, 0.32, 0.32)) -> void:
 	var lbl := Label.new()
-	lbl.add_theme_font_size_override("font_size", 24)
+	lbl.add_theme_font_size_override("font_size", 28)
 	lbl.text = text
 	lbl.position = Vector2(x, y)
 	lbl.modulate = color
