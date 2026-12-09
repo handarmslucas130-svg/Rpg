@@ -145,7 +145,7 @@ func _ready() -> void:
 	var _cc_title2 := char_create.get_node_or_null("VBox/Title")
 	if _cc_title2: _cc_title2.add_theme_font_size_override("font_size", 48)
 	# selected hero preview enlarged to fit invocation circle
-	preview_img.custom_minimum_size = Vector2(480, 480)
+	preview_img.custom_minimum_size = Vector2(960, 960)
 	# selectable heroes: 2 columns on the left, moved down ~20px
 	hero_grid.columns = 4
 	var _cc_vbox2 := char_create.get_node_or_null("VBox")
