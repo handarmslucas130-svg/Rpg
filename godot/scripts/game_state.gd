@@ -212,7 +212,8 @@ func tick(delta: float = 1.0) -> void:
 
 		mon_index += 1
 		spawn_monster()
-	monster_changed.emit(_current_monster_tex(), "Monstro %d" % (mon_index + 1), maxi(0, mon_hp), mon_max_hp)
+	else:
+		monster_changed.emit(_current_monster_tex(), "Monstro %d" % (mon_index + 1), maxi(0, mon_hp), mon_max_hp)
 
 	# enemy damage reduced by def
 	var enemy_dmg: int = maxi(1, int(round(mon_max_hp * 0.001)) - def / 5)
