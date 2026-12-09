@@ -834,16 +834,16 @@ func _build_combat_skills() -> void:
 	if vbox == null:
 		return
 	var skills := [
-		{"name": "Golpe Sombrio", "desc": "Dano físico alto em um alvo."},
-		{"name": "Bola de Fogo", "desc": "Dano mágico em área."},
-		{"name": "Cura Vital", "desc": "Recupera HP do herói."},
-		{"name": "Escudo Arcano", "desc": "Aumenta defesa por alguns segundos."},
-		{"name": "Golpe Crítico", "desc": "Próximo ataque sempre crítico."},
-		{"name": "Roubo de Vida", "desc": "Cura baseada no dano causado."},
-		{"name": "Tempestade de Mana", "desc": "Dano mágico e recupera mana."},
-		{"name": "Investida", "desc": "Dano físico e aumenta velocidade."},
-		{"name": "Bencao do Monarca", "desc": "Buff de ataque e defesa."},
-		{"name": "Ultimato", "desc": "Dano massivo com recarga longa."},
+		{"name": "Golpe Sombrio", "desc": "Dano físico alto em um alvo. Mana 20 | Recarga 5s"},
+		{"name": "Bola de Fogo", "desc": "Dano mágico em área. Mana 25 | Recarga 6s"},
+		{"name": "Cura Vital", "desc": "Recupera HP do herói. Mana 30 | Recarga 8s"},
+		{"name": "Escudo Arcano", "desc": "Aumenta defesa por alguns segundos. Mana 20 | Recarga 10s"},
+		{"name": "Golpe Crítico", "desc": "Próximo ataque sempre crítico. Mana 15 | Recarga 7s"},
+		{"name": "Roubo de Vida", "desc": "Cura baseada no dano causado. Mana 25 | Recarga 6s"},
+		{"name": "Tempestade de Mana", "desc": "Dano mágico e recupera mana. Mana 30 | Recarga 8s"},
+		{"name": "Investida", "desc": "Dano físico e aumenta velocidade. Mana 20 | Recarga 5s"},
+		{"name": "Bencao do Monarca", "desc": "Buff de ataque e defesa. Mana 40 | Recarga 12s"},
+		{"name": "Ultimato", "desc": "Dano massivo com recarga longa. Mana 50 | Recarga 15s"},
 	]
 	var grid := GridContainer.new()
 	grid.columns = 5
