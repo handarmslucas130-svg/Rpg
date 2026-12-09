@@ -73,10 +73,12 @@ jobs:
             adb shell input keyevent 4
             sleep 2
             adb exec-out screencap -p > after_back.png
+            adb logcat -d | grep "BACK_HANDLED" || echo "NO BACK_HANDLED LOG"
             if adb shell pidof com.sombra.monarca >/dev/null; then
               echo "APP_ALIVE_AFTER_BACK"
             else
-              echo "APP_NOT_RUNNING_AFTER_BACK"
+              echo "APP_QUIT_ON_BACK"
+              exit 1
             fi
 
       - name: Upload screenshots

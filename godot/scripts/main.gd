@@ -519,6 +519,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		print("BACK_HANDLED")
 		_handle_back()
 
 func _handle_back() -> void:
