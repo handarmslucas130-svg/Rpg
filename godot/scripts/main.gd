@@ -50,6 +50,10 @@ var _gs: Node
 @onready var shop_list: VBoxContainer = $MenuPanel/VBox/Tabs/Loja/Scroll/List
 @onready var inv_list: VBoxContainer = $MenuPanel/VBox/Tabs/Mochila/Scroll/List
 @onready var team_list: VBoxContainer = $MenuPanel/VBox/Tabs/Equipe/Scroll/List
+@onready var ach_list: VBoxContainer = $MenuPanel/VBox/Tabs/Conquistas/Scroll/List
+@onready var miss_list: VBoxContainer = $MenuPanel/VBox/Tabs/Missoes/Scroll/List
+@onready var craft_list: VBoxContainer = $MenuPanel/VBox/Tabs/Craft/Scroll/List
+@onready var rank_list: VBoxContainer = $MenuPanel/VBox/Tabs/Ranking/Scroll/List
 @onready var attr_list: VBoxContainer = $MenuPanel/VBox/Tabs/Personagem/Scroll/List
 @onready var close_menu_btn: Button = $MenuPanel/VBox/TitleBar/CloseBtn
 @onready var save_btn: Button = $MenuPanel/VBox/Tabs/Ajustes/VBox/SaveBtn
@@ -113,7 +117,21 @@ func _ready() -> void:
 	_build_dungeon_grid()
 	_build_shop()
 	_build_team()
+	_build_achievements()
+	_build_missions()
+	_build_craft()
+	_build_leaderboard()
 	_connect_signals()
+	# daily reward button in Ajustes
+	var ajustes_vbox2 := menu_panel.get_node("VBox/Tabs/Ajustes/VBox")
+	var daily_btn := Button.new()
+	daily_btn.text = "Recompensa diaria"
+	daily_btn.pressed.connect(func():
+		var res: Dictionary = _gs.claim_daily_reward()
+		_on_log(str(res.get("msg", "")))
+		_refresh_all()
+		_build_achievements())
+	ajustes_vbox2.add_child(daily_btn)
 	tick_timer.timeout.connect(_on_tick)
 	tick_timer.start()
 	_refresh_all()
@@ -330,6 +348,94 @@ func _refresh_team() -> void:
 			break
 		var h: String = heroes[i]
 		btn.modulate = Color(1, 0.85, 0.2) if _gs.team.has(h) else Color(1, 1, 1)
+		i += 1
+
+func _build_achievements() -> void:
+	for c in ach_list.get_children():
+		c.queue_free()
+	for a in _gs.achievements:
+		var row := HBoxContainer.new()
+		var lbl := Label.new()
+		lbl.text = "%s - %s" % [a.get("name", "?"), a.get("desc", "")]
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if bool(a.get("unlocked", false)):
+			lbl.modulate = Color(1, 0.85, 0.2)
+		else:
+			lbl.modulate = Color(0.5, 0.5, 0.5)
+		row.add_child(lbl)
+		var st := Label.new()
+		st.text = "OK" if bool(a.get("unlocked", false)) else "Bloq"
+		row.add_child(st)
+		ach_list.add_child(row)
+
+func _build_missions() -> void:
+	for c in miss_list.get_children():
+		c.queue_free()
+	for m in _gs.missions:
+		var row := VBoxContainer.new()
+		var lbl := Label.new()
+		lbl.text = "%s - %s (%d/%d)" % [m.get("name", "?"), m.get("desc", ""), int(m.get("progress", 0)), int(m.get("target", 1))]
+		row.add_child(lbl)
+		if bool(m.get("completed", false)) and not bool(m.get("claimed", false)):
+			var btn := Button.new()
+			btn.text = "Resgatar (%d ouro)" % int(m.get("reward", 0))
+			var mid: String = str(m.get("id", ""))
+			btn.pressed.connect(func():
+				for mm in _gs.missions:
+					if str(mm.get("id", "")) == mid and bool(mm.get("completed", false)) and not bool(mm.get("claimed", false)):
+						mm["claimed"] = true
+						_gs.gold += int(mm.get("reward", 0))
+						_gs.gold_changed.emit(_gs.gold)
+						_on_log("Missao resgatada: +%d ouro" % int(mm.get("reward", 0)))
+						_gs.save()
+				_build_missions()
+				_refresh_all())
+			row.add_child(btn)
+		elif bool(m.get("claimed", false)):
+			var done := Label.new()
+			done.text = "Concluida"
+			done.modulate = Color(0.4, 0.8, 0.4)
+			row.add_child(done)
+		miss_list.add_child(row)
+
+func _build_craft() -> void:
+	for c in craft_list.get_children():
+		c.queue_free()
+	var recipes := [{"id": "espada", "name": "Espada Forjada", "cost": 300}, {"id": "escudo", "name": "Escudo Forjado", "cost": 300}, {"id": "amuleto", "name": "Amuleto Forjado", "cost": 500}]
+	for r in recipes:
+		var row := HBoxContainer.new()
+		var lbl := Label.new()
+		lbl.text = "%s - %d ouro" % [r["name"], r["cost"]]
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(lbl)
+		var btn := Button.new()
+		btn.text = "Craftar"
+		var rid: String = r["id"]
+		btn.pressed.connect(func():
+			if _gs.craft_item(rid):
+				_build_craft()
+				_refresh_inventory()
+				_refresh_all())
+		row.add_child(btn)
+		craft_list.add_child(row)
+
+func _build_leaderboard() -> void:
+	for c in rank_list.get_children():
+		c.queue_free()
+	var title := Label.new()
+	title.text = "Top 5 jogadores"
+	title.add_theme_font_size_override("font_size", 15)
+	rank_list.add_child(title)
+	if _gs.leaderboard.is_empty():
+		var none := Label.new()
+		none.text = "Sem dados"
+		rank_list.add_child(none)
+		return
+	var i := 1
+	for e in _gs.leaderboard:
+		var lbl := Label.new()
+		lbl.text = "%d. %s - Nv %d - %d ouro" % [i, e.get("name", "?"), int(e.get("level", 0)), int(e.get("gold", 0))]
+		rank_list.add_child(lbl)
 		i += 1
 
 func _connect_signals() -> void:

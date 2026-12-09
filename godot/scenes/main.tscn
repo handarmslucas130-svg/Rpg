@@ -477,6 +477,58 @@ anchor_bottom = 1.0
 layout_mode = 2
 size_flags_horizontal = 3
 
+[node name="Conquistas" type="Control" parent="MenuPanel/VBox/Tabs"]
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="MenuPanel/VBox/Tabs/Conquistas"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="List" type="VBoxContainer" parent="MenuPanel/VBox/Tabs/Conquistas/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Missoes" type="Control" parent="MenuPanel/VBox/Tabs"]
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="MenuPanel/VBox/Tabs/Missoes"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="List" type="VBoxContainer" parent="MenuPanel/VBox/Tabs/Missoes/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Craft" type="Control" parent="MenuPanel/VBox/Tabs"]
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="MenuPanel/VBox/Tabs/Craft"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="List" type="VBoxContainer" parent="MenuPanel/VBox/Tabs/Craft/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Ranking" type="Control" parent="MenuPanel/VBox/Tabs"]
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="MenuPanel/VBox/Tabs/Ranking"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="List" type="VBoxContainer" parent="MenuPanel/VBox/Tabs/Ranking/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+
 [node name="Ajustes" type="Control" parent="MenuPanel/VBox/Tabs"]
 layout_mode = 2
 

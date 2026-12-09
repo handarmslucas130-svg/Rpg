@@ -23,6 +23,12 @@ signal damage_dealt_to_hero(amount: int)
 var hero_name: String = "Sable"
 var hero_id: String = "sable"
 var team: Array = []
+var total_kills: int = 0
+var total_gold_earned: int = 0
+var last_daily_claim: String = ""
+var achievements: Array = []
+var missions: Array = []
+var leaderboard: Array = []
 var level: int = 1
 var atk: int = 10
 var max_hp: int = 100
@@ -387,7 +393,9 @@ func tick(delta: float = 1.0) -> void:
 	damage_dealt_to_monster.emit(dmg, is_crit)
 	mon_hp -= dmg
 	if mon_hp <= 0:
+		total_kills += 1
 		gold += mon_gold
+		total_gold_earned += mon_gold
 		mana_stones += 1
 		gold_changed.emit(gold)
 		mana_stones_changed.emit(mana_stones)
@@ -410,6 +418,15 @@ func tick(delta: float = 1.0) -> void:
 		loot_dropped.emit(drops)
 
 		mon_index += 1
+		# mission tracking
+		for m in missions:
+			if str(m.get("id", "")) == "m1" and not bool(m.get("completed", false)):
+				m["progress"] = total_kills
+				if total_kills >= int(m.get("target", 1)):
+					m["completed"] = true
+					log_message.emit("Missao completa: %s" % m.get("name", ""))
+		check_achievements()
+		_update_missions()
 		spawn_monster()
 	else:
 		var _is_boss: bool = (mon_index + 1) % 5 == 0 and dungeon.has("bosses") and not dungeon["bosses"].is_empty()
@@ -464,6 +481,96 @@ func enter_dungeon(d: Dictionary) -> bool:
 	dungeon_changed.emit(d["name"])
 	save()
 	return true
+
+func check_achievements() -> void:
+	for a in achievements:
+		if bool(a.get("unlocked", false)):
+			continue
+		var unlock := false
+		match str(a.get("id", "")):
+			"first_kill":
+				unlock = total_kills >= 1
+			"level_5":
+				unlock = level >= 5
+			"level_10":
+				unlock = level >= 10
+			"boss_slayer":
+				unlock = total_kills >= 5
+			"rich":
+				unlock = gold >= 1000 or total_gold_earned >= 1000
+			"combo_10":
+				unlock = combo >= 10
+		if unlock:
+			a["unlocked"] = true
+			log_message.emit("Conquista: %s" % a.get("name", ""))
+
+func _update_missions() -> void:
+	for m in missions:
+		if bool(m.get("completed", false)):
+			continue
+		var prog := int(m.get("progress", 0))
+		match str(m.get("id", "")):
+			"m1":
+				prog = total_kills
+			"m2":
+				prog = level
+			"m3":
+				prog = 0
+			"m4":
+				prog = 0
+		m["progress"] = prog
+		if prog >= int(m.get("target", 1)):
+			m["completed"] = true
+			log_message.emit("Missao completa: %s" % m.get("name", ""))
+
+func claim_daily_reward() -> Dictionary:
+	var today := Time.get_date_string_from_system()
+	if last_daily_claim == today:
+		return {"ok": false, "msg": "Ja resgatado hoje"}
+	last_daily_claim = today
+	var reward_gold := level * 50 + 100
+	gold += reward_gold
+	gold_changed.emit(gold)
+	total_gold_earned += reward_gold
+	mana_stones += 2
+	mana_stones_changed.emit(mana_stones)
+	log_message.emit("Recompensa diaria: +%d ouro, +2 mana" % reward_gold)
+	save()
+	return {"ok": true, "msg": "Resgatado: +%d ouro, +2 mana" % reward_gold}
+
+func craft_item(recipe: String) -> bool:
+	var cost := 0
+	var result: Dictionary = {}
+	match recipe:
+		"espada":
+			cost = 300
+			result = {"name": "Espada Forjada", "rarity": "Incomum", "slot": "Arma", "slot_key": "weapon", "icon": "res://assets/icons/ic_sword.png", "atk": 25}
+		"escudo":
+			cost = 300
+			result = {"name": "Escudo Forjado", "rarity": "Incomum", "slot": "Escudo", "slot_key": "shield", "icon": "res://assets/icons/ic_shield.png", "def": 20}
+		"amuleto":
+			cost = 500
+			result = {"name": "Amuleto Forjado", "rarity": "Raro", "slot": "Amuleto", "slot_key": "amulet", "icon": "res://assets/icons/ic_gem.png", "hp": 60, "mana": 20}
+	if cost == 0 or result.is_empty():
+		return false
+	if gold < cost:
+		log_message.emit("Ouro insuficiente")
+		return false
+	gold -= cost
+	gold_changed.emit(gold)
+	result["id"] = "craft_" + recipe
+	inventory.append(result)
+	inventory_changed.emit()
+	log_message.emit("Craftou: " + str(result.get("name", "")))
+	save()
+	return true
+
+func update_leaderboard() -> void:
+	var entry := {"name": hero_name, "level": level, "gold": gold}
+	leaderboard.append(entry)
+	leaderboard.sort_custom(func(a, b): return int(a.get("level", 0)) > int(b.get("level", 0)))
+	if leaderboard.size() > 5:
+		leaderboard = leaderboard.slice(0, 5)
 
 func leave_dungeon() -> void:
 	dungeon = {}
@@ -526,6 +633,16 @@ func upgrade_level() -> bool:
 	stat_points += 10
 	# small sorte/mana bonus per level already in curve
 	hero_stats()
+	# mission m2
+	for m in missions:
+		if str(m.get("id", "")) == "m2" and not bool(m.get("completed", false)):
+			m["progress"] = level
+			if level >= int(m.get("target", 1)):
+				m["completed"] = true
+				log_message.emit("Missao completa: %s" % m.get("name", ""))
+	check_achievements()
+	_update_missions()
+	update_leaderboard()
 	hp = max_hp
 	mana_cur = mana_max
 	up_lvl_cost = up_lvl_cost * 2
@@ -702,6 +819,13 @@ func buy_item(item: Dictionary) -> bool:
 	inventory.append(gained)
 	inventory_changed.emit()
 	log_message.emit("Comprou %s" % item["name"])
+	for m in missions:
+		if str(m.get("id", "")) == "m3" and not bool(m.get("completed", false)):
+			m["progress"] = int(m.get("progress", 0)) + 1
+			if int(m["progress"]) >= int(m.get("target", 1)):
+				m["completed"] = true
+				log_message.emit("Missao completa: %s" % m.get("name", ""))
+	check_achievements()
 	save()
 	return true
 
@@ -828,6 +952,11 @@ func _save_to(save_path: String, tmp_path: String) -> void:
 		"dungeon": ({} if dungeon.is_empty() else {"name": dungeon["name"], "mon_index": mon_index}),
 		"inv": {"items": inventory},
 		"equip": equipped,
+		"features": {
+			"total_kills": total_kills, "total_gold_earned": total_gold_earned,
+			"last_daily_claim": last_daily_claim, "achievements": achievements,
+			"missions": missions, "leaderboard": leaderboard,
+		},
 	}
 	_write_json_atomic(save_path, tmp_path, data)
 
@@ -888,6 +1017,19 @@ func load_game() -> void:
 	equipped = data.get("equip", {})
 	if typeof(equipped) != TYPE_DICTIONARY:
 		equipped = {}
+	var feat: Dictionary = data.get("features", {})
+	total_kills = int(feat.get("total_kills", 0))
+	total_gold_earned = int(feat.get("total_gold_earned", 0))
+	last_daily_claim = str(feat.get("last_daily_claim", ""))
+	var ach = feat.get("achievements", [])
+	if ach is Array and not ach.is_empty():
+		achievements = ach
+	var miss = feat.get("missions", [])
+	if miss is Array and not miss.is_empty():
+		missions = miss
+	var lb = feat.get("leaderboard", [])
+	if lb is Array:
+		leaderboard = lb
 	var dname: String = str(data.get("dungeon", {}).get("name", ""))
 	if dname != "":
 		for d in DUNGEONS:
@@ -902,8 +1044,28 @@ func load_game() -> void:
 	if mana_cur > mana_max:
 		mana_cur = mana_max
 
+func _init_features() -> void:
+	if achievements.is_empty():
+		achievements = [
+			{"id": "first_kill", "name": "Primeiro Sangue", "desc": "Derrote seu primeiro monstro", "unlocked": false},
+			{"id": "level_5", "name": "Veterano", "desc": "Alcance o nivel 5", "unlocked": false},
+			{"id": "level_10", "name": "Campeao", "desc": "Alcance o nivel 10", "unlocked": false},
+			{"id": "boss_slayer", "name": "Mata-Bosses", "desc": "Derrote um boss", "unlocked": false},
+			{"id": "rich", "name": "Rico", "desc": "Acumule 1000 de ouro", "unlocked": false},
+			{"id": "combo_10", "name": "Combo Master", "desc": "Alcance combo 10", "unlocked": false},
+		]
+	if missions.is_empty():
+		missions = [
+			{"id": "m1", "name": "Cacador", "desc": "Derrote 10 monstros", "target": 10, "progress": 0, "reward": 100, "completed": false, "claimed": false},
+			{"id": "m2", "name": "Aventureiro", "desc": "Alcance o nivel 3", "target": 3, "progress": 0, "reward": 200, "completed": false, "claimed": false},
+			{"id": "m3", "name": "Colecionador", "desc": "Compre 3 itens na loja", "target": 3, "progress": 0, "reward": 300, "completed": false, "claimed": false},
+			{"id": "m4", "name": "Sobrevivente", "desc": "Derrote 3 bosses", "target": 3, "progress": 0, "reward": 500, "completed": false, "claimed": false},
+		]
+	check_achievements()
+
 func _ready() -> void:
 	load_game()
+	_init_features()
 	level_changed.emit(level)
 	gold_changed.emit(gold)
 	mana_stones_changed.emit(mana_stones)
