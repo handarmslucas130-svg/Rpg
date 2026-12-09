@@ -1151,7 +1151,7 @@ func _build_attrs_screen() -> void:
 	resetb.pressed.connect(func(): _gs.reset_points(); _refresh_attrs_screen())
 	btns.add_child(resetb)
 	var confirmb := Button.new(); confirmb.text = "CONFIRMAR"
-	confirmb.pressed.connect(_close_attrs_screen)
+	confirmb.pressed.connect(_finish_onboarding)
 	btns.add_child(confirmb)
 
 func _open_attrs_screen() -> void:
@@ -1225,7 +1225,7 @@ func _refresh_attrs_screen() -> void:
 func _finish_onboarding() -> void:
 	_gs.hero_class = _selected_class
 	_gs.hero_race = _selected_race
-	_class_race_screen.visible = false
+	_attrs_screen.visible = false
 	char_create.visible = false
 	game_root.visible = true
 	menu_btn.visible = true
@@ -1336,7 +1336,11 @@ func _on_start_game() -> void:
 	if ResourceLoader.exists("res://assets/heroes/%s.png" % selected_hero):
 		hero_img.texture = load("res://assets/heroes/%s.png" % selected_hero)
 	char_create.visible = false
-	_class_race_screen.visible = true
+	_gs.hero_class = "Aventureiro"
+	_gs.hero_race = "Humano"
+	_selected_class = _gs.hero_class
+	_selected_race = _gs.hero_race
+	_open_attrs_screen()
 
 func _apply_safe_area() -> void:
 	var safe := DisplayServer.get_display_safe_area()
