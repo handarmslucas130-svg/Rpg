@@ -1372,7 +1372,7 @@ func _build_attrs_screen() -> void:
 	_attrs_points_lbl2.add_theme_font_size_override("font_size", 36)
 	points_vb.add_child(_attrs_points_lbl2)
 	var _pst := StyleBoxFlat.new()
-	_pst.bg_color = Color(0, 0, 0, 0.25)
+	_pst.bg_color = Color(0, 0, 0, 0.1)
 	_pst.border_color = Color(0.55, 0.35, 0.85, 0.9)
 	_pst.set_border_width_all(2)
 	points_box.add_theme_stylebox_override("panel", _pst)
