@@ -1051,7 +1051,7 @@ func _build_attrs_screen() -> void:
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(left)
 	_attrs_char_img = TextureRect.new()
-	_attrs_char_img.custom_minimum_size = Vector2(180, 180)
+	_attrs_char_img.custom_minimum_size = Vector2(1440, 1440)
 	_attrs_char_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_attrs_char_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	left.add_child(_attrs_char_img)
