@@ -32,6 +32,9 @@ extends Control
 @onready var log_box: RichTextLabel = $VBox/Log
 @onready var tick_timer: Timer = $TickTimer
 @onready var dmg_layer: Control = $DmgLayer
+@onready var start_screen: Control = $StartScreen
+@onready var start_btn: Button = $StartScreen/VBox/StartBtn
+@onready var game_root: Control = $VBox
 @onready var menu_btn: Button = $MenuBtn
 @onready var menu_panel: PanelContainer = $MenuPanel
 @onready var tab_container: TabContainer = $MenuPanel/VBox/Tabs
@@ -39,7 +42,7 @@ extends Control
 @onready var inv_list: VBoxContainer = $MenuPanel/VBox/Tabs/Mochila/Scroll/List
 @onready var status_list: VBoxContainer = $MenuPanel/VBox/Tabs/Status/Scroll/List
 @onready var attr_list: VBoxContainer = $MenuPanel/VBox/Tabs/Atributos/Scroll/List
-@onready var close_menu_btn: Button = $MenuPanel/VBox/CloseBtn
+@onready var close_menu_btn: Button = $MenuPanel/VBox/TitleBar/CloseBtn
 @onready var save_btn: Button = $MenuPanel/VBox/Tabs/Ajustes/VBox/SaveBtn
 @onready var reset_btn: Button = $MenuPanel/VBox/Tabs/Ajustes/VBox/ResetBtn
 @onready var vol_slider: HSlider = $MenuPanel/VBox/Tabs/Ajustes/VBox/VolSlider
@@ -61,6 +64,12 @@ var _loot_pool: Array[Control] = []
 const LOOT_POOL_SIZE := 12
 
 func _ready() -> void:
+	# show start screen first
+	start_screen.visible = true
+	game_root.visible = false
+	menu_btn.visible = false
+	dungeon_select.visible = false
+	menu_panel.visible = false
 	# audio bus
 	if AudioServer.get_bus_index("SFX") == -1:
 		AudioServer.add_bus(1)
@@ -193,6 +202,7 @@ func _connect_signals() -> void:
 	GameState.loot_dropped.connect(_on_loot_dropped)
 
 	menu_btn.pressed.connect(_toggle_menu)
+	start_btn.pressed.connect(_on_start)
 	close_menu_btn.pressed.connect(_toggle_menu)
 	save_btn.pressed.connect(func(): GameState.save(); _on_log("Jogo salvo"))
 	reset_btn.pressed.connect(_on_reset)
@@ -367,6 +377,18 @@ func _on_volume_changed(v: float) -> void:
 	var idx := AudioServer.get_bus_index("SFX")
 	AudioServer.set_bus_volume_db(idx, linear_to_db(v))
 	AudioServer.set_bus_mute(idx, v <= 0.0)
+
+func _on_start() -> void:
+	start_screen.visible = false
+	game_root.visible = true
+	menu_btn.visible = true
+	# show dungeon select if not in dungeon
+	if GameState.dungeon.is_empty():
+		dungeon_select.visible = true
+	else:
+		dungeon_select.visible = false
+		battle.visible = true
+		upgrades.visible = true
 
 func _toggle_menu() -> void:
 	menu_panel.visible = not menu_panel.visible
