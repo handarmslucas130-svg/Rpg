@@ -95,7 +95,8 @@ func _ready() -> void:
 	_loot_player = _make_player("res://assets/audio/loot.wav")
 	_levelup_player = _make_player("res://assets/audio/levelup.wav")
 	_prev_level = _gs.level
-	_load_settings()
+	_gs.load_settings()
+	vol_slider.value = _gs.sfx_volume
 	if ResourceLoader.exists("res://assets/heroes/%s.png" % _gs.hero_id):
 		hero_img.texture = load("res://assets/heroes/%s.png" % _gs.hero_id)
 	else:
@@ -413,18 +414,8 @@ func _on_volume_changed(v: float) -> void:
 	var idx := AudioServer.get_bus_index("SFX")
 	AudioServer.set_bus_volume_db(idx, linear_to_db(v))
 	AudioServer.set_bus_mute(idx, v <= 0.0)
-	_save_settings()
-
-func _load_settings() -> void:
-	var cfg := ConfigFile.new()
-	if cfg.load("user://settings.cfg") == OK:
-		var v: float = float(cfg.get_value("audio", "sfx_volume", 1.0))
-		vol_slider.value = v
-
-func _save_settings() -> void:
-	var cfg := ConfigFile.new()
-	cfg.set_value("audio", "sfx_volume", vol_slider.value)
-	cfg.save("user://settings.cfg")
+	_gs.sfx_volume = v
+	_gs.save_settings()
 
 func _on_start() -> void:
 	start_screen.visible = false

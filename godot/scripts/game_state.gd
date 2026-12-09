@@ -62,6 +62,7 @@ var skill_ready: bool = true
 var skill_cooldown_left: float = 0.0
 
 var inventory: Array = []
+var sfx_volume: float = 1.0
 
 # ---------- Dungeon data ----------
 const DUNGEONS: Array = [
@@ -135,6 +136,11 @@ const AUTOSAVE_PATH := "user://autosave.json"
 const AUTOSAVE_BAK := "user://autosave.json.bak"
 const AUTOSAVE_TMP := "user://autosave.json.tmp"
 const AUTOSAVE_INTERVAL := 60.0
+
+const SETTINGS_VERSION := 1
+const SETTINGS_PATH := "user://settings.json"
+const SETTINGS_BAK := "user://settings.json.bak"
+const SETTINGS_TMP := "user://settings.json.tmp"
 
 # ---------- Hero stats ----------
 func hero_stats() -> void:
@@ -443,6 +449,41 @@ func save() -> void:
 
 func autosave() -> void:
 	_save_to(AUTOSAVE_PATH, AUTOSAVE_TMP, AUTOSAVE_BAK)
+
+func save_settings() -> void:
+	var data := {"version": SETTINGS_VERSION, "audio": {"sfx_volume": sfx_volume}}
+	var f := FileAccess.open(SETTINGS_TMP, FileAccess.WRITE)
+	if f == null:
+		return
+	f.store_string(JSON.stringify(data))
+	f.close()
+	if FileAccess.file_exists(SETTINGS_PATH):
+		DirAccess.rename_absolute(SETTINGS_PATH, SETTINGS_BAK)
+	DirAccess.rename_absolute(SETTINGS_TMP, SETTINGS_PATH)
+
+func load_settings() -> void:
+	var data: Dictionary = {}
+	for p in [SETTINGS_PATH, SETTINGS_BAK]:
+		if FileAccess.file_exists(p):
+			var parsed = JSON.parse_string(FileAccess.get_file_as_string(p))
+			if parsed is Dictionary and parsed.has("version"):
+				data = parsed
+				break
+	if data.is_empty():
+		# migrate legacy ConfigFile settings.cfg
+		var cfg := ConfigFile.new()
+		if cfg.load("user://settings.cfg") == OK:
+			sfx_volume = float(cfg.get_value("audio", "sfx_volume", 1.0))
+			save_settings()
+			return
+		sfx_volume = 1.0
+		return
+	var v := int(data.get("version", 0))
+	while v < SETTINGS_VERSION:
+		v += 1
+		data["version"] = v
+	var audio: Dictionary = data.get("audio", {})
+	sfx_volume = float(audio.get("sfx_volume", 1.0))
 
 func _on_autosave_timer() -> void:
 	autosave()
