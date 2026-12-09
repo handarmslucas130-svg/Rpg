@@ -75,6 +75,7 @@ var _attrs_char_img: TextureRect
 var _attrs_level_lbl: Label
 var _attrs_exp_bar: ProgressBar
 var _attrs_summary: Label
+var _attrs_subtitle_lbl: Label
 var _selected_class: String = "Guerreiro"
 var _selected_race: String = "Humano"
 var _crit_player: AudioStreamPlayer
@@ -114,6 +115,11 @@ func _ready() -> void:
 	# load screen backgrounds early so the first frame already has the start image
 	_add_screen_bg(start_screen, "res://assets/ui/screens/tela-inicial.jpg")
 	_add_screen_bg(char_create, "res://assets/ui/screens/tela-de-selecao.jpg")
+	# align char selection screen layout to the mockup
+	preview_img.custom_minimum_size = Vector2(220, 220)
+	hero_grid.columns = 8
+	start_game_btn.text = "CONFIRMAR\nINICIAR JORNADA"
+	back_btn_cc.visible = false
 	# align char selection screen labels to the mockup
 	var _cc_title := char_create.get_node_or_null("VBox/Title")
 	if _cc_title:
@@ -876,6 +882,10 @@ func _build_attrs_screen() -> void:
 	top.add_child(_attrs_points_lbl)
 	_attrs_gold_lbl = Label.new(); _attrs_gold_lbl.text = "GOLD: 0"
 	top.add_child(_attrs_gold_lbl)
+	_attrs_subtitle_lbl = Label.new()
+	_attrs_subtitle_lbl.text = ""
+	_attrs_subtitle_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vb.add_child(_attrs_subtitle_lbl)
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	vb.add_child(body)
@@ -932,23 +942,30 @@ func _refresh_attrs_screen() -> void:
 	_attrs_points_lbl.text = "PONTOS: %d" % _gs.stat_points
 	_attrs_points_lbl2.text = "PONTOS DISPONÍVEIS: %d" % _gs.stat_points
 	_attrs_gold_lbl.text = "GOLD: %d" % _gs.gold
+	if _attrs_subtitle_lbl != null:
+		_attrs_subtitle_lbl.text = "%s — %s (RANK S)" % [_gs.hero_name, _gs.hero_class]
 	for c in _attrs_list.get_children():
 		c.queue_free()
 	var attrs := [
-		["FORÇA", "atk", _gs.atk],
-		["AGILIDADE", "esp", _gs.esp],
-		["VITALIDADE", "hp", _gs.max_hp],
-		["INTELIGÊNCIA", "inteligencia", _gs.inteligencia],
-		["DESTREZA", "def", _gs.def],
-		["SORTE", "sorte", _gs.sorte],
+		["FORÇA", "atk", _gs.atk, "res://assets/icons/ic_sword.png"],
+		["AGILIDADE", "esp", _gs.esp, "res://assets/icons/ic_key.png"],
+		["VITALIDADE", "hp", _gs.max_hp, "res://assets/icons/ic_heal.png"],
+		["INTELIGÊNCIA", "inteligencia", _gs.inteligencia, "res://assets/icons/ic_magic.png"],
+		["DESTREZA", "def", _gs.def, "res://assets/icons/ic_shield.png"],
+		["SORTE", "sorte", _gs.sorte, "res://assets/icons/ic_gem.png"],
 	]
 	for a in attrs:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
+		row.add_child(_icon_for(str(a[3]), 24))
 		var lbl := Label.new()
-		lbl.text = "%s: %d" % [a[0], a[2]]
+		lbl.text = str(a[0])
 		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(lbl)
+		var val := Label.new()
+		val.text = str(a[2])
+		val.custom_minimum_size = Vector2(48, 0)
+		row.add_child(val)
 		var minus := Button.new(); minus.text = "-"
 		minus.custom_minimum_size = Vector2(44, 44)
 		minus.add_theme_font_size_override("font_size", 24)
