@@ -1,0 +1,127 @@
+id,tipo,slot,nome,raridade,cap_desbloqueio,preco_ouro,vendavel_loja,icone,fonte
+arm-01,arma,Espada,Espada Enferrujada,Comum,1,117,sim,assets/weapons/espada/01_espada-enferrujada.png,Loja (Rank E+)
+arm-02,arma,Espada,Espada de Aço,Incomum,11,2139,sim,assets/weapons/espada/02_espada-de-aco.png,Loja (Rank D+) · monstro comum
+arm-03,arma,Espada,Lâmina Rúnica,Raro,21,42964,sim,assets/weapons/espada/03_lamina-runica.png,Loja (Rank C+) · elite
+arm-04,arma,Espada,Espada do Carrasco,Épico,36,2313270,sim,assets/weapons/espada/04_espada-do-carrasco.png,Loja (Rank B+) · chefe Rank B+
+arm-05,arma,Espada,Lâmina do Monarca,Lendário,71,—,não,assets/weapons/espada/05_lamina-do-monarca.png,"Só chefe (Rank A+, 2%) · Monarca garante"
+arm-06,arma,Adaga,Adaga Simples,Comum,1,117,sim,assets/weapons/adaga/06_adaga-simples.png,Loja (Rank E+)
+arm-07,arma,Adaga,Adaga Gêmea,Incomum,11,2139,sim,assets/weapons/adaga/07_adaga-gemea.png,Loja (Rank D+) · monstro comum
+arm-08,arma,Adaga,Adaga Sombria,Raro,21,42964,sim,assets/weapons/adaga/08_adaga-sombria.png,Loja (Rank C+) · elite
+arm-09,arma,Adaga,Presas do Crepúsculo,Épico,36,2313270,sim,assets/weapons/adaga/09_presas-do-crepusculo.png,Loja (Rank B+) · chefe Rank B+
+arm-10,arma,Adaga,Adagas do Vazio,Lendário,71,—,não,assets/weapons/adaga/10_adagas-do-vazio.png,"Só chefe (Rank A+, 2%) · Monarca garante"
+arm-11,arma,Arco,Arco de Caça,Comum,1,117,sim,assets/weapons/arco/11_arco-de-caca.png,Loja (Rank E+)
+arm-12,arma,Arco,Arco Reforçado,Incomum,11,2139,sim,assets/weapons/arco/12_arco-reforcado.png,Loja (Rank D+) · monstro comum
+arm-13,arma,Arco,Arco Élfico,Raro,21,42964,sim,assets/weapons/arco/13_arco-elfico.png,Loja (Rank C+) · elite
+arm-14,arma,Arco,Arco do Caçador,Épico,36,2313270,sim,assets/weapons/arco/14_arco-do-cacador.png,Loja (Rank B+) · chefe Rank B+
+arm-15,arma,Arco,Arco Celestial,Lendário,71,—,não,assets/weapons/arco/15_arco-celestial.png,"Só chefe (Rank A+, 2%) · Monarca garante"
+arm-16,arma,Cajado,Cajado de Madeira,Comum,1,117,sim,assets/weapons/cajado/16_cajado-de-madeira.png,Loja (Rank E+)
+arm-17,arma,Cajado,Cajado Rúnico,Incomum,11,2139,sim,assets/weapons/cajado/17_cajado-runico.png,Loja (Rank D+) · monstro comum
+arm-18,arma,Cajado,Cetro Arcano,Raro,21,42964,sim,assets/weapons/cajado/18_cetro-arcano.png,Loja (Rank C+) · elite
+arm-19,arma,Cajado,Cetro do Eclipse,Épico,36,2313270,sim,assets/weapons/cajado/19_cetro-do-eclipse.png,Loja (Rank B+) · chefe Rank B+
+arm-20,arma,Cajado,Cetro da Aurora,Lendário,71,—,não,assets/weapons/cajado/20_cetro-da-aurora.png,"Só chefe (Rank A+, 2%) · Monarca garante"
+arm-21,arma,Orbe,Orbe de Vidro,Comum,1,117,sim,assets/weapons/orbe/21_orbe-de-vidro.png,Loja (Rank E+)
+arm-22,arma,Orbe,Grimório Simples,Incomum,11,2139,sim,assets/weapons/orbe/22_grimorio-simples.png,Loja (Rank D+) · monstro comum
+arm-23,arma,Orbe,Orbe Arcano,Raro,21,42964,sim,assets/weapons/orbe/23_orbe-arcano.png,Loja (Rank C+) · elite
+arm-24,arma,Orbe,Tomo Proibido,Épico,36,2313270,sim,assets/weapons/orbe/24_tomo-proibido.png,Loja (Rank B+) · chefe Rank B+
+arm-25,arma,Orbe,Orbe do Abismo,Lendário,71,—,não,assets/weapons/orbe/25_orbe-do-abismo.png,"Só chefe (Rank A+, 2%) · Monarca garante"
+arm-26,arma,Manopla,Manopla de Couro,Comum,1,117,sim,assets/weapons/manopla/26_manopla-de-couro.png,Loja (Rank E+)
+arm-27,arma,Manopla,Manopla de Ferro,Incomum,11,2139,sim,assets/weapons/manopla/27_manopla-de-ferro.png,Loja (Rank D+) · monstro comum
+arm-28,arma,Manopla,Manopla Espectral,Raro,21,42964,sim,assets/weapons/manopla/28_manopla-espectral.png,Loja (Rank C+) · elite
+arm-29,arma,Manopla,Garras do Caos,Épico,36,2313270,sim,assets/weapons/manopla/29_garras-do-caos.png,Loja (Rank B+) · chefe Rank B+
+arm-30,arma,Manopla,Punho do Titã,Lendário,71,—,não,assets/weapons/manopla/30_punho-do-tita.png,"Só chefe (Rank A+, 2%) · Monarca garante"
+arm-31,arma,Martelo,Martelo de Pedra,Comum,1,117,sim,assets/weapons/martelo/31_martelo-de-pedra.png,Loja (Rank E+)
+arm-32,arma,Martelo,Martelo de Guerra,Incomum,11,2139,sim,assets/weapons/martelo/32_martelo-de-guerra.png,Loja (Rank D+) · monstro comum
+arm-33,arma,Martelo,Martelo Runado,Raro,21,42964,sim,assets/weapons/martelo/33_martelo-runado.png,Loja (Rank C+) · elite
+arm-34,arma,Martelo,Martelo do Colosso,Épico,36,2313270,sim,assets/weapons/martelo/34_martelo-do-colosso.png,Loja (Rank B+) · chefe Rank B+
+arm-35,arma,Martelo,Martelo do Juízo,Lendário,71,—,não,assets/weapons/martelo/35_martelo-do-juizo.png,"Só chefe (Rank A+, 2%) · Monarca garante"
+arm-36,arma,Pistola,Pistola Velha,Comum,1,117,sim,assets/weapons/pistola/36_pistola-velha.png,Loja (Rank E+)
+arm-37,arma,Pistola,Revólver de Ferro,Incomum,11,2139,sim,assets/weapons/pistola/37_revolver-de-ferro.png,Loja (Rank D+) · monstro comum
+arm-38,arma,Pistola,Pistola Sombria,Raro,21,42964,sim,assets/weapons/pistola/38_pistola-sombria.png,Loja (Rank C+) · elite
+arm-39,arma,Pistola,Revólver do Caos,Épico,36,2313270,sim,assets/weapons/pistola/39_revolver-do-caos.png,Loja (Rank B+) · chefe Rank B+
+arm-40,arma,Pistola,Pistola do Monarca,Lendário,71,—,não,assets/weapons/pistola/40_pistola-do-monarca.png,"Só chefe (Rank A+, 2%) · Monarca garante"
+equ-01,equipamento,Amuleto,Amuleto Rachado,Comum,1,88,sim,assets/equipment/amuleto/01_amuleto-rachado.png,Loja (Rank E+)
+equ-02,equipamento,Amuleto,Amuleto de Prata,Incomum,11,1604,sim,assets/equipment/amuleto/02_amuleto-de-prata.png,Loja (Rank D+) · elite
+equ-03,equipamento,Amuleto,Amuleto do Caçador,Raro,21,31246,sim,assets/equipment/amuleto/03_amuleto-do-cacador.png,Loja (Rank C+) · chefe Rank C
+equ-04,equipamento,Amuleto,Amuleto do Monarca,Épico,36,1696398,sim,assets/equipment/amuleto/04_amuleto-do-monarca.png,Loja (Rank B+) · chefe Rank B+
+equ-05,equipamento,Amuleto,Amuleto do Vazio,Lendário,71,—,não,assets/equipment/amuleto/05_amuleto-do-vazio.png,Só chefe (Rank S+)
+equ-06,equipamento,Anel,Anel de Cobre,Comum,1,88,sim,assets/equipment/anel/06_anel-de-cobre.png,Loja (Rank E+)
+equ-07,equipamento,Anel,Anel de Ferro,Incomum,11,1604,sim,assets/equipment/anel/07_anel-de-ferro.png,Loja (Rank D+) · elite
+equ-08,equipamento,Anel,Anel Rúnico,Raro,21,31246,sim,assets/equipment/anel/08_anel-runico.png,Loja (Rank C+) · chefe Rank C
+equ-09,equipamento,Anel,Anel da Ruína,Épico,36,1696398,sim,assets/equipment/anel/09_anel-da-ruina.png,Loja (Rank B+) · chefe Rank B+
+equ-10,equipamento,Anel,Anel Soberano,Lendário,71,—,não,assets/equipment/anel/10_anel-soberano.png,Só chefe (Rank S+)
+equ-11,equipamento,Elmo,Capuz de Couro,Comum,1,88,sim,assets/equipment/elmo/11_capuz-de-couro.png,Loja (Rank E+)
+equ-12,equipamento,Elmo,Elmo de Aço,Incomum,11,1604,sim,assets/equipment/elmo/12_elmo-de-aco.png,Loja (Rank D+) · elite
+equ-13,equipamento,Elmo,Elmo Rúnico,Raro,21,31246,sim,assets/equipment/elmo/13_elmo-runico.png,Loja (Rank C+) · chefe Rank C
+equ-14,equipamento,Elmo,Elmo do Abismo,Épico,36,1696398,sim,assets/equipment/elmo/14_elmo-do-abismo.png,Loja (Rank B+) · chefe Rank B+
+equ-15,equipamento,Elmo,Coroa do Monarca,Lendário,71,—,não,assets/equipment/elmo/15_coroa-do-monarca.png,Só chefe (Rank S+)
+equ-16,equipamento,Peitoral,Peitoral de Couro,Comum,1,88,sim,assets/equipment/peitoral/16_peitoral-de-couro.png,Loja (Rank E+)
+equ-17,equipamento,Peitoral,Peitoral de Malha,Incomum,11,1604,sim,assets/equipment/peitoral/17_peitoral-de-malha.png,Loja (Rank D+) · elite
+equ-18,equipamento,Peitoral,Peitoral Rúnico,Raro,21,31246,sim,assets/equipment/peitoral/18_peitoral-runico.png,Loja (Rank C+) · chefe Rank C
+equ-19,equipamento,Peitoral,Peitoral do Carrasco,Épico,36,1696398,sim,assets/equipment/peitoral/19_peitoral-do-carrasco.png,Loja (Rank B+) · chefe Rank B+
+equ-20,equipamento,Peitoral,Peitoral do Vazio,Lendário,71,—,não,assets/equipment/peitoral/20_peitoral-do-vazio.png,Só chefe (Rank S+)
+equ-21,equipamento,Botas,Botas Gastas,Comum,1,88,sim,assets/equipment/botas/21_botas-gastas.png,Loja (Rank E+)
+equ-22,equipamento,Botas,Botas de Couro,Incomum,11,1604,sim,assets/equipment/botas/22_botas-de-couro.png,Loja (Rank D+) · elite
+equ-23,equipamento,Botas,Botas Rúnicas,Raro,21,31246,sim,assets/equipment/botas/23_botas-runicas.png,Loja (Rank C+) · chefe Rank C
+equ-24,equipamento,Botas,Botas do Crepúsculo,Épico,36,1696398,sim,assets/equipment/botas/24_botas-do-crepusculo.png,Loja (Rank B+) · chefe Rank B+
+equ-25,equipamento,Botas,Botas do Vento,Lendário,71,—,não,assets/equipment/botas/25_botas-do-vento.png,Só chefe (Rank S+)
+equ-26,equipamento,Cinto,Cinto Simples,Comum,1,88,sim,assets/equipment/cinto/26_cinto-simples.png,Loja (Rank E+)
+equ-27,equipamento,Cinto,Cinto de Couro,Incomum,11,1604,sim,assets/equipment/cinto/27_cinto-de-couro.png,Loja (Rank D+) · elite
+equ-28,equipamento,Cinto,Cinto Rúnico,Raro,21,31246,sim,assets/equipment/cinto/28_cinto-runico.png,Loja (Rank C+) · chefe Rank C
+equ-29,equipamento,Cinto,Cinto do Caos,Épico,36,1696398,sim,assets/equipment/cinto/29_cinto-do-caos.png,Loja (Rank B+) · chefe Rank B+
+equ-30,equipamento,Cinto,Cinto do Monarca,Lendário,71,—,não,assets/equipment/cinto/30_cinto-do-monarca.png,Só chefe (Rank S+)
+pot-01,consumivel,Poção,Kasaka's,Raro,21,31246,sim,assets/items/equipment_sheet2/r04_c01.png,Dungeon (loot) · sheet2
+pot-02,consumivel,Poção,Healing Potion,Comum,1,59,sim,assets/items/equipment_sheet2/r04_c02.png,Dungeon (loot) · sheet2
+pot-03,consumivel,Poção,Healing Potion,Comum,1,59,sim,assets/items/equipment_sheet2/r04_c03.png,Dungeon (loot) · sheet2
+pot-04,consumivel,Poção,Healing Potion,Comum,1,59,sim,assets/items/equipment_sheet2/r04_c04.png,Dungeon (loot) · sheet2
+pot-05,consumivel,Poção,Mana Potion,Incomum,11,856,sim,assets/items/equipment_sheet2/r04_c05.png,Dungeon (loot) · sheet2
+pot-06,consumivel,Poção,Status Recovery,Incomum,11,535,sim,assets/items/equipment_sheet2/r04_c06.png,Dungeon (loot) · sheet2
+pot-07,consumivel,Poção,Elixir of Life,Épico,36,616872,sim,assets/items/equipment_sheet2/r04_c07.png,Dungeon (loot) · sheet2
+pot-08,consumivel,Poção,Shadow Elixir,Raro,36,5141,sim,assets/items/equipment_sheet2/r04_c08.png,Dungeon (loot) · sheet2
+pot-09,consumivel,Poção,Berserk Potion,Épico,11,1283,sim,assets/items/equipment_sheet2/r04_c09.png,Dungeon (loot) · sheet2
+pot-10,consumivel,Poção,Dragon Blood,Épico,51,10656158,sim,assets/items/equipment_sheet2/r04_c10.png,Dungeon (loot) · sheet2
+pot-11,consumivel,Poção,Stamina & Agility,Raro,21,11717,sim,assets/items/equipment_sheet2/r04_c11.png,Dungeon (loot) · sheet2
+pot-12,consumivel,Poção,Agility Potion,Raro,21,11717,sim,assets/items/equipment_sheet2/r04_c12.png,Dungeon (loot) · sheet2
+pot-13,consumivel,Poção,Medium Potion,Incomum,11,1069,sim,assets/items/equipment_sheet2/r04_c13.png,Dungeon (loot) · sheet2
+pot-14,consumivel,Poção,Giant Potion,Raro,21,462654,sim,assets/items/equipment_sheet2/r04_c14.png,Dungeon (loot) · sheet2
+cry-01,cristal,Cristal,S-Rank Crystal,Lendário,71,406133892,não,assets/items/equipment_sheet2/r05_c01.png,Dungeon (loot) · sheet2
+cry-02,cristal,Cristal,A-Rank Crystal,Épico,51,10656158,sim,assets/items/equipment_sheet2/r05_c02.png,Dungeon (loot) · sheet2
+cry-03,cristal,Cristal,B-Rank Crystal,Raro,21,4687,sim,assets/items/equipment_sheet2/r05_c03.png,Dungeon (loot) · sheet2
+cry-04,cristal,Cristal,C-Rank Crystal,Incomum,11,4687,sim,assets/items/equipment_sheet2/r05_c04.png,Dungeon (loot) · sheet2
+run-01,runa,Runa,Skill Rune,Raro,51,31246,sim,assets/items/equipment_sheet2/r05_c05.png,Dungeon (loot) · sheet2
+run-02,runa,Runa,Stealth,Incomum,11,1604,sim,assets/items/equipment_sheet2/r05_c06.png,Dungeon (loot) · sheet2
+run-03,runa,Runa,Dash,Incomum,11,1604,sim,assets/items/equipment_sheet2/r05_c07.png,Dungeon (loot) · sheet2
+run-04,runa,Runa,Mutilate,Incomum,11,1604,sim,assets/items/equipment_sheet2/r05_c08.png,Dungeon (loot) · sheet2
+run-05,runa,Runa,Bloodlust,Raro,21,31246,sim,assets/items/equipment_sheet2/r05_c09.png,Dungeon (loot) · sheet2
+run-06,runa,Runa,Shadow Step,Raro,21,31246,sim,assets/items/equipment_sheet2/r05_c10.png,Dungeon (loot) · sheet2
+key-01,chave,Chave,Dungeon Instance Key,Incomum,1,44,sim,assets/items/equipment_sheet2/r05_c11.png,Dungeon (loot) · sheet2
+key-02,chave,Chave,S-Rank Gate Key,Épico,71,1299628453,não,assets/items/equipment_sheet2/r05_c12.png,Dungeon (loot) · sheet2
+key-03,chave,Chave,Golden Gate Key,Raro,51,15223083,sim,assets/items/equipment_sheet2/r05_c13.png,Dungeon (loot) · sheet2
+mat-01,material,Material,Dimensional Stone,Incomum,21,15623,sim,assets/items/equipment_sheet2/r05_c14.png,Dungeon (loot) · sheet2
+scr-01,pergaminho,Pergaminho,Awakening Scroll,Raro,21,19529,sim,assets/items/equipment_sheet2/r06_c01.png,Dungeon (loot) · sheet2
+scr-02,pergaminho,Pergaminho,Awakening Scroll,Raro,21,19529,sim,assets/items/equipment_sheet2/r06_c02.png,Dungeon (loot) · sheet2
+scr-03,pergaminho,Livro,Skill Book,Raro,21,31246,sim,assets/items/equipment_sheet2/r06_c03.png,Dungeon (loot) · sheet2
+scr-04,pergaminho,Livro,Skill Book,Raro,21,31246,sim,assets/items/equipment_sheet2/r06_c04.png,Dungeon (loot) · sheet2
+mat-02,material,Documento,Sealed Hunter Permit,Raro,21,19529,sim,assets/items/equipment_sheet2/r06_c05.png,Dungeon (loot) · sheet2
+mat-03,material,Material,Crafting Mats & Dungeon Drops,Comum,1,5,sim,assets/items/equipment_sheet2/r06_c06.png,Dungeon (loot) · sheet2
+mat-04,material,Material,Baruka's Ice Core,Raro,15,101487,sim,assets/items/equipment_sheet2/r06_c07.png,Dungeon (loot) · sheet2
+mat-05,material,Material,Komish's Dragon Scale,Raro,50,166372,sim,assets/items/equipment_sheet2/r06_c08.png,Dungeon (loot) · sheet2
+mat-06,material,Material,Demon Horns,Incomum,21,260,sim,assets/items/equipment_sheet2/r06_c09.png,Dungeon (loot) · sheet2
+mat-07,material,Material,Golem Core,Incomum,21,260,sim,assets/items/equipment_sheet2/r06_c10.png,Dungeon (loot) · sheet2
+mat-08,material,Material,Shadow Essence,Raro,36,—,não,assets/items/equipment_sheet2/r06_c11.png,Dungeon (loot) · sheet2
+mat-09,material,Material,Ancient Herbs,Comum,21,5,sim,assets/items/equipment_sheet2/r06_c12.png,Dungeon (loot) · sheet2
+mat-10,material,Material,Blueprint,Incomum,36,5141,sim,assets/items/equipment_sheet2/r06_c13.png,Dungeon (loot) · sheet2
+mat-11,material,Material,Purifying Herbs,Comum,1,36,sim,assets/items/equipment_sheet2/r06_c14.png,Dungeon (loot) · sheet2
+mat-12,material,Material,Purifying Herb,Comum,1,36,sim,assets/items/equipment_sheet2/r07_c01.png,Dungeon (loot) · sheet2
+mat-13,material,Material,Red ginseng,Incomum,36,5141,sim,assets/items/equipment_sheet2/r07_c02.png,Dungeon (loot) · sheet2
+mat-14,material,Material,Mana Carforons,Comum,1,5,sim,assets/items/equipment_sheet2/r07_c03.png,Dungeon (loot) · sheet2
+mat-15,material,Troféu,Ant King Token,Incomum,10,58,sim,assets/items/equipment_sheet2/r07_c04.png,Dungeon (loot) · sheet2
+mat-16,material,Troféu,Kargalgan's Totem,Incomum,10,58,sim,assets/items/equipment_sheet2/r07_c05.png,Dungeon (loot) · sheet2
+mat-17,material,Troféu,Vulcan's Horn Fragment,Raro,30,3118,sim,assets/items/equipment_sheet2/r07_c06.png,Dungeon (loot) · sheet2
+mat-18,material,Troféu,Igris's Crest,Épico,40,22776,sim,assets/items/equipment_sheet2/r07_c07.png,Dungeon (loot) · sheet2
+mat-19,material,Troféu,Iron's Shield Token,Incomum,40,22776,sim,assets/items/equipment_sheet2/r07_c08.png,Dungeon (loot) · sheet2
+mat-20,material,Amuleto,Iron's Shield Amulet,Raro,40,22776,sim,assets/items/equipment_sheet2/r07_c09.png,Dungeon (loot) · sheet2
+mat-21,material,Amuleto,Resurrection Charm,Épico,71,16245356,sim,assets/items/equipment_sheet2/r07_c10.png,Dungeon (loot) · sheet2
+mat-22,material,Utilidade,Dimensional Compass,Raro,36,925308,sim,assets/items/equipment_sheet2/r07_c11.png,Dungeon (loot) · sheet2
+mat-23,material,Utilidade,Berzerboxe,Raro,36,693981,sim,assets/items/equipment_sheet2/r07_c12.png,Dungeon (loot) · sheet2
+mat-24,material,Material,Hunter Guild Badges,Incomum,1,5,sim,assets/items/equipment_sheet2/r07_c13.png,Dungeon (loot) · sheet2
+mat-25,material,Material,Pedra de Mana,Comum,1,5,sim,assets/icons/ic_gem.png,Dungeon (loot) · todas as dungeons
