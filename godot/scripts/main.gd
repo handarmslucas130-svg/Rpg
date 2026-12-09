@@ -1933,12 +1933,12 @@ func _refresh_inventory() -> void:
 			eq_grid.add_child(card)
 
 	var bag_title := Label.new()
-	bag_title.text = "Mochila"
+	bag_title.text = "Inventário"
 	bag_title.add_theme_font_size_override("font_size", 28)
 	inv_list.add_child(bag_title)
 	if _gs.inventory.is_empty():
 		var empty := Label.new()
-		empty.text = "Mochila vazia"
+		empty.text = "Inventário vazio"
 		empty.modulate = Color(0.7, 0.7, 0.7)
 		inv_list.add_child(empty)
 	else:
