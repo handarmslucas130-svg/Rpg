@@ -1,0 +1,29 @@
+name: Build Godot Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Export Godot Android APK
+        uses: barichello/godot-ci:4.3.0
+        with:
+          godot_export_templates: 4.3-stable
+          relative_project_path: ./godot
+          export: true
+          export_path: build/sombra.apk
+          export_preset: Android
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v5
+        with:
+          name: sombra-godot-android-apk
+          path: build/*.apk
+          retention-days: 30
