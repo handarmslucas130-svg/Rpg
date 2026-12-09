@@ -1692,14 +1692,6 @@ func _handle_back() -> void:
 	elif game_root.visible and not _gs.dungeon.is_empty():
 		_on_back()
 
-func _log_rect(tag: String, node: Control) -> void:
-	await get_tree().process_frame
-	var vp := get_viewport().get_visible_rect().size
-	if vp.x <= 0 or vp.y <= 0:
-		return
-	var c := node.get_global_rect().get_center()
-	print("%s %.6f %.6f" % [tag, c.x / vp.x, c.y / vp.y])
-
 func _run_smoke() -> void:
 	await get_tree().process_frame
 	var entered = _gs.enter_dungeon(_gs.DUNGEONS[0])
