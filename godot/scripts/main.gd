@@ -3,7 +3,9 @@ extends Control
 # Node refs (cached)
 @onready var lvl_label: Label = $Header/Stats/Lvl
 @onready var gold_label: Label = $Header/Stats/Gold
+@onready var mana_label: Label = $Header/Stats/Mana
 @onready var power_label: Label = $Header/Stats/Power
+@onready var combo_label: Label = $Header/Stats/Combo
 @onready var dungeon_select: Control = $DungeonSelect
 @onready var dungeon_grid: GridContainer = $DungeonSelect/DungeonGrid
 @onready var battle: HBoxContainer = $Battle
@@ -22,30 +24,70 @@ extends Control
 @onready var cost_hp: Label = $Upgrades/UpHp/Cost
 @onready var cost_lvl: Label = $Upgrades/UpLvl/Cost
 @onready var back_btn: Button = $Upgrades/Back
+@onready var skill_btn: Button = $Upgrades/Skill
 @onready var log_box: RichTextLabel = $Log
 @onready var tick_timer: Timer = $TickTimer
 @onready var dmg_layer: Control = $DmgLayer
+@onready var menu_btn: Button = $MenuBtn
+@onready var menu_panel: PanelContainer = $MenuPanel
+@onready var tab_container: TabContainer = $MenuPanel/VBox/Tabs
+@onready var shop_list: VBoxContainer = $MenuPanel/VBox/Tabs/Loja/Scroll/List
+@onready var inv_list: VBoxContainer = $MenuPanel/VBox/Tabs/Mochila/Scroll/List
+@onready var close_menu_btn: Button = $MenuPanel/VBox/CloseBtn
+@onready var save_btn: Button = $MenuPanel/VBox/Tabs/Ajustes/VBox/SaveBtn
+@onready var reset_btn: Button = $MenuPanel/VBox/Tabs/Ajustes/VBox/ResetBtn
+@onready var loot_layer: Control = $LootLayer
 
-# Floating text pool (performance)
+# Floating text pool
 var _float_pool: Array[Label] = []
-const POOL_SIZE := 16
+const POOL_SIZE := 24
+
+# Loot drop pool
+var _loot_pool: Array[Control] = []
+const LOOT_POOL_SIZE := 12
 
 func _ready() -> void:
 	hero_img.texture = load("res://assets/heroes/sable.png")
 	_build_dungeon_grid()
+	_build_shop()
 	_connect_signals()
 	tick_timer.timeout.connect(_on_tick)
 	tick_timer.start()
 	_refresh_all()
-	_init_pool()
+	_init_float_pool()
+	_init_loot_pool()
+	menu_panel.visible = false
+	_refresh_inventory()
 
-func _init_pool() -> void:
+func _init_float_pool() -> void:
 	for i in POOL_SIZE:
 		var l := Label.new()
 		l.visible = false
 		l.add_theme_color_override("font_color", Color(1, 0.32, 0.32))
+		l.add_theme_font_size_override("font_size", 18)
 		dmg_layer.add_child(l)
 		_float_pool.append(l)
+
+func _init_loot_pool() -> void:
+	for i in LOOT_POOL_SIZE:
+		var c := _make_loot_node()
+		c.visible = false
+		loot_layer.add_child(c)
+		_loot_pool.append(c)
+
+func _make_loot_node() -> Control:
+	var c := Control.new()
+	var img := TextureRect.new()
+	img.name = "Img"
+	img.custom_minimum_size = Vector2(32, 32)
+	img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	c.add_child(img)
+	var lbl := Label.new()
+	lbl.name = "Lbl"
+	lbl.position = Vector2(36, 8)
+	c.add_child(lbl)
+	return c
 
 func _build_dungeon_grid() -> void:
 	for d in GameState.DUNGEONS:
@@ -71,8 +113,38 @@ func _make_dungeon_card(d: Dictionary) -> Button:
 	btn.pressed.connect(func(): GameState.enter_dungeon(d))
 	return btn
 
+func _build_shop() -> void:
+	for item in GameState.SHOP_ITEMS:
+		var row := HBoxContainer.new()
+		var name_lbl := Label.new()
+		name_lbl.text = "%s  (%s)" % [item["name"], item["rarity"]]
+		name_lbl.modulate = GameState.RARITY_COLORS.get(item["rarity"], Color.WHITE)
+		name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var cost_lbl := Label.new()
+		cost_lbl.text = "%d ouro" % item["cost"]
+		var buy_btn := Button.new()
+		buy_btn.text = "Comprar"
+		buy_btn.pressed.connect(func(): _on_buy(item))
+		row.add_child(name_lbl)
+		row.add_child(cost_lbl)
+		row.add_child(buy_btn)
+		shop_list.add_child(row)
+
+func _on_buy(item: Dictionary) -> void:
+	GameState.buy_item(item)
+	_refresh_shop_buttons()
+
+func _refresh_shop_buttons() -> void:
+	for row in shop_list.get_children():
+		var btn: Button = row.get_child(2)
+		# find matching item by name
+		for item in GameState.SHOP_ITEMS:
+			if item["name"] == row.get_child(0).text.split("  ")[0]:
+				btn.disabled = GameState.gold < item["cost"]
+
 func _connect_signals() -> void:
 	GameState.gold_changed.connect(_on_gold)
+	GameState.mana_changed.connect(_on_mana)
 	GameState.level_changed.connect(_on_level)
 	GameState.stats_changed.connect(_on_stats)
 	GameState.hp_changed.connect(_on_hp)
@@ -80,7 +152,16 @@ func _connect_signals() -> void:
 	GameState.dungeon_changed.connect(_on_dungeon_changed)
 	GameState.log_message.connect(_on_log)
 	GameState.died.connect(_on_died)
+	GameState.inventory_changed.connect(_refresh_inventory)
+	GameState.combo_changed.connect(_on_combo)
+	GameState.crit_hit.connect(_on_crit)
+	GameState.skill_ready_changed.connect(_on_skill_ready)
+	GameState.loot_dropped.connect(_on_loot_dropped)
 
+	menu_btn.pressed.connect(_toggle_menu)
+	close_menu_btn.pressed.connect(_toggle_menu)
+	save_btn.pressed.connect(func(): GameState.save(); _on_log("Jogo salvo"))
+	reset_btn.pressed.connect(_on_reset)
 	up_atk_btn.pressed.connect(func():
 		if GameState.upgrade_atk(): _refresh_upgrades())
 	up_hp_btn.pressed.connect(func():
@@ -88,24 +169,29 @@ func _connect_signals() -> void:
 	up_lvl_btn.pressed.connect(func():
 		if GameState.upgrade_level(): _refresh_upgrades())
 	back_btn.pressed.connect(_on_back)
+	skill_btn.pressed.connect(_on_skill)
 
 func _on_tick() -> void:
 	GameState.tick()
 
 func _on_gold(v: int) -> void:
-	gold_label.text = str(v)
+	gold_label.text = "Ouro %d" % v
 	_refresh_upgrades()
+	_refresh_shop_buttons()
+
+func _on_mana(v: int) -> void:
+	mana_label.text = "Mana %d" % v
 
 func _on_level(v: int) -> void:
-	lvl_label.text = str(v)
+	lvl_label.text = "Nível %d" % v
 
 func _on_stats(atk: int, max_hp: int) -> void:
-	power_label.text = str(atk + max_hp)
+	power_label.text = "Poder %d" % (atk + max_hp)
 
 func _on_hp(cur: int, mx: int) -> void:
 	hero_bar.max_value = mx
 	hero_bar.value = cur
-	hero_hp_text.text = "%d / %d" % [max(0, cur), mx]
+	hero_hp_text.text = "%d / %d" % [maxi(0, cur), mx]
 
 func _on_monster(tex: Texture2D, name: String, cur: int, mx: int) -> void:
 	if tex:
@@ -113,8 +199,7 @@ func _on_monster(tex: Texture2D, name: String, cur: int, mx: int) -> void:
 	mon_name.text = name
 	mon_bar.max_value = mx
 	mon_bar.value = cur
-	mon_hp_text.text = "%d / %d" % [max(0, cur), mx]
-	# hit animation
+	mon_hp_text.text = "%d / %d" % [maxi(0, cur), mx]
 	mon_img.pivot_offset = mon_img.size * 0.5
 	var tw := create_tween()
 	tw.tween_property(mon_img, "scale", Vector2(1.1, 1.1), 0.08)
@@ -134,23 +219,98 @@ func _on_log(text: String) -> void:
 	log_box.append_text(text + "\n")
 
 func _on_died() -> void:
-	# small screen shake via camera not available; shake the battle container
 	var tw := create_tween()
-	tw.tween_property(battle, "position:x", battle.position.x + 8, 0.05)
-	tw.tween_property(battle, "position:x", battle.position.x - 8, 0.05)
+	tw.tween_property(battle, "position:x", battle.position.x + 10, 0.05)
+	tw.tween_property(battle, "position:x", battle.position.x - 10, 0.05)
 	tw.tween_property(battle, "position:x", battle.position.x, 0.05)
 
 func _on_back() -> void:
 	GameState.leave_dungeon()
 
+func _on_combo(v: int) -> void:
+	combo_label.text = "Combo %d" % v
+
+func _on_crit(dmg: int) -> void:
+	show_damage("CRÍTICO -%d" % dmg, mon_img.global_position.x - battle.global_position.x + 40, mon_img.global_position.y - battle.global_position.y, Color(1, 0.85, 0.2))
+
+func _on_skill_ready(ready: bool) -> void:
+	skill_btn.disabled = not ready
+	skill_btn.text = "Habilidade" if ready else "Recarregando..."
+
+func _on_skill() -> void:
+	GameState.use_skill()
+
+func _on_loot_dropped(items: Array) -> void:
+	for it in items:
+		_spawn_loot(it)
+
+func _spawn_loot(it: Dictionary) -> void:
+	var node: Control = null
+	for c in _loot_pool:
+		if not c.visible:
+			node = c
+			break
+	if node == null:
+		return
+	var img: TextureRect = node.get_node("Img")
+	var lbl: Label = node.get_node("Lbl")
+	var icon_path := "res://assets/icons/ic_gem.png"
+	var text := ""
+	match it["type"]:
+		"gold":
+			text = "+%d ouro" % it["amount"]
+			img.modulate = Color(1, 0.85, 0.2)
+		"mana":
+			text = "+%d mana" % it["amount"]
+			if ResourceLoader.exists("res://assets/icons/ic_gem.png"):
+				img.texture = load("res://assets/icons/ic_gem.png")
+		"gear":
+			text = it["name"]
+			img.modulate = GameState.RARITY_COLORS.get(it.get("rarity", "Comum"), Color.WHITE)
+	lbl.text = text
+	node.position = Vector2(mon_img.global_position.x - loot_layer.global_position.x, mon_img.global_position.y - loot_layer.global_position.y)
+	node.visible = true
+	var tw := create_tween()
+	tw.tween_property(node, "position", Vector2(60, 60), 0.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(node, "modulate:a", 0.0, 0.3)
+	tw.finished.connect(func():
+		node.visible = false
+		node.modulate.a = 1.0)
+
+func _on_reset() -> void:
+	# reset state by reloading default
+	GameState.level = 1
+	GameState.atk = 10
+	GameState.max_hp = 100
+	GameState.hp = 100
+	GameState.gold = 0
+	GameState.mana_stones = 0
+	GameState.inventory.clear()
+	GameState.combo = 0
+	GameState.up_atk_cost = 10
+	GameState.up_hp_cost = 10
+	GameState.up_lvl_cost = 50
+	GameState.leave_dungeon()
+	GameState.hero_stats()
+	GameState.save()
+	_refresh_all()
+	_refresh_inventory()
+	_on_log("Progresso resetado")
+
+func _toggle_menu() -> void:
+	menu_panel.visible = not menu_panel.visible
+
 func _refresh_all() -> void:
-	lvl_label.text = str(GameState.level)
-	gold_label.text = str(GameState.gold)
-	power_label.text = str(GameState.atk + GameState.max_hp)
+	lvl_label.text = "Nível %d" % GameState.level
+	gold_label.text = "Ouro %d" % GameState.gold
+	mana_label.text = "Mana %d" % GameState.mana_stones
+	power_label.text = "Poder %d" % (GameState.atk + GameState.max_hp)
+	combo_label.text = "Combo %d" % GameState.combo
 	hero_bar.max_value = GameState.max_hp
 	hero_bar.value = GameState.hp
-	hero_hp_text.text = "%d / %d" % [max(0, GameState.hp), GameState.max_hp]
+	hero_hp_text.text = "%d / %d" % [maxi(0, GameState.hp), GameState.max_hp]
 	_refresh_upgrades()
+	_refresh_shop_buttons()
 
 func _refresh_upgrades() -> void:
 	cost_atk.text = str(GameState.up_atk_cost)
@@ -160,8 +320,21 @@ func _refresh_upgrades() -> void:
 	up_hp_btn.disabled = GameState.gold < GameState.up_hp_cost
 	up_lvl_btn.disabled = GameState.gold < GameState.up_lvl_cost
 
+func _refresh_inventory() -> void:
+	for c in inv_list.get_children():
+		c.queue_free()
+	for item in GameState.inventory:
+		var lbl := Label.new()
+		lbl.text = "%s  (%s)" % [item.get("name", "?"), item.get("rarity", "Comum")]
+		lbl.modulate = GameState.RARITY_COLORS.get(item.get("rarity", "Comum"), Color.WHITE)
+		inv_list.add_child(lbl)
+	if GameState.inventory.is_empty():
+		var empty := Label.new()
+		empty.text = "Mochila vazia"
+		inv_list.add_child(empty)
+
 # Floating damage text (pooled)
-func show_damage(text: String, x: float, y: float) -> void:
+func show_damage(text: String, x: float, y: float, color: Color = Color(1, 0.32, 0.32)) -> void:
 	var lbl: Label = null
 	for l in _float_pool:
 		if not l.visible:
@@ -171,8 +344,15 @@ func show_damage(text: String, x: float, y: float) -> void:
 		return
 	lbl.text = text
 	lbl.position = Vector2(x, y)
+	lbl.modulate = color
 	lbl.visible = true
 	var tw := create_tween()
 	tw.tween_property(lbl, "position:y", y - 40, 1.0)
-	tw.tween_property(lbl, "modulate:a", 0.0, 1.0)
-	tw.finished.connect(func(): lbl.visible = false; lbl.modulate.a = 1.0)
+	tw.parallel().tween_property(lbl, "modulate:a", 0.0, 1.0)
+	tw.finished.connect(func():
+		lbl.visible = false
+		lbl.modulate.a = 1.0)
+
+# called from game_state? expose helper
+func spawn_damage(text: String) -> void:
+	pass

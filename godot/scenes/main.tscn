@@ -15,7 +15,7 @@ script = ExtResource("1_main")
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 60.0
+offset_bottom = 70.0
 
 [node name="Title" type="Label" parent="Header"]
 layout_mode = 2
@@ -34,16 +34,35 @@ text = "Nível 1"
 layout_mode = 2
 text = "Ouro 0"
 
+[node name="Mana" type="Label" parent="Header/Stats"]
+layout_mode = 2
+text = "Mana 0"
+
 [node name="Power" type="Label" parent="Header/Stats"]
 layout_mode = 2
 text = "Poder 0"
+
+[node name="Combo" type="Label" parent="Header/Stats"]
+layout_mode = 2
+text = "Combo 0"
+
+[node name="MenuBtn" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -90.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = 40.0
+text = "Menu"
 
 [node name="DungeonSelect" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = 70.0
+offset_top = 75.0
 
 [node name="Title2" type="Label" parent="DungeonSelect"]
 layout_mode = 1
@@ -73,8 +92,8 @@ anchors_preset = 14
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
-offset_top = -120.0
-offset_bottom = 120.0
+offset_top = -140.0
+offset_bottom = 100.0
 alignment = 1
 
 [node name="Hero" type="VBoxContainer" parent="Battle"]
@@ -137,8 +156,8 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -120.0
-offset_bottom = -60.0
+offset_top = -150.0
+offset_bottom = -90.0
 alignment = 1
 
 [node name="UpAtk" type="Button" parent="Upgrades"]
@@ -183,6 +202,10 @@ anchor_bottom = 1.0
 offset_top = -18.0
 text = "50"
 
+[node name="Skill" type="Button" parent="Upgrades"]
+layout_mode = 2
+text = "Habilidade"
+
 [node name="Back" type="Button" parent="Upgrades"]
 layout_mode = 2
 text = "Voltar"
@@ -193,7 +216,8 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -60.0
+offset_top = -90.0
+offset_bottom = -60.0
 bbcode_enabled = false
 scroll_following = true
 
@@ -207,3 +231,79 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
+
+[node name="LootLayer" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="MenuPanel" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = 80.0
+offset_right = -40.0
+offset_bottom = -80.0
+
+[node name="VBox" type="VBoxContainer" parent="MenuPanel"]
+layout_mode = 2
+
+[node name="CloseBtn" type="Button" parent="MenuPanel/VBox"]
+layout_mode = 2
+text = "Fechar"
+
+[node name="Tabs" type="TabContainer" parent="MenuPanel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Loja" type="Control" parent="MenuPanel/VBox/Tabs"]
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="MenuPanel/VBox/Tabs/Loja"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="List" type="VBoxContainer" parent="MenuPanel/VBox/Tabs/Loja/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Mochila" type="Control" parent="MenuPanel/VBox/Tabs"]
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="MenuPanel/VBox/Tabs/Mochila"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="List" type="VBoxContainer" parent="MenuPanel/VBox/Tabs/Mochila/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Ajustes" type="Control" parent="MenuPanel/VBox/Tabs"]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="MenuPanel/VBox/Tabs/Ajustes"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = -12.0
+
+[node name="SaveBtn" type="Button" parent="MenuPanel/VBox/Tabs/Ajustes/VBox"]
+layout_mode = 2
+text = "Salvar jogo"
+
+[node name="ResetBtn" type="Button" parent="MenuPanel/VBox/Tabs/Ajustes/VBox"]
+layout_mode = 2
+text = "Resetar progresso"
