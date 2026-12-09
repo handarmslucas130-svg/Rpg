@@ -1336,7 +1336,7 @@ func _on_start_game() -> void:
 	if ResourceLoader.exists("res://assets/heroes/%s.png" % selected_hero):
 		hero_img.texture = load("res://assets/heroes/%s.png" % selected_hero)
 	char_create.visible = false
-	_team_select_screen.visible = true
+	_class_race_screen.visible = true
 
 func _apply_safe_area() -> void:
 	var safe := DisplayServer.get_display_safe_area()
