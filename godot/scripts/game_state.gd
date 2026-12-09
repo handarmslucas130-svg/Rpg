@@ -387,6 +387,17 @@ func reset_points() -> void:
 	stat_points += total
 	hero_stats()
 	stat_points_changed.emit(stat_points)
+
+func use_mana_stone() -> bool:
+	if mana_stones <= 0:
+		return false
+	mana_stones -= 1
+	mana_bonus += 5
+	hero_stats()
+	mana_stones_changed.emit(mana_stones)
+	log_message.emit("Pedra de Mana usada (+5 Mana)")
+	save()
+	return true
 	save()
 
 # ---------- Shop ----------

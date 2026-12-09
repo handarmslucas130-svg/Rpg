@@ -161,6 +161,7 @@ func _build_dungeon_grid() -> void:
 
 func _rebuild_dungeon_grid() -> void:
 	for c in dungeon_grid.get_children():
+		dungeon_grid.remove_child(c)
 		c.queue_free()
 	for d in _gs.DUNGEONS:
 		var card := _make_dungeon_card(d)
@@ -250,7 +251,12 @@ func _connect_signals() -> void:
 	back_btn_cc.pressed.connect(func(): char_create.visible = false; start_screen.visible = true)
 	close_menu_btn.pressed.connect(_toggle_menu)
 	save_btn.pressed.connect(func(): _gs.save(); _on_log("Jogo salvo"))
-	reset_btn.pressed.connect(_on_reset)
+	var reset_dialog := ConfirmationDialog.new()
+	reset_dialog.title = "Confirmar"
+	reset_dialog.dialog_text = "Resetar todo o progresso?"
+	reset_dialog.confirmed.connect(_on_reset)
+	add_child(reset_dialog)
+	reset_btn.pressed.connect(func(): reset_dialog.popup_centered())
 	vol_slider.value_changed.connect(_on_volume_changed)
 	up_atk_btn.pressed.connect(func():
 		if _gs.upgrade_atk(): _refresh_upgrades())
@@ -373,6 +379,8 @@ func _on_damage_monster(amount: int, is_crit: bool) -> void:
 		_crit_player.play()
 		_trauma = clampf(_trauma + 0.8, 0.0, 1.0)
 		_hit_stop(0.10, 0.05)
+		if OS.has_feature("mobile"):
+			Input.vibrate_handheld(40)
 		if not _gs.reduce_motion:
 			_zoom_punch()
 	else:
@@ -525,6 +533,9 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		print("BACK_HANDLED")
 		_handle_back()
+	elif what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT or what == MainLoop.NOTIFICATION_APPLICATION_PAUSED:
+		if _gs:
+			_gs.save()
 
 func _handle_back() -> void:
 	if menu_panel.visible:
@@ -666,6 +677,11 @@ func _refresh_attrs() -> void:
 	reset_btn2.text = "Resetar pontos"
 	reset_btn2.pressed.connect(_gs.reset_points)
 	attr_list.add_child(reset_btn2)
+	var stone_btn := Button.new()
+	stone_btn.text = "Pedra de Mana: +5 Mana (%d)" % _gs.mana_stones
+	stone_btn.disabled = _gs.mana_stones <= 0
+	stone_btn.pressed.connect(func(): _gs.use_mana_stone())
+	attr_list.add_child(stone_btn)
 
 func _refresh_status() -> void:
 	for c in status_list.get_children():
@@ -689,7 +705,12 @@ func _refresh_inventory() -> void:
 		c.queue_free()
 	for item in _gs.inventory:
 		var lbl := Label.new()
-		lbl.text = "%s  (%s)" % [item.get("name", "?"), item.get("rarity", "Comum")]
+		var parts: Array[String] = []
+		for k in ["atk", "hp", "def", "esp", "sorte", "mana"]:
+			if item.has(k) and int(item[k]) != 0:
+				parts.append("%s+%d" % [k.to_upper(), int(item[k])])
+		var stats_txt := ("  " + " ".join(parts)) if not parts.is_empty() else ""
+		lbl.text = "%s  (%s)%s" % [item.get("name", "?"), item.get("rarity", "Comum"), stats_txt]
 		lbl.modulate = _gs.RARITY_COLORS.get(item.get("rarity", "Comum"), Color.WHITE)
 		inv_list.add_child(lbl)
 	if _gs.inventory.is_empty():
