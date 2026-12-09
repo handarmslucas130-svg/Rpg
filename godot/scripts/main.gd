@@ -142,7 +142,7 @@ func _ready() -> void:
 	var _cc_title2 := char_create.get_node_or_null("VBox/Title")
 	if _cc_title2: _cc_title2.add_theme_font_size_override("font_size", 48)
 	# selected hero preview enlarged to fit invocation circle
-	preview_img.custom_minimum_size = Vector2(960, 960)
+	preview_img.custom_minimum_size = Vector2(480, 480)
 	# selectable heroes: 2 columns on the left, moved down ~20px
 	hero_grid.columns = 4
 	var _cc_vbox2 := char_create.get_node_or_null("VBox")
@@ -888,7 +888,7 @@ func _build_combat_skills() -> void:
 		var btn := Button.new()
 		btn.text = s["name"]
 		btn.tooltip_text = s["desc"]
-		btn.custom_minimum_size = Vector2(120, 44)
+		btn.custom_minimum_size = Vector2(100, 40)
 		btn.modulate = Color(1, 1, 1, 0.9)
 		var st := StyleBoxFlat.new()
 		st.bg_color = Color(0.08, 0.06, 0.16, 0.9)
@@ -1348,7 +1348,7 @@ func _build_attrs_screen() -> void:
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(left)
 	_attrs_char_img = TextureRect.new()
-	_attrs_char_img.custom_minimum_size = Vector2(1080, 1080)
+	_attrs_char_img.custom_minimum_size = Vector2(540, 540)
 	_attrs_char_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_attrs_char_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	left.add_child(_attrs_char_img)
