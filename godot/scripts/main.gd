@@ -64,6 +64,7 @@ var _prev_level: int = 1
 var _trauma: float = 0.0
 var _shake_t: float = 0.0
 var _hit_stop_id: int = 0
+var _dying: bool = false
 
 # Floating text pool
 var _float_pool: Array[Label] = []
@@ -312,12 +313,15 @@ func _on_log(text: String) -> void:
 	log_box.append_text(text + "\n")
 
 func _on_died() -> void:
-	_trauma = clampf(_trauma + 1.0, 0.0, 1.0)
+	_dying = true
+	_trauma = 0.0
+	battle.position = Vector2.ZERO
 	var tw := create_tween()
 	tw.set_ignore_time_scale(true)
-	tw.tween_property(battle, "position:x", battle.position.x + 10, 0.05)
-	tw.tween_property(battle, "position:x", battle.position.x - 10, 0.05)
-	tw.tween_property(battle, "position:x", battle.position.x, 0.05)
+	tw.tween_property(battle, "position:x", 10.0, 0.05)
+	tw.tween_property(battle, "position:x", -10.0, 0.05)
+	tw.tween_property(battle, "position:x", 0.0, 0.05)
+	tw.finished.connect(func(): _dying = false)
 
 func _on_back() -> void:
 	GameState.leave_dungeon()
@@ -472,6 +476,8 @@ func _on_start_game() -> void:
 	GameState.save()
 
 func _process(delta: float) -> void:
+	if _dying:
+		return
 	if _trauma <= 0.0:
 		return
 	var real_dt := delta / maxf(Engine.time_scale, 0.0001)
