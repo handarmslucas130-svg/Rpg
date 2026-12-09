@@ -1021,7 +1021,7 @@ func _build_attrs_screen() -> void:
 	_attrs_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_attrs_screen.visible = false
 	add_child(_attrs_screen)
-	_add_screen_bg(_attrs_screen, "res://assets/ui/screens/tela-de-atributos.jpg")
+	_add_screen_bg(_attrs_screen, "res://assets/ui/screens/atributos1.png")
 	_add_screen_border(_attrs_screen)
 	var vb := VBoxContainer.new()
 	vb.set_anchors_preset(Control.PRESET_FULL_RECT)
