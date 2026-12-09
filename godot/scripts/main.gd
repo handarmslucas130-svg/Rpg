@@ -1035,6 +1035,7 @@ func _build_attrs_screen() -> void:
 	var title := Label.new(); title.text = "ATRIBUTOS DO PERSONAGEM"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 36)
 	top.add_child(title)
 	_attrs_points_lbl = Label.new(); _attrs_points_lbl.text = "PONTOS: 0"
 	top.add_child(_attrs_points_lbl)
@@ -1043,6 +1044,7 @@ func _build_attrs_screen() -> void:
 	_attrs_subtitle_lbl = Label.new()
 	_attrs_subtitle_lbl.text = ""
 	_attrs_subtitle_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_attrs_subtitle_lbl.add_theme_font_size_override("font_size", 36)
 	vb.add_child(_attrs_subtitle_lbl)
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
