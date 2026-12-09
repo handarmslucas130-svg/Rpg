@@ -152,8 +152,17 @@ func _ready() -> void:
 	if _cc_vbox2:
 		_cc_vbox2.offset_top = 40
 	start_game_btn.text = "INICIAR JORNADA"
-	start_game_btn.custom_minimum_size = Vector2(200, 50)
-	start_game_btn.add_theme_font_size_override("font_size", 24)
+	start_game_btn.custom_minimum_size = Vector2(160, 44)
+	start_game_btn.add_theme_font_size_override("font_size", 20)
+	var _js := StyleBoxFlat.new()
+	_js.bg_color = Color(0.95, 0.55, 0.15, 1.0)
+	_js.border_color = Color(0.55, 0.35, 0.85, 0.9)
+	_js.set_border_width_all(2)
+	start_game_btn.add_theme_stylebox_override("normal", _js)
+	var _jh := _js.duplicate(); _jh.bg_color = Color(1.0, 0.65, 0.25, 1.0)
+	start_game_btn.add_theme_stylebox_override("hover", _jh)
+	var _jp := _js.duplicate(); _jp.bg_color = Color(0.75, 0.40, 0.10, 1.0)
+	start_game_btn.add_theme_stylebox_override("pressed", _jp)
 	start_game_btn.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	# push INICIAR JORNADA button further down
 	var _btn_parent := start_game_btn.get_parent()
