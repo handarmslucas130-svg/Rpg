@@ -73,8 +73,10 @@ var _vitals_lbl: Label
 var _mon_squash_tween: Tween
 var _equip_dialog: ConfirmationDialog
 var _unequip_dialog: ConfirmationDialog
+var _buy_dialog: ConfirmationDialog
 var _pending_equip_idx: int = -1
 var _pending_unequip_key: String = ""
+var _pending_buy_item: Dictionary = {}
 var _mon_flash_tween: Tween
 var _battle_zoom_tween: Tween
 
@@ -229,7 +231,14 @@ func _build_shop() -> void:
 		cost_lbl.add_theme_font_size_override("font_size", 12)
 		var buy_btn := Button.new()
 		buy_btn.text = "Comprar"
-		buy_btn.pressed.connect(func(): _on_buy(item))
+		buy_btn.pressed.connect(func():
+			_pending_buy_item = item
+			var stats := _item_stats_text(item).strip_edges()
+			var msg := "Comprar %s por %d ouro?" % [item.get("name", "Item"), int(item["cost"])]
+			if stats != "":
+				msg += "\n" + stats
+			_buy_dialog.dialog_text = msg
+			_buy_dialog.popup_centered())
 		row.add_child(name_lbl)
 		row.add_child(cost_lbl)
 		row.add_child(buy_btn)
@@ -255,6 +264,13 @@ func _item_stats_text(item: Dictionary) -> String:
 func _on_buy(item: Dictionary) -> void:
 	_gs.buy_item(item)
 	_refresh_shop_buttons()
+
+func _on_buy_confirmed() -> void:
+	if not _pending_buy_item.is_empty():
+		_gs.buy_item(_pending_buy_item)
+		_refresh_shop_buttons()
+		_refresh_inventory()
+	_pending_buy_item = {}
 
 func _refresh_shop_buttons() -> void:
 	if _shop_gold_lbl:
@@ -356,6 +372,10 @@ func _connect_signals() -> void:
 	_unequip_dialog.title = "Tirar item"
 	_unequip_dialog.confirmed.connect(_on_unequip_confirmed)
 	add_child(_unequip_dialog)
+	_buy_dialog = ConfirmationDialog.new()
+	_buy_dialog.title = "Comprar item"
+	_buy_dialog.confirmed.connect(_on_buy_confirmed)
+	add_child(_buy_dialog)
 	vol_slider.value_changed.connect(_on_volume_changed)
 	up_atk_btn.pressed.connect(func():
 		if _gs.upgrade_atk(): _refresh_upgrades())
