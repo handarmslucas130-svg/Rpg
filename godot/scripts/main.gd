@@ -18,8 +18,6 @@ var _gs: Node
 @onready var mon_bar: ProgressBar = $VBox/Battle/Monster/VBox/Bar
 @onready var mon_hp_text: Label = $VBox/Battle/Monster/VBox/HpText
 @onready var mon_name: Label = $VBox/Battle/Monster/VBox/Name
-@onready var upgrades: HBoxContainer = null
-@onready var skill_btn: Button = null
 @onready var back_btn: Button = null
 @onready var log_box: RichTextLabel = $VBox/Log
 @onready var tick_timer: Timer = $TickTimer
@@ -656,10 +654,6 @@ func _item_stats_text(item: Dictionary) -> String:
 			parts.append("%s+%d" % [k.to_upper(), int(item[k])])
 	return ("  " + " ".join(parts)) if not parts.is_empty() else ""
 
-func _on_buy(item: Dictionary) -> void:
-	_gs.buy_item(item)
-	_refresh_shop_buttons()
-
 func _on_buy_confirmed() -> void:
 	if not _pending_buy_item.is_empty():
 		_gs.buy_item(_pending_buy_item)
@@ -834,7 +828,6 @@ func _connect_signals() -> void:
 	_gs.died.connect(_on_died)
 	_gs.inventory_changed.connect(_refresh_inventory)
 	_gs.combo_changed.connect(_on_combo)
-	_gs.skill_ready_changed.connect(_on_skill_ready)
 	_gs.skill_cooldown_changed.connect(_on_skill_cooldown_changed)
 	_gs.damage_dealt_to_monster.connect(_on_damage_monster)
 	_gs.damage_dealt_to_hero.connect(_on_damage_hero)
@@ -922,8 +915,6 @@ func _build_combat_skills() -> void:
 	if _logn != null:
 		vbox.move_child(grid, _logn.get_index())
 		vbox.move_child(back_btn, _logn.get_index() + 1)
-	if _skill_buttons.size() > 0:
-		skill_btn = _skill_buttons[0]
 	_apply_button_effects()
 
 func _on_use_skill(idx: int) -> void:
@@ -1108,7 +1099,6 @@ func _on_dungeon_changed(dname: String) -> void:
 		battle_bg.visible = false
 		dungeon_select.visible = true
 		battle.visible = false
-		upgrades.visible = false
 		# focus first dungeon card for gamepad
 		if dungeon_grid.get_child_count() > 0:
 			dungeon_grid.get_child(0).grab_focus()
@@ -1183,19 +1173,11 @@ func _on_damage_hero(amount: int) -> void:
 	var pos := hero_img.global_position - dmg_layer.global_position
 	show_damage("-%d" % amount, pos.x + 40, pos.y, Color(1, 0.32, 0.32))
 
-func _on_skill_ready(ready: bool) -> void:
-	if skill_btn:
-		skill_btn.disabled = not ready
-		skill_btn.text = "Habilidade" if ready else "Recarregando..."
-
 func _on_skill_cooldown_changed(idx: int, left: float) -> void:
 	if idx < 0 or idx >= _skill_buttons.size():
 		return
 	var btn: Button = _skill_buttons[idx]
 	btn.disabled = left > 0.0
-
-func _on_skill() -> void:
-	_gs.use_skill(0)
 
 func _on_loot_dropped(items: Array) -> void:
 	_loot_player.play()
@@ -1495,7 +1477,6 @@ func _finish_onboarding() -> void:
 	else:
 		dungeon_select.visible = false
 		battle.visible = true
-		upgrades.visible = true
 		_on_dungeon_changed(_gs.dungeon["name"])
 	_gs.save()
 	call_deferred("_log_rect", "MENUBTN", menu_btn)

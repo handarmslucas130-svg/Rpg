@@ -16,7 +16,6 @@ signal died()
 signal inventory_changed()
 signal loot_dropped(items: Array)
 signal combo_changed(value: int)
-signal skill_ready_changed(ready: bool)
 signal skill_cooldown_changed(skill_index: int, left: float)
 signal damage_dealt_to_monster(amount: int, is_crit: bool)
 signal damage_dealt_to_hero(amount: int)
@@ -54,11 +53,6 @@ var mon_hp: int = 0
 var mon_max_hp: int = 0
 var mon_gold: int = 0
 
-var up_atk_cost: int = 10
-var up_hp_cost: int = 10
-var up_def_cost: int = 12
-var up_esp_cost: int = 12
-var up_lvl_cost: int = 50
 
 # upgrade bonuses (added on top of level curve)
 var atk_bonus: int = 0
@@ -73,8 +67,6 @@ var stat_points: int = 0
 var point_bonus := {"atk": 0, "hp": 0, "def": 0, "esp": 0, "sorte": 0, "inteligencia": 0, "mana": 0}
 
 var combo: int = 0
-var skill_ready: bool = true
-var skill_cooldown_left: float = 0.0
 var skill_cooldowns: Array = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 var _buff_atk_left: float = 0.0
 var _buff_atk_amount: int = 0
@@ -403,12 +395,6 @@ func tick(delta: float = 1.0) -> void:
 			skill_cooldowns[i] = max(0.0, skill_cooldowns[i] - delta)
 			if skill_cooldowns[i] <= 0.0:
 				skill_cooldown_changed.emit(i, 0.0)
-	# legacy single skill cooldown
-	if not skill_ready:
-		skill_cooldown_left -= delta
-		if skill_cooldown_left <= 0.0:
-			skill_ready = true
-			skill_ready_changed.emit(true)
 	# buff timers
 	if _buff_atk_left > 0.0:
 		_buff_atk_left -= delta
@@ -625,64 +611,6 @@ func leave_dungeon() -> void:
 	dungeon = {}
 	dungeon_changed.emit("")
 
-# ---------- Upgrades ----------
-func upgrade_atk() -> bool:
-	if gold < up_atk_cost:
-		return false
-	gold -= up_atk_cost
-	atk_bonus += 3 + level
-	up_atk_cost = int(round(up_atk_cost * 1.5))
-	gold_changed.emit(gold)
-	hero_stats()
-	log_message.emit("ATK melhorado")
-	save()
-	return true
-
-func upgrade_hp() -> bool:
-	if gold < up_hp_cost:
-		return false
-	gold -= up_hp_cost
-	hp_bonus += 15 + level * 2
-	up_hp_cost = int(round(up_hp_cost * 1.5))
-	gold_changed.emit(gold)
-	hero_stats()
-	log_message.emit("HP melhorado")
-	save()
-	return true
-
-func upgrade_def() -> bool:
-	if gold < up_def_cost:
-		return false
-	gold -= up_def_cost
-	def_bonus += 2 + level
-	up_def_cost = int(round(up_def_cost * 1.5))
-	gold_changed.emit(gold)
-	hero_stats()
-	log_message.emit("DEF melhorado")
-	save()
-	return true
-
-func upgrade_esp() -> bool:
-	if gold < up_esp_cost:
-		return false
-	gold -= up_esp_cost
-	esp_bonus += 3 + level
-	up_esp_cost = int(round(up_esp_cost * 1.5))
-	gold_changed.emit(gold)
-	hero_stats()
-	log_message.emit("ESP melhorado")
-	save()
-	return true
-
-func upgrade_level() -> bool:
-	if gold < up_lvl_cost:
-		return false
-	gold -= up_lvl_cost
-	up_lvl_cost = up_lvl_cost * 2
-	gold_changed.emit(gold)
-	_level_up()
-	return true
-
 func add_exp(amount: int) -> void:
 	if amount <= 0:
 		return
@@ -831,10 +759,6 @@ func use_skill(idx: int = 0) -> bool:
 			log_message.emit("Ultimato! -%d" % dmg6)
 	skill_cooldowns[idx] = cd
 	skill_cooldown_changed.emit(idx, cd)
-	# legacy
-	skill_ready = false
-	skill_ready_changed.emit(false)
-	skill_cooldown_left = 5.0
 	return true
 
 # ---------- Point allocation ----------
@@ -1114,7 +1038,6 @@ func reset() -> void:
 	point_bonus = {"atk": 0, "hp": 0, "def": 0, "esp": 0, "sorte": 0, "mana": 0}
 	stat_points = 0
 	gold = 0; mana_stones = 0
-	up_atk_cost = 10; up_hp_cost = 10; up_def_cost = 12; up_esp_cost = 12; up_lvl_cost = 50
 	inventory.clear()
 	equipped.clear()
 	combo = 0
@@ -1177,10 +1100,6 @@ func _save_to(save_path: String, tmp_path: String) -> void:
 			"def_bonus": def_bonus, "esp_bonus": esp_bonus, "sorte_bonus": sorte_bonus,
 			"mana_bonus": mana_bonus, "hero_name": hero_name, "hero_id": hero_id,
 			"stat_points": stat_points, "point_bonus": point_bonus, "team": team,
-		},
-		"upgrades": {
-			"atk_cost": up_atk_cost, "hp_cost": up_hp_cost, "def_cost": up_def_cost,
-			"esp_cost": up_esp_cost, "lvl_cost": up_lvl_cost,
 		},
 		"dungeon": ({} if dungeon.is_empty() else {"name": dungeon["name"], "mon_index": mon_index}),
 		"inv": {"items": inventory},
@@ -1250,12 +1169,6 @@ func load_game() -> void:
 	if not point_bonus.has("inteligencia"):
 		point_bonus["inteligencia"] = 0
 	inteligencia_bonus = int(h.get("inteligencia_bonus", 0))
-	var u: Dictionary = data.get("upgrades", {})
-	up_atk_cost = int(u.get("atk_cost", 10))
-	up_hp_cost = int(u.get("hp_cost", 10))
-	up_def_cost = int(u.get("def_cost", 12))
-	up_esp_cost = int(u.get("esp_cost", 12))
-	up_lvl_cost = int(u.get("lvl_cost", 50))
 	inventory = data.get("inv", {}).get("items", [])
 	equipped = data.get("equip", {})
 	if typeof(equipped) != TYPE_DICTIONARY:
