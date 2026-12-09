@@ -1702,17 +1702,30 @@ func _refresh_inventory() -> void:
 		none.modulate = Color(0.7, 0.7, 0.7)
 		inv_list.add_child(none)
 	else:
+		var eq_grid := GridContainer.new()
+		eq_grid.columns = 4
+		inv_list.add_child(eq_grid)
 		for key in _gs.equipped:
 			var item: Dictionary = _gs.equipped[key]
-			var row := HBoxContainer.new()
-			row.add_theme_constant_override("separation", 6)
-			row.add_child(_icon_for(str(item.get("icon", "")), 28))
+			var card := PanelContainer.new()
+			var vb := VBoxContainer.new()
+			vb.add_theme_constant_override("separation", 4)
+			card.add_child(vb)
+			vb.add_child(_icon_for(str(item.get("icon", "")), 40))
 			var lbl := Label.new()
-			lbl.text = "%s: %s%s" % [_gs._slot_label(key), item.get("name", "?"), _item_stats_text(item)]
+			lbl.text = "%s: %s" % [_gs._slot_label(key), item.get("name", "?")]
 			lbl.modulate = _gs.RARITY_COLORS.get(item.get("rarity", "Comum"), Color.WHITE)
-			lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			lbl.add_theme_font_size_override("font_size", 14)
+			vb.add_child(lbl)
+			var stats_lbl := Label.new()
+			stats_lbl.text = _item_stats_text(item).strip_edges()
+			stats_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			stats_lbl.add_theme_font_size_override("font_size", 12)
+			vb.add_child(stats_lbl)
 			var off := Button.new()
 			off.text = "Tirar"
+			off.add_theme_font_size_override("font_size", 14)
 			var slot_key: String = key
 			off.pressed.connect(func():
 				_pending_unequip_key = slot_key
@@ -1724,9 +1737,8 @@ func _refresh_inventory() -> void:
 					msg += "\nPerde: " + stats
 				_unequip_dialog.dialog_text = msg
 				_unequip_dialog.popup_centered())
-			row.add_child(lbl)
-			row.add_child(off)
-			inv_list.add_child(row)
+			vb.add_child(off)
+			eq_grid.add_child(card)
 
 	var bag_title := Label.new()
 	bag_title.text = "Mochila"
@@ -1737,45 +1749,58 @@ func _refresh_inventory() -> void:
 		empty.text = "Mochila vazia"
 		empty.modulate = Color(0.7, 0.7, 0.7)
 		inv_list.add_child(empty)
-	for i in range(_gs.inventory.size()):
-		var item: Dictionary = _gs.inventory[i]
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 6)
-		row.add_child(_icon_for(str(item.get("icon", "")), 28))
-		var lbl := Label.new()
-		lbl.text = "%s (%s)%s" % [item.get("name", "?"), item.get("rarity", "Comum"), _item_stats_text(item)]
-		lbl.modulate = _gs.RARITY_COLORS.get(item.get("rarity", "Comum"), Color.WHITE)
-		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var is_cons: bool = bool(item.get("consumable", false))
-		var eq := Button.new()
-		if is_cons:
-			eq.text = "Usar"
-		else:
-			eq.text = "Equipar"
-			eq.disabled = str(item.get("slot_key", "")) == ""
-		var idx := i
-		if is_cons:
-			eq.pressed.connect(func(): _gs.use_consumable(idx))
-		else:
-			eq.pressed.connect(func():
-				_pending_equip_idx = idx
-				var it: Dictionary = item
-				if idx >= 0 and idx < _gs.inventory.size():
-					it = _gs.inventory[idx]
-				var key := str(it.get("slot_key", ""))
-				var slot_name := str(it.get("slot", _gs._slot_label(key)))
-				var stats := _item_stats_text(it).strip_edges()
-				var msg := "Equipar %s no slot %s?" % [it.get("name", "Item"), slot_name]
-				if stats != "":
-					msg += "\n" + stats
-				if _gs.equipped.has(key):
-					var old: Dictionary = _gs.equipped[key]
-					msg += "\nSubstitui: %s" % old.get("name", "?")
-				_equip_dialog.dialog_text = msg
-				_equip_dialog.popup_centered())
-		row.add_child(lbl)
-		row.add_child(eq)
-		inv_list.add_child(row)
+	else:
+		var bag_grid := GridContainer.new()
+		bag_grid.columns = 4
+		inv_list.add_child(bag_grid)
+		for i in range(_gs.inventory.size()):
+			var item: Dictionary = _gs.inventory[i]
+			var card := PanelContainer.new()
+			var vb := VBoxContainer.new()
+			vb.add_theme_constant_override("separation", 4)
+			card.add_child(vb)
+			vb.add_child(_icon_for(str(item.get("icon", "")), 40))
+			var lbl := Label.new()
+			lbl.text = "%s (%s)" % [item.get("name", "?"), item.get("rarity", "Comum")]
+			lbl.modulate = _gs.RARITY_COLORS.get(item.get("rarity", "Comum"), Color.WHITE)
+			lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			lbl.add_theme_font_size_override("font_size", 14)
+			vb.add_child(lbl)
+			var stats_lbl := Label.new()
+			stats_lbl.text = _item_stats_text(item).strip_edges()
+			stats_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			stats_lbl.add_theme_font_size_override("font_size", 12)
+			vb.add_child(stats_lbl)
+			var is_cons: bool = bool(item.get("consumable", false))
+			var eq := Button.new()
+			if is_cons:
+				eq.text = "Usar"
+			else:
+				eq.text = "Equipar"
+				eq.disabled = str(item.get("slot_key", "")) == ""
+			eq.add_theme_font_size_override("font_size", 14)
+			var idx := i
+			if is_cons:
+				eq.pressed.connect(func(): _gs.use_consumable(idx))
+			else:
+				eq.pressed.connect(func():
+					_pending_equip_idx = idx
+					var it: Dictionary = item
+					if idx >= 0 and idx < _gs.inventory.size():
+						it = _gs.inventory[idx]
+					var key := str(it.get("slot_key", ""))
+					var slot_name := str(it.get("slot", _gs._slot_label(key)))
+					var stats := _item_stats_text(it).strip_edges()
+					var msg := "Equipar %s no slot %s?" % [it.get("name", "Item"), slot_name]
+					if stats != "":
+						msg += "\n" + stats
+					if _gs.equipped.has(key):
+						var old: Dictionary = _gs.equipped[key]
+						msg += "\nSubstitui: %s" % old.get("name", "?")
+					_equip_dialog.dialog_text = msg
+					_equip_dialog.popup_centered())
+			vb.add_child(eq)
+			bag_grid.add_child(card)
 	_apply_button_effects()
 
 func _on_equip_confirmed() -> void:
