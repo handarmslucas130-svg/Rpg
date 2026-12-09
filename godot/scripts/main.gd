@@ -114,6 +114,26 @@ func _ready() -> void:
 	# load screen backgrounds early so the first frame already has the start image
 	_add_screen_bg(start_screen, "res://assets/ui/screens/tela-inicial.jpg")
 	_add_screen_bg(char_create, "res://assets/ui/screens/tela-de-selecao.jpg")
+	# align char selection screen labels to the mockup
+	var _cc_title := char_create.get_node_or_null("VBox/Title")
+	if _cc_title:
+		_cc_title.text = "SELEÇÃO DE PERSONAGEM"
+	var _cc_vbox := char_create.get_node_or_null("VBox")
+	if _cc_vbox:
+		# add a top action row (class / attrs / return) if not already present
+		if _cc_vbox.get_node_or_null("TopActionRow") == null:
+			var tar := HBoxContainer.new()
+			tar.name = "TopActionRow"
+			tar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var cls_btn := Button.new(); cls_btn.text = "CLASSE"
+			var atr_btn := Button.new(); atr_btn.text = "ATRIBUTOS"
+			var ret_btn := Button.new(); ret_btn.text = "RETORNAR"
+			ret_btn.pressed.connect(func(): char_create.visible = false; start_screen.visible = true; start_btn.grab_focus())
+			tar.add_child(cls_btn)
+			tar.add_child(atr_btn)
+			tar.add_child(ret_btn)
+			_cc_vbox.add_child(tar)
+			_cc_vbox.move_child(tar, 0)
 	game_root.visible = false
 	menu_btn.visible = false
 	dungeon_select.visible = false
@@ -861,7 +881,7 @@ func _build_attrs_screen() -> void:
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(left)
 	_attrs_char_img = TextureRect.new()
-	_attrs_char_img.custom_minimum_size = Vector2(120, 120)
+	_attrs_char_img.custom_minimum_size = Vector2(180, 180)
 	_attrs_char_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_attrs_char_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	left.add_child(_attrs_char_img)
@@ -922,11 +942,14 @@ func _refresh_attrs_screen() -> void:
 	]
 	for a in attrs:
 		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
 		var lbl := Label.new()
 		lbl.text = "%s: %d" % [a[0], a[2]]
 		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(lbl)
 		var minus := Button.new(); minus.text = "-"
+		minus.custom_minimum_size = Vector2(44, 44)
+		minus.add_theme_font_size_override("font_size", 22)
 		var attr_name: String = a[1]
 		minus.pressed.connect(func():
 			if _gs.unspend_point(attr_name):
@@ -934,12 +957,15 @@ func _refresh_attrs_screen() -> void:
 		minus.disabled = int(_gs.point_bonus.get(attr_name, 0)) <= 0
 		row.add_child(minus)
 		var plus := Button.new(); plus.text = "+"
+		plus.custom_minimum_size = Vector2(44, 44)
+		plus.add_theme_font_size_override("font_size", 22)
 		plus.pressed.connect(func():
 			if _gs.spend_point(attr_name):
 				_refresh_attrs_screen())
 		plus.disabled = _gs.stat_points <= 0
 		row.add_child(plus)
 		var one := Label.new(); one.text = "+1"
+		one.add_theme_font_size_override("font_size", 16)
 		row.add_child(one)
 		_attrs_list.add_child(row)
 	_attrs_summary.text = "Dano Físico: %d  Defesa: %d  Dano Mágico: %d  Velocidade: %d  Crítico: %.1f%%" % [_gs.atk * 10, _gs.def, _gs.esp * 10, _gs.sorte, _gs.sorte * 0.5]
