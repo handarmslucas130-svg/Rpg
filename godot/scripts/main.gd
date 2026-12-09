@@ -855,7 +855,7 @@ func _build_onboarding_screens() -> void:
 		var btn := Button.new(); btn.text = r
 		btn.pressed.connect(func(): _selected_race = r; _gs.hero_race = r)
 		cr_vb.add_child(btn)
-	var cr_ok := Button.new(); cr_ok.text = "Comecar"
+	var cr_ok := Button.new(); cr_ok.text = "INICIAR"
 	cr_ok.pressed.connect(_finish_onboarding)
 	cr_vb.add_child(cr_ok)
 
