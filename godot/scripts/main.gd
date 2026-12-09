@@ -61,6 +61,9 @@ var _crit_player: AudioStreamPlayer
 var _loot_player: AudioStreamPlayer
 var _levelup_player: AudioStreamPlayer
 var _prev_level: int = 1
+var _trauma: float = 0.0
+var _shake_t: float = 0.0
+var _hit_stop_id: int = 0
 
 # Floating text pool
 var _float_pool: Array[Label] = []
@@ -86,6 +89,7 @@ func _ready() -> void:
 	_loot_player = _make_player("res://assets/audio/loot.wav")
 	_levelup_player = _make_player("res://assets/audio/levelup.wav")
 	_prev_level = GameState.level
+	_load_settings()
 	if ResourceLoader.exists("res://assets/heroes/%s.png" % GameState.hero_id):
 		hero_img.texture = load("res://assets/heroes/%s.png" % GameState.hero_id)
 	else:
@@ -139,6 +143,11 @@ func _make_loot_node() -> Control:
 	return c
 
 func _build_dungeon_grid() -> void:
+	_rebuild_dungeon_grid()
+
+func _rebuild_dungeon_grid() -> void:
+	for c in dungeon_grid.get_children():
+		c.queue_free()
 	for d in GameState.DUNGEONS:
 		var card := _make_dungeon_card(d)
 		dungeon_grid.add_child(card)
@@ -156,9 +165,17 @@ func _make_dungeon_card(d: Dictionary) -> Button:
 	var lbl := Label.new()
 	lbl.text = d["name"]
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var req := int(d.get("min_level", 1))
+	var lock_lbl := Label.new()
+	lock_lbl.text = "Nv %d" % req
+	lock_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vbox.add_child(img)
 	vbox.add_child(lbl)
+	vbox.add_child(lock_lbl)
 	btn.add_child(vbox)
+	if GameState.level < req:
+		btn.disabled = true
+		img.modulate = Color(0.4, 0.4, 0.4)
 	btn.pressed.connect(func(): GameState.enter_dungeon(d))
 	return btn
 
@@ -196,6 +213,7 @@ func _connect_signals() -> void:
 	GameState.mana_stones_changed.connect(_on_mana_stones)
 	GameState.mana_resource_changed.connect(_on_mana_resource)
 	GameState.level_changed.connect(_on_level)
+	GameState.level_changed.connect(func(_v): _rebuild_dungeon_grid())
 	GameState.stats_changed.connect(_on_stats)
 	GameState.stat_points_changed.connect(_on_stat_points)
 	GameState.hp_changed.connect(_on_hp)
@@ -293,7 +311,9 @@ func _on_log(text: String) -> void:
 	log_box.append_text(text + "\n")
 
 func _on_died() -> void:
+	_trauma = clampf(_trauma + 1.0, 0.0, 1.0)
 	var tw := create_tween()
+	tw.set_ignore_time_scale(true)
 	tw.tween_property(battle, "position:x", battle.position.x + 10, 0.05)
 	tw.tween_property(battle, "position:x", battle.position.x - 10, 0.05)
 	tw.tween_property(battle, "position:x", battle.position.x, 0.05)
@@ -309,12 +329,20 @@ func _on_crit(dmg: int) -> void:
 
 func _on_damage_monster(amount: int, is_crit: bool) -> void:
 	var pos := mon_img.global_position - dmg_layer.global_position
+	# squash & stretch
+	mon_img.scale = Vector2(1.25, 0.75)
+	var tw := create_tween()
+	tw.set_ignore_time_scale(true)
+	tw.tween_property(mon_img, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	if is_crit:
 		show_damage("CRÍTICO -%d" % amount, pos.x + 40, pos.y, Color(1, 0.85, 0.2))
 		_crit_player.play()
+		_trauma = clampf(_trauma + 0.8, 0.0, 1.0)
+		_hit_stop(0.10, 0.05)
 	else:
 		show_damage("-%d" % amount, pos.x + 40, pos.y, Color(1, 0.32, 0.32))
 		_hit_player.play()
+		_trauma = clampf(_trauma + 0.25, 0.0, 1.0)
 
 func _on_damage_hero(amount: int) -> void:
 	var pos := hero_img.global_position - dmg_layer.global_position
@@ -389,6 +417,18 @@ func _on_volume_changed(v: float) -> void:
 	var idx := AudioServer.get_bus_index("SFX")
 	AudioServer.set_bus_volume_db(idx, linear_to_db(v))
 	AudioServer.set_bus_mute(idx, v <= 0.0)
+	_save_settings()
+
+func _load_settings() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load("user://settings.cfg") == OK:
+		var v: float = float(cfg.get_value("audio", "sfx_volume", 1.0))
+		vol_slider.value = v
+
+func _save_settings() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("audio", "sfx_volume", vol_slider.value)
+	cfg.save("user://settings.cfg")
 
 func _on_start() -> void:
 	start_screen.visible = false
@@ -448,8 +488,29 @@ func _on_start_game() -> void:
 		upgrades.visible = true
 	GameState.save()
 
+func _process(delta: float) -> void:
+	if _trauma <= 0.0:
+		return
+	var real_dt := delta / maxf(Engine.time_scale, 0.0001)
+	_trauma = maxf(_trauma - 1.2 * real_dt, 0.0)
+	_shake_t += real_dt * 30.0
+	var shake := _trauma * _trauma
+	battle.position = Vector2(12 * shake * sin(_shake_t * 1.7), 8 * shake * sin(_shake_t * 2.3))
+	if _trauma == 0.0:
+		battle.position = Vector2.ZERO
+
+func _hit_stop(duration: float = 0.08, slow: float = 0.05) -> void:
+	_hit_stop_id += 1
+	var my_id := _hit_stop_id
+	Engine.time_scale = slow
+	await get_tree().create_timer(duration, true, false, true).timeout
+	if my_id == _hit_stop_id:
+		Engine.time_scale = 1.0
+
 func _toggle_menu() -> void:
 	menu_panel.visible = not menu_panel.visible
+	if menu_panel.visible:
+		close_menu_btn.grab_focus()
 
 func _refresh_all() -> void:
 	lvl_label.text = "Nível %d" % GameState.level

@@ -66,42 +66,42 @@ var inventory: Array = []
 
 # ---------- Dungeon data ----------
 const DUNGEONS: Array = [
-	{"name": "E", "mult": 1, "imgs": [
+	{"name": "E", "mult": 1, "min_level": 1, "imgs": [
 		"res://assets/monsters/E/01_rei-humildade.png",
 		"res://assets/monsters/E/02_dragao-anciao.png",
 		"res://assets/monsters/E/03_lich-supremo.png",
 		"res://assets/monsters/E/04_colosso-de-pedra.png"]},
-	{"name": "D", "mult": 3, "imgs": [
+	{"name": "D", "mult": 3, "min_level": 3, "imgs": [
 		"res://assets/monsters/D/13_hydra-infernal.png",
 		"res://assets/monsters/D/14_anjo-caido.png",
 		"res://assets/monsters/D/15_dragao-negro.png",
 		"res://assets/monsters/D/16_rei-devorador.png"]},
-	{"name": "C", "mult": 8, "imgs": [
+	{"name": "C", "mult": 8, "min_level": 6, "imgs": [
 		"res://assets/monsters/C/25_gigante-de-gelo.png",
 		"res://assets/monsters/C/26_demonio-dos-chifres.png",
 		"res://assets/monsters/C/27_cavaleiro-divino.png",
 		"res://assets/monsters/C/28_vampiro-sombrio.png"]},
-	{"name": "B", "mult": 20, "imgs": [
+	{"name": "B", "mult": 20, "min_level": 10, "imgs": [
 		"res://assets/monsters/B/39_yeti-de-gelo.png",
 		"res://assets/monsters/B/40_lorde-vampiro.png",
 		"res://assets/monsters/B/41_rainha-das-fadas.png",
 		"res://assets/monsters/B/42_general-sombrio.png"]},
-	{"name": "A", "mult": 50, "imgs": [
+	{"name": "A", "mult": 50, "min_level": 15, "imgs": [
 		"res://assets/monsters/A/53_ceifador-de-almas.png",
 		"res://assets/monsters/A/54_necromante-sanguinario.png",
 		"res://assets/monsters/A/55_guerreiro-das-sombras.png",
 		"res://assets/monsters/A/56_monstro-56.png"]},
-	{"name": "S", "mult": 120, "imgs": [
+	{"name": "S", "mult": 120, "min_level": 20, "imgs": [
 		"res://assets/monsters/S/69_senhor-das-matas.png",
 		"res://assets/monsters/S/70_sacerdote-de-fogo.png",
 		"res://assets/monsters/S/71_sombra-de-mineral.png",
 		"res://assets/monsters/S/72_rei-lagarto.png"]},
-	{"name": "Nacional", "mult": 300, "imgs": [
+	{"name": "Nacional", "mult": 300, "min_level": 30, "imgs": [
 		"res://assets/monsters/Nacional/85_bruxa-das-trevas.png",
 		"res://assets/monsters/Nacional/86_senhor-dos-lobos.png",
 		"res://assets/monsters/Nacional/87_medivoro.png",
 		"res://assets/monsters/Nacional/88_lantis-de-pedra.png"]},
-	{"name": "Monarca", "mult": 800, "imgs": [
+	{"name": "Monarca", "mult": 800, "min_level": 40, "imgs": [
 		"res://assets/monsters/Monarca/100_deus-monarca.png",
 		"res://assets/monsters/Monarca/95_besta-divina.png",
 		"res://assets/monsters/Monarca/96_dragao-da-apocalipse.png",
@@ -128,7 +128,10 @@ const RARITY_COLORS := {
 	"Lendario": Color(1.0, 0.7, 0.2),
 }
 
-const SAVE_PATH := "user://save.cfg"
+const SAVE_VERSION := 1
+const SAVE_PATH := "user://save.json"
+const SAVE_BAK := "user://save.json.bak"
+const SAVE_TMP := "user://save.json.tmp"
 
 # ---------- Hero stats ----------
 func hero_stats() -> void:
@@ -247,7 +250,10 @@ func _rarity_for_index(idx: int) -> String:
 	return "Raro"
 
 # ---------- Dungeon enter/leave ----------
-func enter_dungeon(d: Dictionary) -> void:
+func enter_dungeon(d: Dictionary) -> bool:
+	if level < d.get("min_level", 1):
+		log_message.emit("Nível %d necessário" % d.get("min_level", 1))
+		return false
 	dungeon = d
 	mon_index = 0
 	combo = 0
@@ -255,6 +261,7 @@ func enter_dungeon(d: Dictionary) -> void:
 	spawn_monster()
 	dungeon_changed.emit(d["name"])
 	save()
+	return true
 
 func leave_dungeon() -> void:
 	dungeon = {}
@@ -410,67 +417,77 @@ func buy_item(item: Dictionary) -> bool:
 
 # ---------- Save / Load ----------
 func save() -> void:
-	var cfg := ConfigFile.new()
-	cfg.set_value("hero", "level", level)
-	cfg.set_value("hero", "hp", hp)
-	cfg.set_value("hero", "gold", gold)
-	cfg.set_value("hero", "mana_stones", mana_stones)
-	cfg.set_value("hero", "mana_cur", mana_cur)
-	cfg.set_value("hero", "atk_bonus", atk_bonus)
-	cfg.set_value("hero", "hp_bonus", hp_bonus)
-	cfg.set_value("hero", "def_bonus", def_bonus)
-	cfg.set_value("hero", "esp_bonus", esp_bonus)
-	cfg.set_value("hero", "sorte_bonus", sorte_bonus)
-	cfg.set_value("hero", "mana_bonus", mana_bonus)
-	cfg.set_value("hero", "hero_name", hero_name)
-	cfg.set_value("hero", "hero_id", hero_id)
-	cfg.set_value("hero", "stat_points", stat_points)
-	cfg.set_value("hero", "point_bonus", point_bonus)
-	cfg.set_value("upgrades", "atk_cost", up_atk_cost)
-	cfg.set_value("upgrades", "hp_cost", up_hp_cost)
-	cfg.set_value("upgrades", "def_cost", up_def_cost)
-	cfg.set_value("upgrades", "esp_cost", up_esp_cost)
-	cfg.set_value("upgrades", "lvl_cost", up_lvl_cost)
-	if not dungeon.is_empty():
-		cfg.set_value("dungeon", "name", dungeon["name"])
-		cfg.set_value("dungeon", "mon_index", mon_index)
-	cfg.set_value("inv", "items", inventory)
-	cfg.save(SAVE_PATH)
+	var data := {
+		"version": SAVE_VERSION,
+		"hero": {
+			"level": level, "hp": hp, "gold": gold, "mana_stones": mana_stones,
+			"mana_cur": mana_cur, "atk_bonus": atk_bonus, "hp_bonus": hp_bonus,
+			"def_bonus": def_bonus, "esp_bonus": esp_bonus, "sorte_bonus": sorte_bonus,
+			"mana_bonus": mana_bonus, "hero_name": hero_name, "hero_id": hero_id,
+			"stat_points": stat_points, "point_bonus": point_bonus,
+		},
+		"upgrades": {
+			"atk_cost": up_atk_cost, "hp_cost": up_hp_cost, "def_cost": up_def_cost,
+			"esp_cost": up_esp_cost, "lvl_cost": up_lvl_cost,
+		},
+		"dungeon": ({} if dungeon.is_empty() else {"name": dungeon["name"], "mon_index": mon_index}),
+		"inv": {"items": inventory},
+	}
+	var f := FileAccess.open(SAVE_TMP, FileAccess.WRITE)
+	if f == null:
+		return
+	f.store_string(JSON.stringify(data))
+	f.close()
+	if FileAccess.file_exists(SAVE_PATH):
+		DirAccess.rename_absolute(SAVE_PATH, SAVE_BAK)
+	DirAccess.rename_absolute(SAVE_TMP, SAVE_PATH)
 
 func load_game() -> void:
-	var cfg := ConfigFile.new()
-	if cfg.load(SAVE_PATH) != OK:
+	var data: Dictionary = {}
+	for p in [SAVE_PATH, SAVE_BAK]:
+		if FileAccess.file_exists(p):
+			var parsed = JSON.parse_string(FileAccess.get_file_as_string(p))
+			if parsed is Dictionary and parsed.has("version"):
+				data = parsed
+				break
+	if data.is_empty():
 		hero_stats()
 		hp = max_hp
 		mana_cur = mana_max
 		return
-	level = cfg.get_value("hero", "level", 1)
-	hp = cfg.get_value("hero", "hp", 100)
-	gold = cfg.get_value("hero", "gold", 0)
-	mana_stones = cfg.get_value("hero", "mana_stones", 0)
-	mana_cur = cfg.get_value("hero", "mana_cur", 50)
-	atk_bonus = cfg.get_value("hero", "atk_bonus", 0)
-	hp_bonus = cfg.get_value("hero", "hp_bonus", 0)
-	def_bonus = cfg.get_value("hero", "def_bonus", 0)
-	esp_bonus = cfg.get_value("hero", "esp_bonus", 0)
-	sorte_bonus = cfg.get_value("hero", "sorte_bonus", 0)
-	mana_bonus = cfg.get_value("hero", "mana_bonus", 0)
-	hero_name = cfg.get_value("hero", "hero_name", "Sable")
-	hero_id = cfg.get_value("hero", "hero_id", "sable")
-	stat_points = cfg.get_value("hero", "stat_points", 0)
-	point_bonus = cfg.get_value("hero", "point_bonus", {"atk":0,"hp":0,"def":0,"esp":0,"sorte":0,"mana":0})
-	up_atk_cost = cfg.get_value("upgrades", "atk_cost", 10)
-	up_hp_cost = cfg.get_value("upgrades", "hp_cost", 10)
-	up_def_cost = cfg.get_value("upgrades", "def_cost", 12)
-	up_esp_cost = cfg.get_value("upgrades", "esp_cost", 12)
-	up_lvl_cost = cfg.get_value("upgrades", "lvl_cost", 50)
-	inventory = cfg.get_value("inv", "items", [])
-	var dname: String = cfg.get_value("dungeon", "name", "")
+	var v := int(data.get("version", 0))
+	while v < SAVE_VERSION:
+		v += 1
+		data["version"] = v
+	var h: Dictionary = data.get("hero", {})
+	level = int(h.get("level", 1))
+	hp = int(h.get("hp", 100))
+	gold = int(h.get("gold", 0))
+	mana_stones = int(h.get("mana_stones", 0))
+	mana_cur = int(h.get("mana_cur", 50))
+	atk_bonus = int(h.get("atk_bonus", 0))
+	hp_bonus = int(h.get("hp_bonus", 0))
+	def_bonus = int(h.get("def_bonus", 0))
+	esp_bonus = int(h.get("esp_bonus", 0))
+	sorte_bonus = int(h.get("sorte_bonus", 0))
+	mana_bonus = int(h.get("mana_bonus", 0))
+	hero_name = str(h.get("hero_name", "Sable"))
+	hero_id = str(h.get("hero_id", "sable"))
+	stat_points = int(h.get("stat_points", 0))
+	point_bonus = h.get("point_bonus", {"atk":0,"hp":0,"def":0,"esp":0,"sorte":0,"mana":0})
+	var u: Dictionary = data.get("upgrades", {})
+	up_atk_cost = int(u.get("atk_cost", 10))
+	up_hp_cost = int(u.get("hp_cost", 10))
+	up_def_cost = int(u.get("def_cost", 12))
+	up_esp_cost = int(u.get("esp_cost", 12))
+	up_lvl_cost = int(u.get("lvl_cost", 50))
+	inventory = data.get("inv", {}).get("items", [])
+	var dname: String = str(data.get("dungeon", {}).get("name", ""))
 	if dname != "":
 		for d in DUNGEONS:
 			if d["name"] == dname:
 				dungeon = d
-				mon_index = cfg.get_value("dungeon", "mon_index", 0)
+				mon_index = int(data.get("dungeon", {}).get("mon_index", 0))
 				spawn_monster()
 				break
 	hero_stats()
