@@ -145,7 +145,7 @@ func _ready() -> void:
 	# selected hero preview enlarged to fit invocation circle
 	preview_img.custom_minimum_size = Vector2(480, 480)
 	# selectable heroes: 2 columns on the left, moved down ~20px
-	hero_grid.columns = 2
+	hero_grid.columns = 4
 	var _cc_vbox2 := char_create.get_node_or_null("VBox")
 	if _cc_vbox2:
 		_cc_vbox2.offset_top = 40
@@ -1239,7 +1239,7 @@ func _build_hero_grid() -> void:
 	for c in hero_grid.get_children():
 		hero_grid.remove_child(c)
 		c.queue_free()
-	hero_grid.columns = 2
+	hero_grid.columns = 4
 	hero_grid.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	var heroes := ["sable", "seraphine", "bjorn", "elyra", "kael", "aurelia", "vesper", "noctis"]
 	for h in heroes:
