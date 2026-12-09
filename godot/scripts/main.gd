@@ -133,8 +133,21 @@ func _ready() -> void:
 	_add_screen_border(menu_panel)
 	_build_xp_footer()
 	# align char selection screen layout to the mockup
-	preview_img.custom_minimum_size = Vector2(220, 220)
-	hero_grid.columns = 8
+	# remove name input from the selection screen
+	var _nl := char_create.get_node_or_null("VBox/NameLabel")
+	if _nl: _nl.visible = false
+	var _ni := char_create.get_node_or_null("VBox/NameInput")
+	if _ni: _ni.visible = false
+	# title font 2x
+	var _cc_title2 := char_create.get_node_or_null("VBox/Title")
+	if _cc_title2: _cc_title2.add_theme_font_size_override("font_size", 48)
+	# selected hero preview enlarged to fit invocation circle
+	preview_img.custom_minimum_size = Vector2(360, 360)
+	# selectable heroes: 2 columns on the left, moved down ~20px
+	hero_grid.columns = 2
+	var _cc_vbox2 := char_create.get_node_or_null("VBox")
+	if _cc_vbox2:
+		_cc_vbox2.offset_top = 40
 	start_game_btn.text = "CONFIRMAR\nINICIAR JORNADA"
 	back_btn_cc.visible = false
 	# left character stats panel (matches mockup)
@@ -1163,21 +1176,22 @@ func _on_start() -> void:
 	char_create.visible = true
 	print("CHARSELECT")
 	_build_hero_grid()
-	name_input.grab_focus()
+	start_game_btn.grab_focus()
 	call_deferred("_log_rect", "STARTGAMEBTN", start_game_btn)
 
 func _build_hero_grid() -> void:
 	for c in hero_grid.get_children():
 		hero_grid.remove_child(c)
 		c.queue_free()
-	hero_grid.columns = 8
+	hero_grid.columns = 2
+	hero_grid.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	var heroes := ["sable", "seraphine", "bjorn", "elyra", "kael", "aurelia", "vesper", "noctis"]
 	for h in heroes:
 		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(80, 90)
+		btn.custom_minimum_size = Vector2(320, 360)
 		var vbox := VBoxContainer.new()
 		var img := TextureRect.new()
-		img.custom_minimum_size = Vector2(60, 60)
+		img.custom_minimum_size = Vector2(240, 240)
 		img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		if ResourceLoader.exists("res://assets/heroes/%s.png" % h):
