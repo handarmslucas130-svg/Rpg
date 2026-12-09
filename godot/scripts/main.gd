@@ -169,9 +169,9 @@ func _ready() -> void:
 		var frame := PanelContainer.new()
 		frame.name = "HeroFrame"
 		frame.anchor_left = 0.02
-		frame.anchor_top = 0.30
-		frame.anchor_right = 0.42
-		frame.anchor_bottom = 0.92
+		frame.anchor_top = 0.32
+		frame.anchor_right = 0.30
+		frame.anchor_bottom = 0.68
 		char_create.add_child(frame)
 		_vbox3.remove_child(_scroll)
 		frame.add_child(_scroll)
