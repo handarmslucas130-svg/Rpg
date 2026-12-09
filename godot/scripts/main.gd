@@ -196,19 +196,22 @@ func _ready() -> void:
 	_char_stats_panel.add_child(sp_vb)
 	_char_stats_name = Label.new(); _char_stats_name.text = "SABLE"
 	_char_stats_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_char_stats_name.add_theme_font_size_override("font_size", 28)
 	sp_vb.add_child(_char_stats_name)
 	_char_stats_sub = Label.new(); _char_stats_sub.text = ""
 	_char_stats_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_char_stats_sub.add_theme_font_size_override("font_size", 20)
 	sp_vb.add_child(_char_stats_sub)
 	_char_stats_rank = Label.new(); _char_stats_rank.text = "RANK: ★★★★ S"
 	_char_stats_rank.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_char_stats_rank.add_theme_font_size_override("font_size", 20)
 	sp_vb.add_child(_char_stats_rank)
 	var stat_names := ["HP", "MANA", "ATAQUE", "DEFESA", "VELOCIDADE"]
 	var stat_colors := [Color(0.9, 0.2, 0.2), Color(0.2, 0.4, 0.9), Color(0.95, 0.8, 0.2), Color(0.3, 0.6, 0.9), Color(0.2, 0.8, 0.3)]
 	_char_stats_bars.clear()
 	for i in 5:
 		var row := HBoxContainer.new()
-		var nm := Label.new(); nm.text = stat_names[i]; nm.custom_minimum_size = Vector2(90, 0)
+		var nm := Label.new(); nm.text = stat_names[i]; nm.custom_minimum_size = Vector2(90, 0); nm.add_theme_font_size_override("font_size", 20)
 		row.add_child(nm)
 		var bar := ProgressBar.new(); bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL; bar.max_value = 100; bar.value = 0
 		bar.modulate = stat_colors[i]
@@ -263,6 +266,7 @@ func _ready() -> void:
 	_char_stats_desc = Label.new()
 	_char_stats_desc.text = ""
 	_char_stats_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_char_stats_desc.add_theme_font_size_override("font_size", 20)
 	sp_vb.add_child(_char_stats_desc)
 	# align char selection screen labels to the mockup
 	var _cc_title := char_create.get_node_or_null("VBox/Title")
