@@ -38,6 +38,7 @@ extends Control
 @onready var shop_list: VBoxContainer = $MenuPanel/VBox/Tabs/Loja/Scroll/List
 @onready var inv_list: VBoxContainer = $MenuPanel/VBox/Tabs/Mochila/Scroll/List
 @onready var status_list: VBoxContainer = $MenuPanel/VBox/Tabs/Status/Scroll/List
+@onready var attr_list: VBoxContainer = $MenuPanel/VBox/Tabs/Atributos/Scroll/List
 @onready var close_menu_btn: Button = $MenuPanel/VBox/CloseBtn
 @onready var save_btn: Button = $MenuPanel/VBox/Tabs/Ajustes/VBox/SaveBtn
 @onready var reset_btn: Button = $MenuPanel/VBox/Tabs/Ajustes/VBox/ResetBtn
@@ -177,6 +178,7 @@ func _connect_signals() -> void:
 	GameState.mana_resource_changed.connect(_on_mana_resource)
 	GameState.level_changed.connect(_on_level)
 	GameState.stats_changed.connect(_on_stats)
+	GameState.stat_points_changed.connect(_on_stat_points)
 	GameState.hp_changed.connect(_on_hp)
 	GameState.monster_changed.connect(_on_monster)
 	GameState.dungeon_changed.connect(_on_dungeon_changed)
@@ -233,6 +235,10 @@ func _on_level(v: int) -> void:
 func _on_stats(atk: int, max_hp: int, def: int, esp: int, sorte: int) -> void:
 	power_label.text = "Poder %d" % (atk + max_hp + def + esp + sorte)
 	_refresh_status()
+	_refresh_attrs()
+
+func _on_stat_points(v: int) -> void:
+	_refresh_attrs()
 
 func _on_hp(cur: int, mx: int) -> void:
 	hero_bar.max_value = mx
@@ -377,6 +383,7 @@ func _refresh_all() -> void:
 	_refresh_upgrades()
 	_refresh_shop_buttons()
 	_refresh_status()
+	_refresh_attrs()
 
 func _refresh_upgrades() -> void:
 	cost_atk.text = str(GameState.up_atk_cost)
@@ -389,6 +396,38 @@ func _refresh_upgrades() -> void:
 	up_esp_btn.disabled = GameState.gold < GameState.up_esp_cost
 	up_hp_btn.disabled = GameState.gold < GameState.up_hp_cost
 	up_lvl_btn.disabled = GameState.gold < GameState.up_lvl_cost
+
+func _refresh_attrs() -> void:
+	for c in attr_list.get_children():
+		c.queue_free()
+	var title := Label.new()
+	title.text = "Pontos disponíveis: %d" % GameState.stat_points
+	attr_list.add_child(title)
+	var attrs := [
+		["ATK", "atk", GameState.atk],
+		["HP", "hp", GameState.max_hp],
+		["DEF", "def", GameState.def],
+		["ESP", "esp", GameState.esp],
+		["Sorte", "sorte", GameState.sorte],
+		["Mana", "mana", GameState.mana_max],
+	]
+	for a in attrs:
+		var row := HBoxContainer.new()
+		var lbl := Label.new()
+		lbl.text = "%s: %d" % [a[0], a[2]]
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var btn := Button.new()
+		btn.text = "+"
+		var attr_name: String = a[1]
+		btn.pressed.connect(func(): GameState.spend_point(attr_name))
+		btn.disabled = GameState.stat_points <= 0
+		row.add_child(lbl)
+		row.add_child(btn)
+		attr_list.add_child(row)
+	var reset_btn2 := Button.new()
+	reset_btn2.text = "Resetar pontos"
+	reset_btn2.pressed.connect(GameState.reset_points)
+	attr_list.add_child(reset_btn2)
 
 func _refresh_status() -> void:
 	for c in status_list.get_children():

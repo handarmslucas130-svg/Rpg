@@ -6,6 +6,7 @@ signal mana_stones_changed(value: int)
 signal mana_resource_changed(current: int, max: int)
 signal level_changed(value: int)
 signal stats_changed(atk: int, max_hp: int, def: int, esp: int, sorte: int)
+signal stat_points_changed(value: int)
 signal hp_changed(current: int, max: int)
 signal monster_changed(texture: Texture2D, name: String, current: int, max: int)
 signal dungeon_changed(dungeon_name: String)
@@ -51,6 +52,9 @@ var def_bonus: int = 0
 var esp_bonus: int = 0
 var sorte_bonus: int = 0
 var mana_bonus: int = 0
+
+var stat_points: int = 0
+var point_bonus := {"atk": 0, "hp": 0, "def": 0, "esp": 0, "sorte": 0, "mana": 0}
 
 var combo: int = 0
 var skill_ready: bool = true
@@ -126,12 +130,12 @@ const SAVE_PATH := "user://save.cfg"
 
 # ---------- Hero stats ----------
 func hero_stats() -> void:
-	atk = int(round(10.0 * pow(1.14, level))) + atk_bonus
-	max_hp = int(round(100.0 * pow(1.12, level))) + hp_bonus
-	def = int(round(5.0 * pow(1.10, level))) + def_bonus
-	esp = int(round(8.0 * pow(1.13, level))) + esp_bonus
-	sorte = int(round(5.0 * pow(1.08, level))) + sorte_bonus
-	mana_max = int(round(50.0 * pow(1.06, level))) + mana_bonus
+	atk = int(round(10.0 * pow(1.14, level))) + atk_bonus + point_bonus["atk"]
+	max_hp = int(round(100.0 * pow(1.12, level))) + hp_bonus + point_bonus["hp"] * 3
+	def = int(round(5.0 * pow(1.10, level))) + def_bonus + point_bonus["def"]
+	esp = int(round(8.0 * pow(1.13, level))) + esp_bonus + point_bonus["esp"]
+	sorte = int(round(5.0 * pow(1.08, level))) + sorte_bonus + point_bonus["sorte"]
+	mana_max = int(round(50.0 * pow(1.06, level))) + mana_bonus + point_bonus["mana"] * 3
 	if mana_cur > mana_max:
 		mana_cur = mana_max
 	if hp > max_hp:
@@ -307,6 +311,7 @@ func upgrade_level() -> bool:
 		return false
 	gold -= up_lvl_cost
 	level += 1
+	stat_points += 10
 	# small sorte/mana bonus per level already in curve
 	hero_stats()
 	hp = max_hp
@@ -314,7 +319,8 @@ func upgrade_level() -> bool:
 	up_lvl_cost = up_lvl_cost * 2
 	gold_changed.emit(gold)
 	level_changed.emit(level)
-	log_message.emit("Nível %d" % level)
+	stat_points_changed.emit(stat_points)
+	log_message.emit("Nível %d (+10 pontos)" % level)
 	save()
 	return true
 
@@ -344,6 +350,29 @@ func use_skill() -> bool:
 		spawn_monster()
 	monster_changed.emit(_current_monster_tex(), "Monstro %d" % (mon_index + 1), maxi(0, mon_hp), mon_max_hp)
 	return true
+
+# ---------- Point allocation ----------
+func spend_point(attr: String) -> bool:
+	if stat_points <= 0:
+		return false
+	if not point_bonus.has(attr):
+		return false
+	stat_points -= 1
+	point_bonus[attr] += 1
+	hero_stats()
+	stat_points_changed.emit(stat_points)
+	save()
+	return true
+
+func reset_points() -> void:
+	var total: int = 0
+	for k in point_bonus:
+		total += point_bonus[k]
+		point_bonus[k] = 0
+	stat_points += total
+	hero_stats()
+	stat_points_changed.emit(stat_points)
+	save()
 
 # ---------- Shop ----------
 func buy_item(item: Dictionary) -> bool:
@@ -390,6 +419,8 @@ func save() -> void:
 	cfg.set_value("hero", "esp_bonus", esp_bonus)
 	cfg.set_value("hero", "sorte_bonus", sorte_bonus)
 	cfg.set_value("hero", "mana_bonus", mana_bonus)
+	cfg.set_value("hero", "stat_points", stat_points)
+	cfg.set_value("hero", "point_bonus", point_bonus)
 	cfg.set_value("upgrades", "atk_cost", up_atk_cost)
 	cfg.set_value("upgrades", "hp_cost", up_hp_cost)
 	cfg.set_value("upgrades", "def_cost", up_def_cost)
@@ -419,6 +450,8 @@ func load_game() -> void:
 	esp_bonus = cfg.get_value("hero", "esp_bonus", 0)
 	sorte_bonus = cfg.get_value("hero", "sorte_bonus", 0)
 	mana_bonus = cfg.get_value("hero", "mana_bonus", 0)
+	stat_points = cfg.get_value("hero", "stat_points", 0)
+	point_bonus = cfg.get_value("hero", "point_bonus", {"atk":0,"hp":0,"def":0,"esp":0,"sorte":0,"mana":0})
 	up_atk_cost = cfg.get_value("upgrades", "atk_cost", 10)
 	up_hp_cost = cfg.get_value("upgrades", "hp_cost", 10)
 	up_def_cost = cfg.get_value("upgrades", "def_cost", 12)
@@ -446,5 +479,6 @@ func _ready() -> void:
 	mana_stones_changed.emit(mana_stones)
 	mana_resource_changed.emit(mana_cur, mana_max)
 	stats_changed.emit(atk, max_hp, def, esp, sorte)
+	stat_points_changed.emit(stat_points)
 	hp_changed.emit(hp, max_hp)
 	inventory_changed.emit()
