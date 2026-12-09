@@ -25,6 +25,9 @@ freebuff-sites-build/
 *.translation
 godot/.godot/
 
+# Local APK builds
+build/
+
 # Server runtime
 server.log
 server.pid

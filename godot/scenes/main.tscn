@@ -122,6 +122,16 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 color = Color(0.04, 0.04, 0.1, 1)
 
+[node name="BattleBg" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+modulate = Color(1, 1, 1, 0.45)
+
 [node name="VBox" type="VBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
@@ -409,37 +419,22 @@ text = "Menu"
 
 [node name="CloseBtn" type="Button" parent="MenuPanel/VBox/TitleBar"]
 layout_mode = 2
-text = "X"
-layout_mode = 2
 text = "Fechar"
 
 [node name="Tabs" type="TabContainer" parent="MenuPanel/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="Atributos" type="Control" parent="MenuPanel/VBox/Tabs"]
+[node name="Personagem" type="Control" parent="MenuPanel/VBox/Tabs"]
 layout_mode = 2
 
-[node name="Scroll" type="ScrollContainer" parent="MenuPanel/VBox/Tabs/Atributos"]
+[node name="Scroll" type="ScrollContainer" parent="MenuPanel/VBox/Tabs/Personagem"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 
-[node name="List" type="VBoxContainer" parent="MenuPanel/VBox/Tabs/Atributos/Scroll"]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="Status" type="Control" parent="MenuPanel/VBox/Tabs"]
-layout_mode = 2
-
-[node name="Scroll" type="ScrollContainer" parent="MenuPanel/VBox/Tabs/Status"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-
-[node name="List" type="VBoxContainer" parent="MenuPanel/VBox/Tabs/Status/Scroll"]
+[node name="List" type="VBoxContainer" parent="MenuPanel/VBox/Tabs/Personagem/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
 

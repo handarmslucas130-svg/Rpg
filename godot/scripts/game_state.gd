@@ -62,6 +62,7 @@ var skill_ready: bool = true
 var skill_cooldown_left: float = 0.0
 
 var inventory: Array = []
+var equipped: Dictionary = {}
 var sfx_volume: float = 1.0
 var reduce_shake: bool = false
 var reduce_flash: bool = false
@@ -69,42 +70,42 @@ var reduce_motion: bool = false
 
 # ---------- Dungeon data ----------
 const DUNGEONS: Array = [
-	{"name": "E", "mult": 1, "min_level": 1, "imgs": [
+	{"name": "E", "mult": 1, "min_level": 1, "bg_path": "res://assets/scenes/bg_E_caverna.jpg", "imgs": [
 		"res://assets/monsters/E/01_rei-humildade.png",
 		"res://assets/monsters/E/02_dragao-anciao.png",
 		"res://assets/monsters/E/03_lich-supremo.png",
 		"res://assets/monsters/E/04_colosso-de-pedra.png"]},
-	{"name": "D", "mult": 3, "min_level": 3, "imgs": [
+	{"name": "D", "mult": 3, "min_level": 3, "bg_path": "res://assets/scenes/bg_D_catacumbas.jpg", "imgs": [
 		"res://assets/monsters/D/13_hydra-infernal.png",
 		"res://assets/monsters/D/14_anjo-caido.png",
 		"res://assets/monsters/D/15_dragao-negro.png",
 		"res://assets/monsters/D/16_rei-devorador.png"]},
-	{"name": "C", "mult": 8, "min_level": 6, "imgs": [
+	{"name": "C", "mult": 8, "min_level": 6, "bg_path": "res://assets/scenes/bg_C_ruinas.jpg", "imgs": [
 		"res://assets/monsters/C/25_gigante-de-gelo.png",
 		"res://assets/monsters/C/26_demonio-dos-chifres.png",
 		"res://assets/monsters/C/27_cavaleiro-divino.png",
 		"res://assets/monsters/C/28_vampiro-sombrio.png"]},
-	{"name": "B", "mult": 20, "min_level": 10, "imgs": [
+	{"name": "B", "mult": 20, "min_level": 10, "bg_path": "res://assets/scenes/bg_B_gruta.jpg", "imgs": [
 		"res://assets/monsters/B/39_yeti-de-gelo.png",
 		"res://assets/monsters/B/40_lorde-vampiro.png",
 		"res://assets/monsters/B/41_rainha-das-fadas.png",
 		"res://assets/monsters/B/42_general-sombrio.png"]},
-	{"name": "A", "mult": 50, "min_level": 15, "imgs": [
+	{"name": "A", "mult": 50, "min_level": 15, "bg_path": "res://assets/scenes/bg_A_abismo.jpg", "imgs": [
 		"res://assets/monsters/A/53_ceifador-de-almas.png",
 		"res://assets/monsters/A/54_necromante-sanguinario.png",
 		"res://assets/monsters/A/55_guerreiro-das-sombras.png",
 		"res://assets/monsters/A/56_monstro-56.png"]},
-	{"name": "S", "mult": 120, "min_level": 20, "imgs": [
+	{"name": "S", "mult": 120, "min_level": 20, "bg_path": "res://assets/scenes/bg_S_vulcao.jpg", "imgs": [
 		"res://assets/monsters/S/69_senhor-das-matas.png",
 		"res://assets/monsters/S/70_sacerdote-de-fogo.png",
 		"res://assets/monsters/S/71_sombra-de-mineral.png",
 		"res://assets/monsters/S/72_rei-lagarto.png"]},
-	{"name": "Nacional", "mult": 300, "min_level": 30, "imgs": [
+	{"name": "Nacional", "mult": 300, "min_level": 30, "bg_path": "res://assets/scenes/bg_Nacional_cidade.jpg", "imgs": [
 		"res://assets/monsters/Nacional/85_bruxa-das-trevas.png",
 		"res://assets/monsters/Nacional/86_senhor-dos-lobos.png",
 		"res://assets/monsters/Nacional/87_medivoro.png",
 		"res://assets/monsters/Nacional/88_lantis-de-pedra.png"]},
-	{"name": "Monarca", "mult": 800, "min_level": 40, "imgs": [
+	{"name": "Monarca", "mult": 800, "min_level": 40, "bg_path": "res://assets/scenes/bg_Monarca_vazio.jpg", "imgs": [
 		"res://assets/monsters/Monarca/100_deus-monarca.png",
 		"res://assets/monsters/Monarca/95_besta-divina.png",
 		"res://assets/monsters/Monarca/96_dragao-da-apocalipse.png",
@@ -113,14 +114,62 @@ const DUNGEONS: Array = [
 
 # Shop catalog (infinite stock; gold is the brake). Legendary only via boss drop.
 const SHOP_ITEMS: Array = [
-	{"id": "sword_iron", "name": "Espada de Ferro", "rarity": "Comum", "cost": 50, "atk": 5},
-	{"id": "armor_leather", "name": "Armadura de Couro", "rarity": "Comum", "cost": 40, "hp": 20, "def": 2},
-	{"id": "ring_power", "name": "Anel de Poder", "rarity": "Incomum", "cost": 120, "atk": 12, "esp": 6},
-	{"id": "amulet_life", "name": "Amuleto da Vida", "rarity": "Incomum", "cost": 100, "hp": 60, "def": 4},
-	{"id": "blade_steel", "name": "Lamina de Aco", "rarity": "Raro", "cost": 300, "atk": 30, "esp": 15},
-	{"id": "plate_steel", "name": "Armadura de Aco", "rarity": "Raro", "cost": 260, "hp": 150, "def": 20},
-	{"id": "crown_war", "name": "Coroa de Guerra", "rarity": "Epico", "cost": 800, "atk": 80, "hp": 80, "esp": 40, "def": 30, "sorte": 10},
-	{"id": "mana_gem", "name": "Gema de Mana", "rarity": "Incomum", "cost": 60, "mana": 20},
+	{"id": "equ-01", "name": "Amuleto Rachado", "rarity": "Comum", "slot": "Amuleto", "slot_key": "amulet", "cost": 88, "min_level": 1, "icon": "res://assets/equipment/amuleto/01_amuleto-rachado.png", "hp": 24, "mana": 6},
+	{"id": "equ-06", "name": "Anel de Cobre", "rarity": "Comum", "slot": "Anel", "slot_key": "ring", "cost": 88, "min_level": 1, "icon": "res://assets/equipment/anel/06_anel-de-cobre.png", "esp": 6, "sorte": 1},
+	{"id": "equ-21", "name": "Botas Gastas", "rarity": "Comum", "slot": "Botas", "slot_key": "boots", "cost": 88, "min_level": 1, "icon": "res://assets/equipment/botas/21_botas-gastas.png", "def": 3, "sorte": 2},
+	{"id": "equ-11", "name": "Capuz de Couro", "rarity": "Comum", "slot": "Elmo", "slot_key": "helmet", "cost": 88, "min_level": 1, "icon": "res://assets/equipment/elmo/11_capuz-de-couro.png", "hp": 24, "def": 3},
+	{"id": "equ-26", "name": "Cinto Simples", "rarity": "Comum", "slot": "Cinto", "slot_key": "belt", "cost": 88, "min_level": 1, "icon": "res://assets/equipment/cinto/26_cinto-simples.png", "hp": 24, "def": 1},
+	{"id": "equ-16", "name": "Peitoral de Couro", "rarity": "Comum", "slot": "Peitoral", "slot_key": "chest", "cost": 88, "min_level": 1, "icon": "res://assets/equipment/peitoral/16_peitoral-de-couro.png", "hp": 30, "def": 3},
+	{"id": "arm-06", "name": "Adaga Simples", "rarity": "Comum", "slot": "Adaga", "slot_key": "weapon", "cost": 117, "min_level": 1, "icon": "res://assets/weapons/adaga/06_adaga-simples.png", "atk": 6, "esp": 1},
+	{"id": "arm-11", "name": "Arco de Caça", "rarity": "Comum", "slot": "Arco", "slot_key": "weapon", "cost": 117, "min_level": 1, "icon": "res://assets/weapons/arco/11_arco-de-caca.png", "atk": 6, "esp": 1},
+	{"id": "arm-16", "name": "Cajado de Madeira", "rarity": "Comum", "slot": "Cajado", "slot_key": "weapon", "cost": 117, "min_level": 1, "icon": "res://assets/weapons/cajado/16_cajado-de-madeira.png", "atk": 3, "esp": 6},
+	{"id": "arm-01", "name": "Espada Enferrujada", "rarity": "Comum", "slot": "Espada", "slot_key": "weapon", "cost": 117, "min_level": 1, "icon": "res://assets/weapons/espada/01_espada-enferrujada.png", "atk": 6, "esp": 1},
+	{"id": "arm-26", "name": "Manopla de Couro", "rarity": "Comum", "slot": "Manopla", "slot_key": "weapon", "cost": 117, "min_level": 1, "icon": "res://assets/weapons/manopla/26_manopla-de-couro.png", "atk": 6, "esp": 1},
+	{"id": "arm-31", "name": "Martelo de Pedra", "rarity": "Comum", "slot": "Martelo", "slot_key": "weapon", "cost": 117, "min_level": 1, "icon": "res://assets/weapons/martelo/31_martelo-de-pedra.png", "atk": 6, "esp": 1},
+	{"id": "arm-21", "name": "Orbe de Vidro", "rarity": "Comum", "slot": "Orbe", "slot_key": "weapon", "cost": 117, "min_level": 1, "icon": "res://assets/weapons/orbe/21_orbe-de-vidro.png", "atk": 3, "esp": 6},
+	{"id": "arm-36", "name": "Pistola Velha", "rarity": "Comum", "slot": "Pistola", "slot_key": "weapon", "cost": 117, "min_level": 1, "icon": "res://assets/weapons/pistola/36_pistola-velha.png", "atk": 6, "esp": 1},
+	{"id": "equ-02", "name": "Amuleto de Prata", "rarity": "Incomum", "slot": "Amuleto", "slot_key": "amulet", "cost": 1604, "min_level": 11, "icon": "res://assets/equipment/amuleto/02_amuleto-de-prata.png", "hp": 56, "mana": 14},
+	{"id": "equ-07", "name": "Anel de Ferro", "rarity": "Incomum", "slot": "Anel", "slot_key": "ring", "cost": 1604, "min_level": 11, "icon": "res://assets/equipment/anel/07_anel-de-ferro.png", "esp": 14, "sorte": 3},
+	{"id": "equ-22", "name": "Botas de Couro", "rarity": "Incomum", "slot": "Botas", "slot_key": "boots", "cost": 1604, "min_level": 11, "icon": "res://assets/equipment/botas/22_botas-de-couro.png", "def": 7, "sorte": 4},
+	{"id": "equ-27", "name": "Cinto de Couro", "rarity": "Incomum", "slot": "Cinto", "slot_key": "belt", "cost": 1604, "min_level": 11, "icon": "res://assets/equipment/cinto/27_cinto-de-couro.png", "hp": 56, "def": 3},
+	{"id": "equ-12", "name": "Elmo de Aço", "rarity": "Incomum", "slot": "Elmo", "slot_key": "helmet", "cost": 1604, "min_level": 11, "icon": "res://assets/equipment/elmo/12_elmo-de-aco.png", "hp": 56, "def": 7},
+	{"id": "equ-17", "name": "Peitoral de Malha", "rarity": "Incomum", "slot": "Peitoral", "slot_key": "chest", "cost": 1604, "min_level": 11, "icon": "res://assets/equipment/peitoral/17_peitoral-de-malha.png", "hp": 70, "def": 7},
+	{"id": "arm-07", "name": "Adaga Gêmea", "rarity": "Incomum", "slot": "Adaga", "slot_key": "weapon", "cost": 2139, "min_level": 11, "icon": "res://assets/weapons/adaga/07_adaga-gemea.png", "atk": 14, "esp": 3},
+	{"id": "arm-12", "name": "Arco Reforçado", "rarity": "Incomum", "slot": "Arco", "slot_key": "weapon", "cost": 2139, "min_level": 11, "icon": "res://assets/weapons/arco/12_arco-reforcado.png", "atk": 14, "esp": 3},
+	{"id": "arm-17", "name": "Cajado Rúnico", "rarity": "Incomum", "slot": "Cajado", "slot_key": "weapon", "cost": 2139, "min_level": 11, "icon": "res://assets/weapons/cajado/17_cajado-runico.png", "atk": 7, "esp": 14},
+	{"id": "arm-02", "name": "Espada de Aço", "rarity": "Incomum", "slot": "Espada", "slot_key": "weapon", "cost": 2139, "min_level": 11, "icon": "res://assets/weapons/espada/02_espada-de-aco.png", "atk": 14, "esp": 3},
+	{"id": "arm-22", "name": "Grimório Simples", "rarity": "Incomum", "slot": "Orbe", "slot_key": "weapon", "cost": 2139, "min_level": 11, "icon": "res://assets/weapons/orbe/22_grimorio-simples.png", "atk": 7, "esp": 14},
+	{"id": "arm-27", "name": "Manopla de Ferro", "rarity": "Incomum", "slot": "Manopla", "slot_key": "weapon", "cost": 2139, "min_level": 11, "icon": "res://assets/weapons/manopla/27_manopla-de-ferro.png", "atk": 14, "esp": 3},
+	{"id": "arm-32", "name": "Martelo de Guerra", "rarity": "Incomum", "slot": "Martelo", "slot_key": "weapon", "cost": 2139, "min_level": 11, "icon": "res://assets/weapons/martelo/32_martelo-de-guerra.png", "atk": 14, "esp": 3},
+	{"id": "arm-37", "name": "Revólver de Ferro", "rarity": "Incomum", "slot": "Pistola", "slot_key": "weapon", "cost": 2139, "min_level": 11, "icon": "res://assets/weapons/pistola/37_revolver-de-ferro.png", "atk": 14, "esp": 3},
+	{"id": "equ-03", "name": "Amuleto do Caçador", "rarity": "Raro", "slot": "Amuleto", "slot_key": "amulet", "cost": 31246, "min_level": 21, "icon": "res://assets/equipment/amuleto/03_amuleto-do-cacador.png", "hp": 136, "mana": 34},
+	{"id": "equ-08", "name": "Anel Rúnico", "rarity": "Raro", "slot": "Anel", "slot_key": "ring", "cost": 31246, "min_level": 21, "icon": "res://assets/equipment/anel/08_anel-runico.png", "esp": 34, "sorte": 8},
+	{"id": "equ-23", "name": "Botas Rúnicas", "rarity": "Raro", "slot": "Botas", "slot_key": "boots", "cost": 31246, "min_level": 21, "icon": "res://assets/equipment/botas/23_botas-runicas.png", "def": 17, "sorte": 11},
+	{"id": "equ-28", "name": "Cinto Rúnico", "rarity": "Raro", "slot": "Cinto", "slot_key": "belt", "cost": 31246, "min_level": 21, "icon": "res://assets/equipment/cinto/28_cinto-runico.png", "hp": 136, "def": 8},
+	{"id": "equ-13", "name": "Elmo Rúnico", "rarity": "Raro", "slot": "Elmo", "slot_key": "helmet", "cost": 31246, "min_level": 21, "icon": "res://assets/equipment/elmo/13_elmo-runico.png", "hp": 136, "def": 17},
+	{"id": "equ-18", "name": "Peitoral Rúnico", "rarity": "Raro", "slot": "Peitoral", "slot_key": "chest", "cost": 31246, "min_level": 21, "icon": "res://assets/equipment/peitoral/18_peitoral-runico.png", "hp": 170, "def": 17},
+	{"id": "arm-08", "name": "Adaga Sombria", "rarity": "Raro", "slot": "Adaga", "slot_key": "weapon", "cost": 42964, "min_level": 21, "icon": "res://assets/weapons/adaga/08_adaga-sombria.png", "atk": 34, "esp": 8},
+	{"id": "arm-13", "name": "Arco Élfico", "rarity": "Raro", "slot": "Arco", "slot_key": "weapon", "cost": 42964, "min_level": 21, "icon": "res://assets/weapons/arco/13_arco-elfico.png", "atk": 34, "esp": 8},
+	{"id": "arm-18", "name": "Cetro Arcano", "rarity": "Raro", "slot": "Cajado", "slot_key": "weapon", "cost": 42964, "min_level": 21, "icon": "res://assets/weapons/cajado/18_cetro-arcano.png", "atk": 17, "esp": 34},
+	{"id": "arm-03", "name": "Lâmina Rúnica", "rarity": "Raro", "slot": "Espada", "slot_key": "weapon", "cost": 42964, "min_level": 21, "icon": "res://assets/weapons/espada/03_lamina-runica.png", "atk": 34, "esp": 8},
+	{"id": "arm-28", "name": "Manopla Espectral", "rarity": "Raro", "slot": "Manopla", "slot_key": "weapon", "cost": 42964, "min_level": 21, "icon": "res://assets/weapons/manopla/28_manopla-espectral.png", "atk": 34, "esp": 8},
+	{"id": "arm-33", "name": "Martelo Runado", "rarity": "Raro", "slot": "Martelo", "slot_key": "weapon", "cost": 42964, "min_level": 21, "icon": "res://assets/weapons/martelo/33_martelo-runado.png", "atk": 34, "esp": 8},
+	{"id": "arm-23", "name": "Orbe Arcano", "rarity": "Raro", "slot": "Orbe", "slot_key": "weapon", "cost": 42964, "min_level": 21, "icon": "res://assets/weapons/orbe/23_orbe-arcano.png", "atk": 17, "esp": 34},
+	{"id": "arm-38", "name": "Pistola Sombria", "rarity": "Raro", "slot": "Pistola", "slot_key": "weapon", "cost": 42964, "min_level": 21, "icon": "res://assets/weapons/pistola/38_pistola-sombria.png", "atk": 34, "esp": 8},
+	{"id": "equ-04", "name": "Amuleto do Monarca", "rarity": "Épico", "slot": "Amuleto", "slot_key": "amulet", "cost": 1696398, "min_level": 36, "icon": "res://assets/equipment/amuleto/04_amuleto-do-monarca.png", "hp": 360, "mana": 90},
+	{"id": "equ-09", "name": "Anel da Ruína", "rarity": "Épico", "slot": "Anel", "slot_key": "ring", "cost": 1696398, "min_level": 36, "icon": "res://assets/equipment/anel/09_anel-da-ruina.png", "esp": 90, "sorte": 22},
+	{"id": "equ-24", "name": "Botas do Crepúsculo", "rarity": "Épico", "slot": "Botas", "slot_key": "boots", "cost": 1696398, "min_level": 36, "icon": "res://assets/equipment/botas/24_botas-do-crepusculo.png", "def": 45, "sorte": 30},
+	{"id": "equ-29", "name": "Cinto do Caos", "rarity": "Épico", "slot": "Cinto", "slot_key": "belt", "cost": 1696398, "min_level": 36, "icon": "res://assets/equipment/cinto/29_cinto-do-caos.png", "hp": 360, "def": 22},
+	{"id": "equ-14", "name": "Elmo do Abismo", "rarity": "Épico", "slot": "Elmo", "slot_key": "helmet", "cost": 1696398, "min_level": 36, "icon": "res://assets/equipment/elmo/14_elmo-do-abismo.png", "hp": 360, "def": 45},
+	{"id": "equ-19", "name": "Peitoral do Carrasco", "rarity": "Épico", "slot": "Peitoral", "slot_key": "chest", "cost": 1696398, "min_level": 36, "icon": "res://assets/equipment/peitoral/19_peitoral-do-carrasco.png", "hp": 450, "def": 45},
+	{"id": "arm-14", "name": "Arco do Caçador", "rarity": "Épico", "slot": "Arco", "slot_key": "weapon", "cost": 2313270, "min_level": 36, "icon": "res://assets/weapons/arco/14_arco-do-cacador.png", "atk": 90, "esp": 22},
+	{"id": "arm-19", "name": "Cetro do Eclipse", "rarity": "Épico", "slot": "Cajado", "slot_key": "weapon", "cost": 2313270, "min_level": 36, "icon": "res://assets/weapons/cajado/19_cetro-do-eclipse.png", "atk": 45, "esp": 90},
+	{"id": "arm-04", "name": "Espada do Carrasco", "rarity": "Épico", "slot": "Espada", "slot_key": "weapon", "cost": 2313270, "min_level": 36, "icon": "res://assets/weapons/espada/04_espada-do-carrasco.png", "atk": 90, "esp": 22},
+	{"id": "arm-29", "name": "Garras do Caos", "rarity": "Épico", "slot": "Manopla", "slot_key": "weapon", "cost": 2313270, "min_level": 36, "icon": "res://assets/weapons/manopla/29_garras-do-caos.png", "atk": 90, "esp": 22},
+	{"id": "arm-34", "name": "Martelo do Colosso", "rarity": "Épico", "slot": "Martelo", "slot_key": "weapon", "cost": 2313270, "min_level": 36, "icon": "res://assets/weapons/martelo/34_martelo-do-colosso.png", "atk": 90, "esp": 22},
+	{"id": "arm-09", "name": "Presas do Crepúsculo", "rarity": "Épico", "slot": "Adaga", "slot_key": "weapon", "cost": 2313270, "min_level": 36, "icon": "res://assets/weapons/adaga/09_presas-do-crepusculo.png", "atk": 90, "esp": 22},
+	{"id": "arm-39", "name": "Revólver do Caos", "rarity": "Épico", "slot": "Pistola", "slot_key": "weapon", "cost": 2313270, "min_level": 36, "icon": "res://assets/weapons/pistola/39_revolver-do-caos.png", "atk": 90, "esp": 22},
+	{"id": "arm-24", "name": "Tomo Proibido", "rarity": "Épico", "slot": "Orbe", "slot_key": "weapon", "cost": 2313270, "min_level": 36, "icon": "res://assets/weapons/orbe/24_tomo-proibido.png", "atk": 45, "esp": 90},
 ]
 
 const RARITY_COLORS := {
@@ -128,7 +177,9 @@ const RARITY_COLORS := {
 	"Incomum": Color(0.3, 0.8, 0.3),
 	"Raro": Color(0.3, 0.5, 1.0),
 	"Epico": Color(0.7, 0.3, 1.0),
+	"Épico": Color(0.7, 0.3, 1.0),
 	"Lendario": Color(1.0, 0.7, 0.2),
+	"Lendário": Color(1.0, 0.7, 0.2),
 }
 
 const SAVE_VERSION := 1
@@ -203,19 +254,11 @@ func tick(delta: float = 1.0) -> void:
 		# loot drops
 		var drops: Array = [{"type": "gold", "amount": mon_gold}, {"type": "mana", "amount": 1}]
 		if (mon_index + 1) % 5 == 0:
-			var gear_name := _random_gear_drop()
-			var gear := {"name": gear_name, "rarity": _rarity_for_index(mon_index), "atk": 0, "hp": 0, "def": 0, "esp": 0}
-			if gear["rarity"] == "Lendario":
-				gear["atk"] = 100; gear["hp"] = 100; gear["def"] = 50; gear["esp"] = 50
-			else:
-				gear["atk"] = 10 + mon_index * 2
-				gear["hp"] = 10 + mon_index * 2
-				gear["def"] = 5 + mon_index
-				gear["esp"] = 5 + mon_index
+			var gear := _make_gear_drop(mon_index)
 			inventory.append(gear)
 			inventory_changed.emit()
-			drops.append({"type": "gear", "name": gear_name, "rarity": gear["rarity"]})
-			log_message.emit("Drop: %s (%s)" % [gear_name, gear["rarity"]])
+			drops.append({"type": "gear", "name": gear["name"], "rarity": gear["rarity"]})
+			log_message.emit("Drop: %s (%s)" % [gear["name"], gear["rarity"]])
 		loot_dropped.emit(drops)
 
 		mon_index += 1
@@ -400,8 +443,89 @@ func use_mana_stone() -> bool:
 	return true
 	save()
 
-# ---------- Shop ----------
+# ---------- Shop / equipment ----------
+func _item_power(rarity: String) -> int:
+	match rarity:
+		"Comum": return 6
+		"Incomum": return 14
+		"Raro": return 34
+		"Épico": return 90
+		"Epico": return 90
+		"Lendário": return 180
+		"Lendario": return 180
+	return 6
+
+func _slot_stats(key: String, p: int) -> Dictionary:
+	match key:
+		"weapon": return {"atk": p, "esp": int(p / 4)}
+		"helmet": return {"hp": p * 4, "def": int(p / 2)}
+		"chest": return {"hp": p * 5, "def": int(p / 2)}
+		"boots": return {"def": int(p / 2), "sorte": int(p / 3)}
+		"belt": return {"hp": p * 4, "def": int(p / 4)}
+		"ring": return {"esp": p, "sorte": int(p / 4)}
+		"amulet": return {"hp": p * 4, "mana": p}
+	return {}
+
+func _slot_label(key: String) -> String:
+	match key:
+		"weapon": return "Arma"
+		"helmet": return "Elmo"
+		"chest": return "Peitoral"
+		"boots": return "Botas"
+		"belt": return "Cinto"
+		"ring": return "Anel"
+		"amulet": return "Amuleto"
+	return key
+
+func _slot_icon(key: String) -> String:
+	match key:
+		"weapon": return "res://assets/icons/ic_sword.png"
+		"helmet", "chest": return "res://assets/icons/ic_shield.png"
+		"boots": return "res://assets/icons/ic_key.png"
+		"belt": return "res://assets/icons/ic_chest.png"
+		"ring": return "res://assets/icons/ic_gem.png"
+		"amulet": return "res://assets/icons/ic_heal.png"
+	return "res://assets/icons/ic_gem.png"
+
+func _make_gear_drop(idx: int) -> Dictionary:
+	var key: String = ["weapon", "helmet", "chest", "boots", "belt", "ring", "amulet"][randi() % 7]
+	var rarity := _rarity_for_index(idx)
+	var p: int = _item_power(rarity) + idx * 2
+	var gear := {
+		"name": _random_gear_drop(), "rarity": rarity,
+		"slot_key": key, "slot": _slot_label(key), "icon": _slot_icon(key),
+	}
+	var s := _slot_stats(key, p)
+	for k in s:
+		gear[k] = s[k]
+	return gear
+
+func _apply_item_stats(item: Dictionary, sign: int) -> void:
+	for k in ["atk", "hp", "def", "esp", "sorte", "mana"]:
+		if not item.has(k) or int(item[k]) == 0:
+			continue
+		var v: int = int(item[k]) * sign
+		match k:
+			"atk": atk_bonus += v
+			"hp":
+				hp_bonus += v
+				hp = maxi(1, hp + v)
+			"def": def_bonus += v
+			"esp": esp_bonus += v
+			"sorte": sorte_bonus += v
+			"mana":
+				mana_bonus += v
+				mana_cur = maxi(0, mana_cur + v)
+	hero_stats()
+	hp = mini(hp, max_hp)
+	mana_cur = mini(mana_cur, mana_max)
+	hp_changed.emit(hp, max_hp)
+	mana_resource_changed.emit(mana_cur, mana_max)
+
 func buy_item(item: Dictionary) -> bool:
+	if level < int(item.get("min_level", 1)):
+		log_message.emit("Nível %d necessário" % int(item.get("min_level", 1)))
+		return false
 	if gold < item["cost"]:
 		return false
 	gold -= item["cost"]
@@ -411,23 +535,38 @@ func buy_item(item: Dictionary) -> bool:
 	inventory.append(gained)
 	inventory_changed.emit()
 	log_message.emit("Comprou %s" % item["name"])
-	if item.has("atk"):
-		atk_bonus += item["atk"]
-	if item.has("hp"):
-		hp_bonus += item["hp"]
-		hp = mini(hp + item["hp"], max_hp)
-	if item.has("def"):
-		def_bonus += item["def"]
-	if item.has("esp"):
-		esp_bonus += item["esp"]
-	if item.has("sorte"):
-		sorte_bonus += item["sorte"]
-	if item.has("mana"):
-		mana_bonus += item["mana"]
-		mana_max += item["mana"]
-		mana_cur = mini(mana_cur + item["mana"], mana_max)
-		mana_resource_changed.emit(mana_cur, mana_max)
-	hero_stats()
+	save()
+	return true
+
+func equip_item(index: int) -> bool:
+	if index < 0 or index >= inventory.size():
+		return false
+	var item: Dictionary = inventory[index]
+	var key := str(item.get("slot_key", ""))
+	if key == "":
+		log_message.emit("%s não pode ser equipado" % item.get("name", "Item"))
+		return false
+	inventory.remove_at(index)
+	if equipped.has(key):
+		var old: Dictionary = equipped[key]
+		_apply_item_stats(old, -1)
+		inventory.append(old)
+	equipped[key] = item
+	_apply_item_stats(item, 1)
+	inventory_changed.emit()
+	log_message.emit("Equipou %s" % item.get("name", "item"))
+	save()
+	return true
+
+func unequip_slot(key: String) -> bool:
+	if not equipped.has(key):
+		return false
+	var item: Dictionary = equipped[key]
+	equipped.erase(key)
+	_apply_item_stats(item, -1)
+	inventory.append(item)
+	inventory_changed.emit()
+	log_message.emit("Desequipou %s" % item.get("name", "item"))
 	save()
 	return true
 
@@ -442,6 +581,7 @@ func reset() -> void:
 	gold = 0; mana_stones = 0
 	up_atk_cost = 10; up_hp_cost = 10; up_def_cost = 12; up_esp_cost = 12; up_lvl_cost = 50
 	inventory.clear()
+	equipped.clear()
 	combo = 0
 	leave_dungeon()
 	hero_stats()
@@ -501,6 +641,7 @@ func _save_to(save_path: String, tmp_path: String) -> void:
 		},
 		"dungeon": ({} if dungeon.is_empty() else {"name": dungeon["name"], "mon_index": mon_index}),
 		"inv": {"items": inventory},
+		"equip": equipped,
 	}
 	_write_json_atomic(save_path, tmp_path, data)
 
@@ -557,6 +698,9 @@ func load_game() -> void:
 	up_esp_cost = int(u.get("esp_cost", 12))
 	up_lvl_cost = int(u.get("lvl_cost", 50))
 	inventory = data.get("inv", {}).get("items", [])
+	equipped = data.get("equip", {})
+	if typeof(equipped) != TYPE_DICTIONARY:
+		equipped = {}
 	var dname: String = str(data.get("dungeon", {}).get("name", ""))
 	if dname != "":
 		for d in DUNGEONS:

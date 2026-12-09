@@ -43,13 +43,13 @@ var _gs: Node
 @onready var back_btn_cc: Button = $CharCreate/VBox/BackBtn
 @onready var start_game_btn: Button = $CharCreate/VBox/StartGameBtn
 @onready var game_root: Control = $VBox
+@onready var battle_bg: TextureRect = $BattleBg
 @onready var menu_btn: Button = $MenuBtn
 @onready var menu_panel: PanelContainer = $MenuPanel
 @onready var tab_container: TabContainer = $MenuPanel/VBox/Tabs
 @onready var shop_list: VBoxContainer = $MenuPanel/VBox/Tabs/Loja/Scroll/List
 @onready var inv_list: VBoxContainer = $MenuPanel/VBox/Tabs/Mochila/Scroll/List
-@onready var status_list: VBoxContainer = $MenuPanel/VBox/Tabs/Status/Scroll/List
-@onready var attr_list: VBoxContainer = $MenuPanel/VBox/Tabs/Atributos/Scroll/List
+@onready var attr_list: VBoxContainer = $MenuPanel/VBox/Tabs/Personagem/Scroll/List
 @onready var close_menu_btn: Button = $MenuPanel/VBox/TitleBar/CloseBtn
 @onready var save_btn: Button = $MenuPanel/VBox/Tabs/Ajustes/VBox/SaveBtn
 @onready var reset_btn: Button = $MenuPanel/VBox/Tabs/Ajustes/VBox/ResetBtn
@@ -67,6 +67,8 @@ var _trauma: float = 0.0
 var _shake_t: float = 0.0
 var _hit_stop_id: int = 0
 var _dying: bool = false
+var _shop_gold_lbl: Label
+var _vitals_lbl: Label
 var _mon_squash_tween: Tween
 var _mon_flash_tween: Tween
 var _battle_zoom_tween: Tween
@@ -85,6 +87,7 @@ func _ready() -> void:
 	menu_btn.visible = false
 	dungeon_select.visible = false
 	menu_panel.visible = false
+	battle_bg.visible = false
 	# audio bus
 	if AudioServer.get_bus_index("SFX") == -1:
 		AudioServer.add_bus(1)
@@ -175,8 +178,11 @@ func _make_dungeon_card(d: Dictionary) -> Button:
 	var img := TextureRect.new()
 	img.custom_minimum_size = Vector2(60, 60)
 	img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	img.texture = load(d["imgs"][0])
+	img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	if ResourceLoader.exists(d.get("bg_path", "")):
+		img.texture = load(d["bg_path"])
+	else:
+		img.texture = load(d["imgs"][0])
 	var lbl := Label.new()
 	lbl.text = d["name"]
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -197,14 +203,22 @@ func _make_dungeon_card(d: Dictionary) -> Button:
 	return btn
 
 func _build_shop() -> void:
+	_shop_gold_lbl = Label.new()
+	_shop_gold_lbl.add_theme_font_size_override("font_size", 16)
+	shop_list.add_child(_shop_gold_lbl)
 	for item in _gs.SHOP_ITEMS:
 		var row := HBoxContainer.new()
+		row.set_meta("item", item)
+		row.add_theme_constant_override("separation", 6)
+		row.add_child(_icon_for(str(item.get("icon", "")), 30))
 		var name_lbl := Label.new()
-		name_lbl.text = "%s  (%s)" % [item["name"], item["rarity"]]
+		name_lbl.text = "%s (%s) Nv %d" % [item["name"], item["rarity"], int(item.get("min_level", 1))]
 		name_lbl.modulate = _gs.RARITY_COLORS.get(item["rarity"], Color.WHITE)
 		name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_lbl.add_theme_font_size_override("font_size", 13)
 		var cost_lbl := Label.new()
-		cost_lbl.text = "%d ouro" % item["cost"]
+		cost_lbl.text = "%d" % item["cost"]
+		cost_lbl.add_theme_font_size_override("font_size", 12)
 		var buy_btn := Button.new()
 		buy_btn.text = "Comprar"
 		buy_btn.pressed.connect(func(): _on_buy(item))
@@ -212,18 +226,37 @@ func _build_shop() -> void:
 		row.add_child(cost_lbl)
 		row.add_child(buy_btn)
 		shop_list.add_child(row)
+	_refresh_shop_buttons()
+
+func _icon_for(path: String, px: int) -> TextureRect:
+	var tr := TextureRect.new()
+	tr.custom_minimum_size = Vector2(px, px)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	if path != "" and ResourceLoader.exists(path):
+		tr.texture = load(path)
+	return tr
+
+func _item_stats_text(item: Dictionary) -> String:
+	var parts: Array[String] = []
+	for k in ["atk", "hp", "def", "esp", "sorte", "mana"]:
+		if item.has(k) and int(item[k]) != 0:
+			parts.append("%s+%d" % [k.to_upper(), int(item[k])])
+	return ("  " + " ".join(parts)) if not parts.is_empty() else ""
 
 func _on_buy(item: Dictionary) -> void:
 	_gs.buy_item(item)
 	_refresh_shop_buttons()
 
 func _refresh_shop_buttons() -> void:
+	if _shop_gold_lbl:
+		_shop_gold_lbl.text = "Loja — Ouro: %d" % _gs.gold
 	for row in shop_list.get_children():
-		var btn: Button = row.get_child(2)
-		# find matching item by name
-		for item in _gs.SHOP_ITEMS:
-			if item["name"] == row.get_child(0).text.split("  ")[0]:
-				btn.disabled = _gs.gold < item["cost"]
+		if not row.has_meta("item"):
+			continue
+		var item: Dictionary = row.get_meta("item")
+		var btn: Button = row.get_child(row.get_child_count() - 1)
+		btn.disabled = _gs.gold < int(item["cost"]) or _gs.level < int(item.get("min_level", 1))
 
 func _connect_signals() -> void:
 	_gs.gold_changed.connect(_on_gold)
@@ -278,6 +311,7 @@ func _on_gold(v: int) -> void:
 	gold_label.text = "Ouro %d" % v
 	_refresh_upgrades()
 	_refresh_shop_buttons()
+	_refresh_vitals()
 
 func _on_mana_stones(v: int) -> void:
 	mana_label.text = "Mana %d" % v
@@ -285,7 +319,7 @@ func _on_mana_stones(v: int) -> void:
 func _on_mana_resource(cur: int, mx: int) -> void:
 	if has_node("VBox/Header/Stats/MP"):
 		get_node("VBox/Header/Stats/MP").text = "MP %d/%d" % [cur, mx]
-	_refresh_status()
+	_refresh_vitals()
 
 func _on_level(v: int) -> void:
 	lvl_label.text = "Nível %d" % v
@@ -295,7 +329,6 @@ func _on_level(v: int) -> void:
 
 func _on_stats(atk: int, max_hp: int, def: int, esp: int, sorte: int) -> void:
 	power_label.text = "Poder %d" % (atk + max_hp + def + esp + sorte)
-	_refresh_status()
 	_refresh_attrs()
 
 func _on_stat_points(v: int) -> void:
@@ -305,6 +338,14 @@ func _on_hp(cur: int, mx: int) -> void:
 	hero_bar.max_value = mx
 	hero_bar.value = cur
 	hero_hp_text.text = "%d / %d" % [maxi(0, cur), mx]
+	_refresh_vitals()
+
+func _vitals_text() -> String:
+	return "Vida %d/%d | Mana %d/%d | Ouro %d" % [_gs.hp, _gs.max_hp, _gs.mana_cur, _gs.mana_max, _gs.gold]
+
+func _refresh_vitals() -> void:
+	if _vitals_lbl and is_instance_valid(_vitals_lbl):
+		_vitals_lbl.text = _vitals_text()
 
 func _on_monster(tex: Texture2D, name: String, cur: int, mx: int) -> void:
 	if _mon_squash_tween and _mon_squash_tween.is_valid():
@@ -326,6 +367,7 @@ func _on_monster(tex: Texture2D, name: String, cur: int, mx: int) -> void:
 
 func _on_dungeon_changed(dname: String) -> void:
 	if dname == "":
+		battle_bg.visible = false
 		dungeon_select.visible = true
 		battle.visible = false
 		upgrades.visible = false
@@ -333,6 +375,11 @@ func _on_dungeon_changed(dname: String) -> void:
 		if dungeon_grid.get_child_count() > 0:
 			dungeon_grid.get_child(0).grab_focus()
 	else:
+		for d in _gs.DUNGEONS:
+			if d["name"] == dname and ResourceLoader.exists(d.get("bg_path", "")):
+				battle_bg.texture = load(d["bg_path"])
+				battle_bg.visible = true
+				break
 		dungeon_select.visible = false
 		battle.visible = true
 		upgrades.visible = true
@@ -499,10 +546,12 @@ func _on_start_game() -> void:
 	menu_btn.visible = true
 	if _gs.dungeon.is_empty():
 		dungeon_select.visible = true
+		battle_bg.visible = false
 	else:
 		dungeon_select.visible = false
 		battle.visible = true
 		upgrades.visible = true
+		_on_dungeon_changed(_gs.dungeon["name"])
 	_gs.save()
 	call_deferred("_log_rect", "MENUBTN", menu_btn)
 
@@ -574,6 +623,36 @@ func _run_smoke() -> void:
 		print("SMOKE FAIL: overwrite save mismatch (level/gold)")
 		get_tree().quit(1)
 		return
+	# equipment round trip: buy, equip, save/load, unequip
+	_gs.gold = 999999
+	var item: Dictionary = _gs.SHOP_ITEMS[0]
+	var base_power: int = _gs.atk + _gs.max_hp + _gs.def + _gs.esp + _gs.sorte
+	if not _gs.buy_item(item):
+		print("SMOKE FAIL: buy_item")
+		get_tree().quit(1)
+		return
+	var idx: int = _gs.inventory.size() - 1
+	if not _gs.equip_item(idx):
+		print("SMOKE FAIL: equip_item")
+		get_tree().quit(1)
+		return
+	var key: String = item["slot_key"]
+	var power_equipped: int = _gs.atk + _gs.max_hp + _gs.def + _gs.esp + _gs.sorte
+	if power_equipped <= base_power or not _gs.equipped.has(key):
+		print("SMOKE FAIL: equip did not change stats")
+		get_tree().quit(1)
+		return
+	_gs.save()
+	_gs.load_game()
+	if not _gs.equipped.has(key):
+		print("SMOKE FAIL: equipped item lost after load")
+		get_tree().quit(1)
+		return
+	_gs.unequip_slot(key)
+	if _gs.equipped.has(key) or _gs.atk + _gs.max_hp + _gs.def + _gs.esp + _gs.sorte != base_power:
+		print("SMOKE FAIL: unequip did not restore stats")
+		get_tree().quit(1)
+		return
 	print("SMOKE OK")
 	get_tree().quit(0)
 
@@ -631,7 +710,6 @@ func _refresh_all() -> void:
 	hero_hp_text.text = "%d / %d" % [maxi(0, _gs.hp), _gs.max_hp]
 	_refresh_upgrades()
 	_refresh_shop_buttons()
-	_refresh_status()
 	_refresh_attrs()
 
 func _refresh_upgrades() -> void:
@@ -649,6 +727,15 @@ func _refresh_upgrades() -> void:
 func _refresh_attrs() -> void:
 	for c in attr_list.get_children():
 		c.queue_free()
+	var status := Label.new()
+	status.text = "Nível %d | Poder %d" % [_gs.level, _gs.atk + _gs.max_hp + _gs.def + _gs.esp + _gs.sorte]
+	status.add_theme_font_size_override("font_size", 15)
+	attr_list.add_child(status)
+	var vitals := Label.new()
+	vitals.text = _vitals_text()
+	vitals.add_theme_font_size_override("font_size", 13)
+	attr_list.add_child(vitals)
+	_vitals_lbl = vitals
 	var title := Label.new()
 	title.text = "Pontos disponíveis: %d" % _gs.stat_points
 	attr_list.add_child(title)
@@ -683,40 +770,65 @@ func _refresh_attrs() -> void:
 	stone_btn.pressed.connect(func(): _gs.use_mana_stone())
 	attr_list.add_child(stone_btn)
 
-func _refresh_status() -> void:
-	for c in status_list.get_children():
-		c.queue_free()
-	var rows := [
-		["ATK", _gs.atk],
-		["HP", _gs.max_hp],
-		["DEF", _gs.def],
-		["ESP", _gs.esp],
-		["Sorte", _gs.sorte],
-		["Mana Max", _gs.mana_max],
-		["Mana Atual", _gs.mana_cur],
-	]
-	for r in rows:
-		var lbl := Label.new()
-		lbl.text = "%s: %d" % [r[0], r[1]]
-		status_list.add_child(lbl)
-
 func _refresh_inventory() -> void:
 	for c in inv_list.get_children():
 		c.queue_free()
-	for item in _gs.inventory:
-		var lbl := Label.new()
-		var parts: Array[String] = []
-		for k in ["atk", "hp", "def", "esp", "sorte", "mana"]:
-			if item.has(k) and int(item[k]) != 0:
-				parts.append("%s+%d" % [k.to_upper(), int(item[k])])
-		var stats_txt := ("  " + " ".join(parts)) if not parts.is_empty() else ""
-		lbl.text = "%s  (%s)%s" % [item.get("name", "?"), item.get("rarity", "Comum"), stats_txt]
-		lbl.modulate = _gs.RARITY_COLORS.get(item.get("rarity", "Comum"), Color.WHITE)
-		inv_list.add_child(lbl)
+
+	var eq_title := Label.new()
+	eq_title.text = "Equipados"
+	eq_title.add_theme_font_size_override("font_size", 15)
+	inv_list.add_child(eq_title)
+	if _gs.equipped.is_empty():
+		var none := Label.new()
+		none.text = "Nada equipado"
+		none.modulate = Color(0.7, 0.7, 0.7)
+		inv_list.add_child(none)
+	else:
+		for key in _gs.equipped:
+			var item: Dictionary = _gs.equipped[key]
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 6)
+			row.add_child(_icon_for(str(item.get("icon", "")), 28))
+			var lbl := Label.new()
+			lbl.text = "%s: %s%s" % [_gs._slot_label(key), item.get("name", "?"), _item_stats_text(item)]
+			lbl.modulate = _gs.RARITY_COLORS.get(item.get("rarity", "Comum"), Color.WHITE)
+			lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			lbl.add_theme_font_size_override("font_size", 13)
+			var off := Button.new()
+			off.text = "Tirar"
+			var slot_key: String = key
+			off.pressed.connect(func(): _gs.unequip_slot(slot_key))
+			row.add_child(lbl)
+			row.add_child(off)
+			inv_list.add_child(row)
+
+	var bag_title := Label.new()
+	bag_title.text = "Mochila"
+	bag_title.add_theme_font_size_override("font_size", 15)
+	inv_list.add_child(bag_title)
 	if _gs.inventory.is_empty():
 		var empty := Label.new()
 		empty.text = "Mochila vazia"
+		empty.modulate = Color(0.7, 0.7, 0.7)
 		inv_list.add_child(empty)
+	for i in range(_gs.inventory.size()):
+		var item: Dictionary = _gs.inventory[i]
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
+		row.add_child(_icon_for(str(item.get("icon", "")), 28))
+		var lbl := Label.new()
+		lbl.text = "%s (%s)%s" % [item.get("name", "?"), item.get("rarity", "Comum"), _item_stats_text(item)]
+		lbl.modulate = _gs.RARITY_COLORS.get(item.get("rarity", "Comum"), Color.WHITE)
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lbl.add_theme_font_size_override("font_size", 13)
+		var eq := Button.new()
+		eq.text = "Equipar"
+		eq.disabled = str(item.get("slot_key", "")) == ""
+		var idx := i
+		eq.pressed.connect(func(): _gs.equip_item(idx))
+		row.add_child(lbl)
+		row.add_child(eq)
+		inv_list.add_child(row)
 
 # Floating damage text
 func show_damage(text: String, x: float, y: float, color: Color = Color(1, 0.32, 0.32)) -> void:
