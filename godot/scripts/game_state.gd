@@ -74,45 +74,158 @@ const DUNGEONS: Array = [
 		"res://assets/monsters/E/01_rei-humildade.png",
 		"res://assets/monsters/E/02_dragao-anciao.png",
 		"res://assets/monsters/E/03_lich-supremo.png",
-		"res://assets/monsters/E/04_colosso-de-pedra.png"]},
+		"res://assets/monsters/E/04_colosso-de-pedra.png",
+		"res://assets/monsters/E/05_deusa-da-guerra.png",
+		"res://assets/monsters/E/06_sombra-de-crepusculo.png",
+		"res://assets/monsters/E/07_troll-gigante.png",
+		"res://assets/monsters/E/08_cavaleiro-espectral.png",
+		"res://assets/monsters/E/09_rainha-aranha.png",
+		"res://assets/monsters/E/10_mago-dos-trevos.png",
+		"res://assets/monsters/E/11_sombra-de-gelo.png",
+		"res://assets/monsters/E/12_serpente-colossal.png"
+	], "bosses": [
+		"res://assets/bosses/E/01_orc-berserker.png",
+		"res://assets/bosses/E/02_minotauro.png"
+	]},
 	{"name": "D", "mult": 3, "min_level": 3, "bg_path": "res://assets/scenes/bg_D_catacumbas.jpg", "imgs": [
 		"res://assets/monsters/D/13_hydra-infernal.png",
 		"res://assets/monsters/D/14_anjo-caido.png",
 		"res://assets/monsters/D/15_dragao-negro.png",
-		"res://assets/monsters/D/16_rei-devorador.png"]},
+		"res://assets/monsters/D/16_rei-devorador.png",
+		"res://assets/monsters/D/17_esqueleto-guerreiro.png",
+		"res://assets/monsters/D/18_monstro.png",
+		"res://assets/monsters/D/19_minotauro.png",
+		"res://assets/monsters/D/20_arqueiro-mortifero.png",
+		"res://assets/monsters/D/21_elemental-do-fogo.png",
+		"res://assets/monsters/D/22_guardiao-de-pedra.png",
+		"res://assets/monsters/D/23_senhor-das-kengas.png",
+		"res://assets/monsters/D/24_simbolo-proibido.png"
+	], "bosses": [
+		"res://assets/bosses/D/03_gigante-de-gelo.png",
+		"res://assets/bosses/D/04_rainha-aranha.png"
+	]},
 	{"name": "C", "mult": 8, "min_level": 6, "bg_path": "res://assets/scenes/bg_C_ruinas.jpg", "imgs": [
 		"res://assets/monsters/C/25_gigante-de-gelo.png",
 		"res://assets/monsters/C/26_demonio-dos-chifres.png",
 		"res://assets/monsters/C/27_cavaleiro-divino.png",
-		"res://assets/monsters/C/28_vampiro-sombrio.png"]},
+		"res://assets/monsters/C/28_vampiro-sombrio.png",
+		"res://assets/monsters/C/29_escorpiao-da-morte.png",
+		"res://assets/monsters/C/30_monstro-do-pantano.png",
+		"res://assets/monsters/C/31_sol-das-sombras.png",
+		"res://assets/monsters/C/32_dragao-de-sangue.png",
+		"res://assets/monsters/C/33_guerreiro-orc.png",
+		"res://assets/monsters/C/34_behemoth.png",
+		"res://assets/monsters/C/35_inquisidor-sombrio.png",
+		"res://assets/monsters/C/36_mago-sombrio.png",
+		"res://assets/monsters/C/37_cerbero-vermelho.png",
+		"res://assets/monsters/C/38_fenix-esmeralda.png"
+	], "bosses": [
+		"res://assets/bosses/C/05_colosso-de-pedra.png",
+		"res://assets/bosses/C/06_golem-de-lava.png",
+		"res://assets/bosses/C/07_mago-das-trevas.png"
+	]},
 	{"name": "B", "mult": 20, "min_level": 10, "bg_path": "res://assets/scenes/bg_B_gruta.jpg", "imgs": [
 		"res://assets/monsters/B/39_yeti-de-gelo.png",
 		"res://assets/monsters/B/40_lorde-vampiro.png",
 		"res://assets/monsters/B/41_rainha-das-fadas.png",
-		"res://assets/monsters/B/42_general-sombrio.png"]},
+		"res://assets/monsters/B/42_general-sombrio.png",
+		"res://assets/monsters/B/43_abominacao.png",
+		"res://assets/monsters/B/44_rei-vermim.png",
+		"res://assets/monsters/B/45_colosso-de-ferro.png",
+		"res://assets/monsters/B/46_cavaleiro-da-morte.png",
+		"res://assets/monsters/B/47_esfinge-alada.png",
+		"res://assets/monsters/B/48_rei-orc.png",
+		"res://assets/monsters/B/49_serpente-do-abismo.png",
+		"res://assets/monsters/B/50_sentinela-mala.png",
+		"res://assets/monsters/B/51_guardiao-da-cripta.png",
+		"res://assets/monsters/B/52_golem-de-cristal.png"
+	], "bosses": [
+		"res://assets/bosses/B/08_cavaleiro-espectral.png",
+		"res://assets/bosses/B/09_espectro-guerreiro.png",
+		"res://assets/bosses/B/10_serpente-colossal.png"
+	]},
 	{"name": "A", "mult": 50, "min_level": 15, "bg_path": "res://assets/scenes/bg_A_abismo.jpg", "imgs": [
 		"res://assets/monsters/A/53_ceifador-de-almas.png",
 		"res://assets/monsters/A/54_necromante-sanguinario.png",
 		"res://assets/monsters/A/55_guerreiro-das-sombras.png",
-		"res://assets/monsters/A/56_monstro-56.png"]},
+		"res://assets/monsters/A/56_monstro-56.png",
+		"res://assets/monsters/A/57_carnical-ardorol.png",
+		"res://assets/monsters/A/58_sucubo-real.png",
+		"res://assets/monsters/A/59_elfo-macabro.png",
+		"res://assets/monsters/A/60_deus-da-guerra-caido.png",
+		"res://assets/monsters/A/61_dragao-esmeralda.png",
+		"res://assets/monsters/A/62_aranha-fundo-do-solo.png",
+		"res://assets/monsters/A/63_gigante-de-planta.png",
+		"res://assets/monsters/A/64_espirito-vingativo.png",
+		"res://assets/monsters/A/65_morte-dos-monstros.png",
+		"res://assets/monsters/A/66_besta-de-lava.png",
+		"res://assets/monsters/A/67_guaxinim-de-ouro.png",
+		"res://assets/monsters/A/68_guiverne-do-abismo.png"
+	], "bosses": [
+		"res://assets/bosses/A/11_arqueiro-demoniaco.png",
+		"res://assets/bosses/A/12_elemental-de-gelo.png",
+		"res://assets/bosses/A/13_kraken.png",
+		"res://assets/bosses/A/14_senhor-das-bestas.png"
+	]},
 	{"name": "S", "mult": 120, "min_level": 20, "bg_path": "res://assets/scenes/bg_S_vulcao.jpg", "imgs": [
 		"res://assets/monsters/S/69_senhor-das-matas.png",
 		"res://assets/monsters/S/70_sacerdote-de-fogo.png",
 		"res://assets/monsters/S/71_sombra-de-mineral.png",
-		"res://assets/monsters/S/72_rei-lagarto.png"]},
+		"res://assets/monsters/S/72_rei-lagarto.png",
+		"res://assets/monsters/S/73_basilisco-anciao.png",
+		"res://assets/monsters/S/74_hydra-sombria.png",
+		"res://assets/monsters/S/75_lorde-demonio.png",
+		"res://assets/monsters/S/76_monstro-76.png",
+		"res://assets/monsters/S/77_centauro-gigantesco.png",
+		"res://assets/monsters/S/78_colosso-de-aco.png",
+		"res://assets/monsters/S/79_dragao-celestial.png",
+		"res://assets/monsters/S/80_guardiao-de-portao.png",
+		"res://assets/monsters/S/81_demonio-de-sangue.png",
+		"res://assets/monsters/S/82_horta-de-gelo.png",
+		"res://assets/monsters/S/83_guerreiro-de-ferro.png",
+		"res://assets/monsters/S/84_golem-de-marro.png"
+	], "bosses": [
+		"res://assets/bosses/S/15_tita-gigante.png",
+		"res://assets/bosses/S/16_guardiao-do-templo.png",
+		"res://assets/bosses/S/17_senhor-das-chamas.png",
+		"res://assets/bosses/S/18_hidra-infernal.png"
+	]},
 	{"name": "Nacional", "mult": 300, "min_level": 30, "bg_path": "res://assets/scenes/bg_Nacional_cidade.jpg", "imgs": [
 		"res://assets/monsters/Nacional/85_bruxa-das-trevas.png",
 		"res://assets/monsters/Nacional/86_senhor-dos-lobos.png",
 		"res://assets/monsters/Nacional/87_medivoro.png",
-		"res://assets/monsters/Nacional/88_lantis-de-pedra.png"]},
+		"res://assets/monsters/Nacional/88_lantis-de-pedra.png",
+		"res://assets/monsters/Nacional/89_duende-de-fogo.png",
+		"res://assets/monsters/Nacional/90_espectro-monarca.png",
+		"res://assets/monsters/Nacional/91_rei-de-gelo.png",
+		"res://assets/monsters/Nacional/92_imperatriz-dos-ventos.png",
+		"res://assets/monsters/Nacional/93_colosso-sombrio.png",
+		"res://assets/monsters/Nacional/94_deus-de-pedra.png"
+	], "bosses": [
+		"res://assets/bosses/Nacional/19_rei-demonio.png",
+		"res://assets/bosses/Nacional/20_vampiro-supremo.png",
+		"res://assets/bosses/Nacional/21_vidente-proibido.png",
+		"res://assets/bosses/Nacional/22_deusa-da-guerra.png"
+	]},
 	{"name": "Monarca", "mult": 800, "min_level": 40, "bg_path": "res://assets/scenes/bg_Monarca_vazio.jpg", "imgs": [
 		"res://assets/monsters/Monarca/100_deus-monarca.png",
 		"res://assets/monsters/Monarca/95_besta-divina.png",
 		"res://assets/monsters/Monarca/96_dragao-da-apocalipse.png",
-		"res://assets/monsters/Monarca/97_guardiao-do-trono.png"]},
+		"res://assets/monsters/Monarca/97_guardiao-do-trono.png",
+		"res://assets/monsters/Monarca/98_senhor-supremo.png",
+		"res://assets/monsters/Monarca/99_imperator-sombrio.png"
+	], "bosses": [
+		"res://assets/bosses/Monarca/23_senhor-do-caos.png",
+		"res://assets/bosses/Monarca/24_anjo-caido.png",
+		"res://assets/bosses/Monarca/25_guardiao-celestial.png",
+		"res://assets/bosses/Monarca/26_dragao-negro.png",
+		"res://assets/bosses/Monarca/27_dragao-anciao.png",
+		"res://assets/bosses/Monarca/28_lich-supremo.png",
+		"res://assets/bosses/Monarca/29_sustento-da-morte.png",
+		"res://assets/bosses/Monarca/30_monarca-do-abismo.png"
+	]}
 ]
 
-# Shop catalog (infinite stock; gold is the brake). Legendary only via boss drop.
 const SHOP_ITEMS: Array = [
 	{"id": "equ-01", "name": "Amuleto Rachado", "rarity": "Comum", "slot": "Amuleto", "slot_key": "amulet", "cost": 88, "min_level": 1, "icon": "res://assets/equipment/amuleto/01_amuleto-rachado.png", "hp": 24, "mana": 6},
 	{"id": "equ-06", "name": "Anel de Cobre", "rarity": "Comum", "slot": "Anel", "slot_key": "ring", "cost": 88, "min_level": 1, "icon": "res://assets/equipment/anel/06_anel-de-cobre.png", "esp": 6, "sorte": 1},
@@ -170,6 +283,11 @@ const SHOP_ITEMS: Array = [
 	{"id": "arm-09", "name": "Presas do Crepúsculo", "rarity": "Épico", "slot": "Adaga", "slot_key": "weapon", "cost": 2313270, "min_level": 36, "icon": "res://assets/weapons/adaga/09_presas-do-crepusculo.png", "atk": 90, "esp": 22},
 	{"id": "arm-39", "name": "Revólver do Caos", "rarity": "Épico", "slot": "Pistola", "slot_key": "weapon", "cost": 2313270, "min_level": 36, "icon": "res://assets/weapons/pistola/39_revolver-do-caos.png", "atk": 90, "esp": 22},
 	{"id": "arm-24", "name": "Tomo Proibido", "rarity": "Épico", "slot": "Orbe", "slot_key": "weapon", "cost": 2313270, "min_level": 36, "icon": "res://assets/weapons/orbe/24_tomo-proibido.png", "atk": 45, "esp": 90},
+	# Consumables (usable from Mochila)
+	{"id": "con-01", "name": "Poção de Vida", "rarity": "Comum", "slot": "Consumível", "slot_key": "", "cost": 50, "min_level": 1, "icon": "res://assets/icons/ic_heal.png", "heal": 50, "consumable": true},
+	{"id": "con-02", "name": "Poção de Mana", "rarity": "Comum", "slot": "Consumível", "slot_key": "", "cost": 50, "min_level": 1, "icon": "res://assets/icons/ic_gem.png", "mana": 30, "consumable": true},
+	{"id": "con-03", "name": "Elixir de Força", "rarity": "Incomum", "slot": "Consumível", "slot_key": "", "cost": 300, "min_level": 5, "icon": "res://assets/icons/ic_sword.png", "atk": 20, "consumable": true, "buff_turns": 30},
+	{"id": "con-04", "name": "Elixir de Defesa", "rarity": "Incomum", "slot": "Consumível", "slot_key": "", "cost": 300, "min_level": 5, "icon": "res://assets/icons/ic_shield.png", "def": 15, "consumable": true, "buff_turns": 30},
 	# Legendary: boss drops only (drop_only). Not sold in the shop.
 	{"id": "arm-05", "name": "Lâmina do Monarca", "rarity": "Lendário", "slot": "Espada", "slot_key": "weapon", "cost": 0, "min_level": 40, "icon": "res://assets/weapons/espada/05_lamina-do-monarca.png", "atk": 180, "esp": 45, "drop_only": true},
 	{"id": "arm-10", "name": "Adagas do Vazio", "rarity": "Lendário", "slot": "Adaga", "slot_key": "weapon", "cost": 0, "min_level": 40, "icon": "res://assets/weapons/adaga/10_adagas-do-vazio.png", "atk": 180, "esp": 45, "drop_only": true},
@@ -225,14 +343,28 @@ func hero_stats() -> void:
 func spawn_monster() -> void:
 	if dungeon.is_empty():
 		return
-	var i: int = mon_index % dungeon["imgs"].size()
-	var base_hp: float = 94.0 * dungeon["mult"] * (1.0 + mon_index * 0.3)
-	mon_hp = int(round(base_hp))
-	mon_max_hp = mon_hp
-	mon_gold = int(round(15.0 * dungeon["mult"] * (1.0 + mon_index * 0.3)))
-	var tex: Texture2D = load(dungeon["imgs"][i])
-	monster_changed.emit(tex, "Monstro %d" % (mon_index + 1), mon_hp, mon_max_hp)
-	log_message.emit("Apareceu monstro em %s" % dungeon["name"])
+	var is_boss: bool = (mon_index + 1) % 5 == 0 and dungeon.has("bosses") and not dungeon["bosses"].is_empty()
+	var tex: Texture2D
+	var name: String
+	if is_boss:
+		var bi: int = (mon_index / 5) % dungeon["bosses"].size()
+		tex = load(dungeon["bosses"][bi])
+		name = "BOSS %d" % (mon_index + 1)
+		var base_hp: float = 94.0 * dungeon["mult"] * (1.0 + mon_index * 0.3) * 5.0
+		mon_hp = int(round(base_hp))
+		mon_max_hp = mon_hp
+		mon_gold = int(round(15.0 * dungeon["mult"] * (1.0 + mon_index * 0.3) * 5.0))
+		log_message.emit("Apareceu BOSS em %s" % dungeon["name"])
+	else:
+		var i: int = mon_index % dungeon["imgs"].size()
+		var base_hp2: float = 94.0 * dungeon["mult"] * (1.0 + mon_index * 0.3)
+		mon_hp = int(round(base_hp2))
+		mon_max_hp = mon_hp
+		mon_gold = int(round(15.0 * dungeon["mult"] * (1.0 + mon_index * 0.3)))
+		tex = load(dungeon["imgs"][i])
+		name = "Monstro %d" % (mon_index + 1)
+		log_message.emit("Apareceu monstro em %s" % dungeon["name"])
+	monster_changed.emit(tex, name, mon_hp, mon_max_hp)
 
 # ---------- Tick ----------
 func tick(delta: float = 1.0) -> void:
@@ -298,6 +430,10 @@ func tick(delta: float = 1.0) -> void:
 func _current_monster_tex() -> Texture2D:
 	if dungeon.is_empty():
 		return null
+	var is_boss: bool = (mon_index + 1) % 5 == 0 and dungeon.has("bosses") and not dungeon["bosses"].is_empty()
+	if is_boss:
+		var bi: int = (mon_index / 5) % dungeon["bosses"].size()
+		return load(dungeon["bosses"][bi])
 	var i: int = mon_index % dungeon["imgs"].size()
 	return load(dungeon["imgs"][i])
 
@@ -583,6 +719,25 @@ func equip_item(index: int) -> bool:
 	_apply_item_stats(item, 1)
 	inventory_changed.emit()
 	log_message.emit("Equipou %s" % item.get("name", "item"))
+	save()
+	return true
+
+func use_consumable(index: int) -> bool:
+	if index < 0 or index >= inventory.size():
+		return false
+	var item: Dictionary = inventory[index]
+	if not bool(item.get("consumable", false)):
+		return false
+	if item.has("heal"):
+		hp = mini(max_hp, hp + int(item["heal"]))
+		hp_changed.emit(hp, max_hp)
+		log_message.emit("Usou %s (+%d HP)" % [item.get("name", "Item"), int(item["heal"])])
+	if item.has("mana") and not item.has("heal"):
+		mana_cur = mini(mana_max, mana_cur + int(item["mana"]))
+		mana_resource_changed.emit(mana_cur, mana_max)
+		log_message.emit("Usou %s (+%d Mana)" % [item.get("name", "Item"), int(item["mana"])])
+	inventory.remove_at(index)
+	inventory_changed.emit()
 	save()
 	return true
 

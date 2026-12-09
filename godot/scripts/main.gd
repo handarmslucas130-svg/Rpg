@@ -829,26 +829,33 @@ func _refresh_inventory() -> void:
 		lbl.modulate = _gs.RARITY_COLORS.get(item.get("rarity", "Comum"), Color.WHITE)
 		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		lbl.add_theme_font_size_override("font_size", 13)
+		var is_cons: bool = bool(item.get("consumable", false))
 		var eq := Button.new()
-		eq.text = "Equipar"
-		eq.disabled = str(item.get("slot_key", "")) == ""
+		if is_cons:
+			eq.text = "Usar"
+		else:
+			eq.text = "Equipar"
+			eq.disabled = str(item.get("slot_key", "")) == ""
 		var idx := i
-		eq.pressed.connect(func():
-			_pending_equip_idx = idx
-			var it: Dictionary = item
-			if idx >= 0 and idx < _gs.inventory.size():
-				it = _gs.inventory[idx]
-			var key := str(it.get("slot_key", ""))
-			var slot_name := str(it.get("slot", _gs._slot_label(key)))
-			var stats := _item_stats_text(it).strip_edges()
-			var msg := "Equipar %s no slot %s?" % [it.get("name", "Item"), slot_name]
-			if stats != "":
-				msg += "\n" + stats
-			if _gs.equipped.has(key):
-				var old: Dictionary = _gs.equipped[key]
-				msg += "\nSubstitui: %s" % old.get("name", "?")
-			_equip_dialog.dialog_text = msg
-			_equip_dialog.popup_centered())
+		if is_cons:
+			eq.pressed.connect(func(): _gs.use_consumable(idx))
+		else:
+			eq.pressed.connect(func():
+				_pending_equip_idx = idx
+				var it: Dictionary = item
+				if idx >= 0 and idx < _gs.inventory.size():
+					it = _gs.inventory[idx]
+				var key := str(it.get("slot_key", ""))
+				var slot_name := str(it.get("slot", _gs._slot_label(key)))
+				var stats := _item_stats_text(it).strip_edges()
+				var msg := "Equipar %s no slot %s?" % [it.get("name", "Item"), slot_name]
+				if stats != "":
+					msg += "\n" + stats
+				if _gs.equipped.has(key):
+					var old: Dictionary = _gs.equipped[key]
+					msg += "\nSubstitui: %s" % old.get("name", "?")
+				_equip_dialog.dialog_text = msg
+				_equip_dialog.popup_centered())
 		row.add_child(lbl)
 		row.add_child(eq)
 		inv_list.add_child(row)
