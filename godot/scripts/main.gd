@@ -120,6 +120,57 @@ func _ready() -> void:
 	hero_grid.columns = 8
 	start_game_btn.text = "CONFIRMAR\nINICIAR JORNADA"
 	back_btn_cc.visible = false
+	# left character stats panel (matches mockup)
+	var stats_panel := PanelContainer.new()
+	stats_panel.name = "CharStatsPanel"
+	stats_panel.anchor_left = 0.02
+	stats_panel.anchor_top = 0.12
+	stats_panel.anchor_right = 0.30
+	stats_panel.anchor_bottom = 0.88
+	char_create.add_child(stats_panel)
+	var sp_vb := VBoxContainer.new()
+	sp_vb.add_theme_constant_override("separation", 6)
+	stats_panel.add_child(sp_vb)
+	var sp_name := Label.new(); sp_name.text = "SUNG JIN-WOO"
+	sp_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sp_vb.add_child(sp_name)
+	var sp_sub := Label.new(); sp_sub.text = "LORD DAS SOMBRAS (NECROMANTE)"
+	sp_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sp_vb.add_child(sp_sub)
+	var sp_rank := Label.new(); sp_rank.text = "RANK: ★★★★ S"
+	sp_rank.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sp_vb.add_child(sp_rank)
+	var stats := [
+		["HP", _gs.max_hp, Color(0.9, 0.2, 0.2)],
+		["MANA", _gs.mana_max, Color(0.2, 0.4, 0.9)],
+		["ATAQUE", _gs.atk * 10, Color(0.95, 0.8, 0.2)],
+		["DEFESA", _gs.def, Color(0.3, 0.6, 0.9)],
+		["VELOCIDADE", _gs.sorte, Color(0.2, 0.8, 0.3)],
+	]
+	for s in stats:
+		var row := HBoxContainer.new()
+		var nm := Label.new(); nm.text = str(s[0]); nm.custom_minimum_size = Vector2(90, 0)
+		row.add_child(nm)
+		var bar := ProgressBar.new(); bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL; bar.max_value = max(1.0, float(s[1]) * 1.5); bar.value = float(s[1])
+		bar.modulate = s[2]
+		row.add_child(bar)
+		sp_vb.add_child(row)
+	var radar := Control.new(); radar.custom_minimum_size = Vector2(120, 120)
+	radar.draw.connect(func():
+		var center := radar.size * 0.5
+		var radius: float = min(radar.size.x, radar.size.y) * 0.5 - 6.0
+		var pts := PackedVector2Array()
+		for i in 6:
+			var ang := i * PI / 3.0 - PI * 0.5
+			pts.append(center + Vector2(cos(ang), sin(ang)) * radius)
+		radar.draw_polyline(pts + PackedVector2Array([pts[0]]), Color(0.7, 0.4, 0.95), 2.0)
+	)
+	sp_vb.add_child(radar)
+	radar.queue_redraw()
+	var sp_desc := Label.new()
+	sp_desc.text = "Mestre das sombras capaz de invocar e\ncomandar exércitos de mortos-vivos.\nSuas lâminas cortam a escuridão."
+	sp_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sp_vb.add_child(sp_desc)
 	# align char selection screen labels to the mockup
 	var _cc_title := char_create.get_node_or_null("VBox/Title")
 	if _cc_title:
