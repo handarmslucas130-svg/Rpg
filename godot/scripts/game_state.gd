@@ -5,6 +5,7 @@ signal gold_changed(value: int)
 signal mana_stones_changed(value: int)
 signal mana_resource_changed(current: int, max: int)
 signal level_changed(value: int)
+signal exp_changed(current: int, needed: int)
 signal stats_changed(atk: int, max_hp: int, def: int, esp: int, sorte: int)
 signal stat_points_changed(value: int)
 signal hp_changed(current: int, max: int)
@@ -30,6 +31,10 @@ var achievements: Array = []
 var missions: Array = []
 var leaderboard: Array = []
 var level: int = 1
+var exp: int = 0
+var exp_to_next: int = 100
+var hero_class: String = ""
+var hero_race: String = ""
 var atk: int = 10
 var max_hp: int = 100
 var hp: int = 100
@@ -397,6 +402,11 @@ func tick(delta: float = 1.0) -> void:
 		gold += mon_gold
 		total_gold_earned += mon_gold
 		mana_stones += 1
+		var _is_boss_kill: bool = (mon_index + 1) % 5 == 0
+		var _exp_gain: int = mon_gold if mon_gold > 0 else 10
+		if _is_boss_kill:
+			_exp_gain *= 3
+		add_exp(_exp_gain)
 		gold_changed.emit(gold)
 		mana_stones_changed.emit(mana_stones)
 		combo += 1
@@ -629,8 +639,23 @@ func upgrade_level() -> bool:
 	if gold < up_lvl_cost:
 		return false
 	gold -= up_lvl_cost
+	up_lvl_cost = up_lvl_cost * 2
+	gold_changed.emit(gold)
+	_level_up()
+	return true
+
+func add_exp(amount: int) -> void:
+	if amount <= 0:
+		return
+	exp += amount
+	while exp >= exp_to_next:
+		exp -= exp_to_next
+		_level_up()
+	exp_changed.emit(exp, exp_to_next)
+
+func _level_up() -> void:
 	level += 1
-	stat_points += 10
+	stat_points += 5
 	# small sorte/mana bonus per level already in curve
 	hero_stats()
 	# mission m2
@@ -639,19 +664,20 @@ func upgrade_level() -> bool:
 			m["progress"] = level
 			if level >= int(m.get("target", 1)):
 				m["completed"] = true
-				log_message.emit("Missao completa: %s" % m.get("name", ""))
+			log_message.emit("Missao completa: %s" % m.get("name", ""))
 	check_achievements()
 	_update_missions()
 	update_leaderboard()
 	hp = max_hp
 	mana_cur = mana_max
-	up_lvl_cost = up_lvl_cost * 2
-	gold_changed.emit(gold)
+	exp_to_next = int(round(exp_to_next * 1.5))
+	if exp_to_next < 100:
+		exp_to_next = 100
 	level_changed.emit(level)
 	stat_points_changed.emit(stat_points)
-	log_message.emit("Nível %d (+10 pontos)" % level)
+	log_message.emit("Nível %d (+5 pontos)" % level)
+	# level up sound handled by UI
 	save()
-	return true
 
 # ---------- Skill ----------
 func use_skill() -> bool:
@@ -674,6 +700,10 @@ func use_skill() -> bool:
 		mana_stones += 1
 		gold_changed.emit(gold)
 		mana_stones_changed.emit(mana_stones)
+		var _exp_gain2: int = mon_gold if mon_gold > 0 else 10
+		if (mon_index + 1) % 5 == 0:
+			_exp_gain2 *= 3
+		add_exp(_exp_gain2)
 		log_message.emit("Derrotou monstro (+%d ouro)" % mon_gold)
 		mon_index += 1
 		spawn_monster()
@@ -940,7 +970,9 @@ func _save_to(save_path: String, tmp_path: String) -> void:
 		"version": SAVE_VERSION,
 		"hero": {
 			"level": level, "hp": hp, "gold": gold, "mana_stones": mana_stones,
-			"mana_cur": mana_cur, "atk_bonus": atk_bonus, "hp_bonus": hp_bonus,
+			"mana_cur": mana_cur, "exp": exp, "exp_to_next": exp_to_next,
+			"hero_class": hero_class, "hero_race": hero_race,
+			"atk_bonus": atk_bonus, "hp_bonus": hp_bonus,
 			"def_bonus": def_bonus, "esp_bonus": esp_bonus, "sorte_bonus": sorte_bonus,
 			"mana_bonus": mana_bonus, "hero_name": hero_name, "hero_id": hero_id,
 			"stat_points": stat_points, "point_bonus": point_bonus, "team": team,
@@ -1005,6 +1037,12 @@ func load_game() -> void:
 	hero_name = str(h.get("hero_name", "Sable"))
 	hero_id = str(h.get("hero_id", "sable"))
 	team = h.get("team", [])
+	exp = int(h.get("exp", 0))
+	exp_to_next = int(h.get("exp_to_next", 100))
+	if exp_to_next < 100:
+		exp_to_next = 100
+	hero_class = str(h.get("hero_class", ""))
+	hero_race = str(h.get("hero_race", ""))
 	stat_points = int(h.get("stat_points", 0))
 	point_bonus = h.get("point_bonus", {"atk":0,"hp":0,"def":0,"esp":0,"sorte":0,"mana":0})
 	var u: Dictionary = data.get("upgrades", {})
@@ -1067,6 +1105,7 @@ func _ready() -> void:
 	load_game()
 	_init_features()
 	level_changed.emit(level)
+	exp_changed.emit(exp, exp_to_next)
 	gold_changed.emit(gold)
 	mana_stones_changed.emit(mana_stones)
 	mana_resource_changed.emit(mana_cur, mana_max)

@@ -64,6 +64,10 @@ var _gs: Node
 # Audio players
 var _hit_player: AudioStreamPlayer
 var selected_hero: String = "sable"
+var _team_select_screen: Control
+var _class_race_screen: Control
+var _selected_class: String = "Guerreiro"
+var _selected_race: String = "Humano"
 var _crit_player: AudioStreamPlayer
 var _loot_player: AudioStreamPlayer
 var _levelup_player: AudioStreamPlayer
@@ -118,6 +122,7 @@ func _ready() -> void:
 	_build_shop()
 	_build_team()
 	_build_achievements()
+	_build_onboarding_screens()
 	_build_missions()
 	_build_craft()
 	_build_leaderboard()
@@ -443,6 +448,7 @@ func _connect_signals() -> void:
 	_gs.mana_stones_changed.connect(_on_mana_stones)
 	_gs.mana_resource_changed.connect(_on_mana_resource)
 	_gs.level_changed.connect(_on_level)
+	_gs.exp_changed.connect(func(_c, _n): _refresh_attrs())
 	_gs.level_changed.connect(func(_v): _rebuild_dungeon_grid())
 	_gs.stats_changed.connect(_on_stats)
 	_gs.stat_points_changed.connect(_on_stat_points)
@@ -702,6 +708,97 @@ func _on_volume_changed(v: float) -> void:
 	_gs.sfx_volume = v
 	_gs.save_settings()
 
+func _build_onboarding_screens() -> void:
+	# Team select screen
+	_team_select_screen = Control.new()
+	_team_select_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_team_select_screen.visible = false
+	add_child(_team_select_screen)
+	var ts_bg := ColorRect.new()
+	ts_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ts_bg.color = Color(0.02, 0.02, 0.06, 1)
+	_team_select_screen.add_child(ts_bg)
+	var ts_vb := VBoxContainer.new()
+	ts_vb.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ts_vb.offset_left = 20; ts_vb.offset_top = 20; ts_vb.offset_right = -20; ts_vb.offset_bottom = -20
+	_team_select_screen.add_child(ts_vb)
+	var ts_title := Label.new()
+	ts_title.text = "Escolher Time (ate 3)"
+	ts_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ts_vb.add_child(ts_title)
+	var ts_list := VBoxContainer.new()
+	ts_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	ts_vb.add_child(ts_list)
+	for h in ["sable", "seraphine", "bjorn", "elyra", "kael", "aurelia", "vesper", "noctis"]:
+		var btn := Button.new()
+		btn.text = h.capitalize()
+		btn.toggle_mode = true
+		btn.pressed.connect(func():
+			if _gs.team.has(h):
+				_gs.team.erase(h)
+			else:
+				if _gs.team.size() < 3:
+					_gs.team.append(h)
+			btn.button_pressed = _gs.team.has(h))
+		ts_list.add_child(btn)
+	var ts_ok := Button.new()
+	ts_ok.text = "Confirmar"
+	ts_ok.pressed.connect(func():
+		_team_select_screen.visible = false
+		_class_race_screen.visible = true)
+	ts_vb.add_child(ts_ok)
+
+	# Class + race select screen
+	_class_race_screen = Control.new()
+	_class_race_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_class_race_screen.visible = false
+	add_child(_class_race_screen)
+	var cr_bg := ColorRect.new()
+	cr_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cr_bg.color = Color(0.02, 0.02, 0.06, 1)
+	_class_race_screen.add_child(cr_bg)
+	var cr_vb := VBoxContainer.new()
+	cr_vb.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cr_vb.offset_left = 20; cr_vb.offset_top = 20; cr_vb.offset_right = -20; cr_vb.offset_bottom = -20
+	_class_race_screen.add_child(cr_vb)
+	var cr_title := Label.new()
+	cr_title.text = "Classe e Raca"
+	cr_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cr_vb.add_child(cr_title)
+	var classes := ["Guerreiro", "Mago", "Arqueiro", "Ladino"]
+	var races := ["Humano", "Elfo", "Anao", "Orc"]
+	var cr_lbl1 := Label.new(); cr_lbl1.text = "Classe:"; cr_vb.add_child(cr_lbl1)
+	for c in classes:
+		var btn := Button.new(); btn.text = c
+		btn.pressed.connect(func(): _selected_class = c; _gs.hero_class = c)
+		cr_vb.add_child(btn)
+	var cr_lbl2 := Label.new(); cr_lbl2.text = "Raca:"; cr_vb.add_child(cr_lbl2)
+	for r in races:
+		var btn := Button.new(); btn.text = r
+		btn.pressed.connect(func(): _selected_race = r; _gs.hero_race = r)
+		cr_vb.add_child(btn)
+	var cr_ok := Button.new(); cr_ok.text = "Comecar"
+	cr_ok.pressed.connect(_finish_onboarding)
+	cr_vb.add_child(cr_ok)
+
+func _finish_onboarding() -> void:
+	_gs.hero_class = _selected_class
+	_gs.hero_race = _selected_race
+	_class_race_screen.visible = false
+	char_create.visible = false
+	game_root.visible = true
+	menu_btn.visible = true
+	if _gs.dungeon.is_empty():
+		dungeon_select.visible = true
+		battle_bg.visible = false
+	else:
+		dungeon_select.visible = false
+		battle.visible = true
+		upgrades.visible = true
+		_on_dungeon_changed(_gs.dungeon["name"])
+	_gs.save()
+	call_deferred("_log_rect", "MENUBTN", menu_btn)
+
 func _on_start() -> void:
 	start_screen.visible = false
 	char_create.visible = true
@@ -752,22 +849,10 @@ func _on_start_game() -> void:
 		pname = selected_hero.capitalize()
 	_gs.hero_id = selected_hero
 	_gs.hero_name = pname
-	# update hero image
 	if ResourceLoader.exists("res://assets/heroes/%s.png" % selected_hero):
 		hero_img.texture = load("res://assets/heroes/%s.png" % selected_hero)
 	char_create.visible = false
-	game_root.visible = true
-	menu_btn.visible = true
-	if _gs.dungeon.is_empty():
-		dungeon_select.visible = true
-		battle_bg.visible = false
-	else:
-		dungeon_select.visible = false
-		battle.visible = true
-		upgrades.visible = true
-		_on_dungeon_changed(_gs.dungeon["name"])
-	_gs.save()
-	call_deferred("_log_rect", "MENUBTN", menu_btn)
+	_team_select_screen.visible = true
 
 func _apply_safe_area() -> void:
 	var safe := DisplayServer.get_display_safe_area()
@@ -957,6 +1042,10 @@ func _refresh_attrs() -> void:
 	status.text = "Nível %d | Poder %d" % [_gs.level, _gs.atk + _gs.max_hp + _gs.def + _gs.esp + _gs.sorte]
 	status.add_theme_font_size_override("font_size", 15)
 	attr_list.add_child(status)
+	var exp_lbl := Label.new()
+	exp_lbl.text = "EXP %d / %d" % [_gs.exp, _gs.exp_to_next]
+	exp_lbl.add_theme_font_size_override("font_size", 13)
+	attr_list.add_child(exp_lbl)
 	var vitals := Label.new()
 	vitals.text = _vitals_text()
 	vitals.add_theme_font_size_override("font_size", 13)
