@@ -19,6 +19,10 @@ android/local.properties
 # Freebuff sites build
 freebuff-sites-build/
 
+# Godot import cache
+.godot/
+godot/.godot/
+
 # Server runtime
 server.log
 server.pid
