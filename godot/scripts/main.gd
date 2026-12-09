@@ -360,8 +360,8 @@ func _on_monster(tex: Texture2D, name: String, cur: int, mx: int) -> void:
 		_mon_squash_tween.kill()
 	if _mon_flash_tween and _mon_flash_tween.is_valid():
 		_mon_flash_tween.kill()
-	mon_img.modulate = Color.WHITE
-	mon_img.scale = Vector2.ONE
+	mon_img.modulate = Color(1, 1, 1, 0)
+	mon_img.scale = Vector2(0.4, 0.4)
 	if tex:
 		mon_img.texture = tex
 	mon_name.text = name
@@ -369,6 +369,11 @@ func _on_monster(tex: Texture2D, name: String, cur: int, mx: int) -> void:
 	mon_bar.value = cur
 	mon_hp_text.text = "%d / %d" % [maxi(0, cur), mx]
 	mon_img.pivot_offset = mon_img.size * 0.5
+	# entrance pop-in
+	var tw := create_tween()
+	tw.tween_property(mon_img, "scale", Vector2(1.15, 1.15), 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(mon_img, "modulate:a", 1.0, 0.18)
+	tw.tween_property(mon_img, "scale", Vector2.ONE, 0.12)
 	_mon_squash_tween = create_tween()
 	_mon_squash_tween.tween_property(mon_img, "scale", Vector2(1.1, 1.1), 0.08)
 	_mon_squash_tween.tween_property(mon_img, "scale", Vector2.ONE, 0.12)
@@ -415,6 +420,11 @@ func _on_combo(v: int) -> void:
 	combo_label.text = "Combo %d" % v
 
 func _on_damage_monster(amount: int, is_crit: bool) -> void:
+	# hero attack pulse
+	if not _gs.reduce_motion:
+		var ht := create_tween()
+		hero_img.scale = Vector2(1.08, 0.95)
+		ht.tween_property(hero_img, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	var pos := mon_img.global_position - dmg_layer.global_position
 	# flash (white, or static tint if reduce-flash)
 	if _mon_flash_tween and _mon_flash_tween.is_valid():
@@ -469,6 +479,8 @@ func _spawn_loot(it: Dictionary) -> void:
 		"gold":
 			text = "+%d ouro" % it["amount"]
 			img.modulate = Color(1, 0.85, 0.2)
+			if ResourceLoader.exists("res://assets/icons/ic_chest.png"):
+				img.texture = load("res://assets/icons/ic_chest.png")
 		"mana":
 			text = "+%d mana" % it["amount"]
 			if ResourceLoader.exists("res://assets/icons/ic_gem.png"):
@@ -476,11 +488,21 @@ func _spawn_loot(it: Dictionary) -> void:
 		"gear":
 			text = it["name"]
 			img.modulate = _gs.RARITY_COLORS.get(it.get("rarity", "Comum"), Color.WHITE)
+			if ResourceLoader.exists(str(it.get("icon", ""))):
+				img.texture = load(str(it.get("icon", "")))
 	lbl.text = text
+	lbl.add_theme_font_size_override("font_size", 14)
 	node.position = Vector2(mon_img.global_position.x - loot_layer.global_position.x, mon_img.global_position.y - loot_layer.global_position.y)
+	node.scale = Vector2(0.3, 0.3)
+	node.modulate.a = 0.0
 	var tw := create_tween()
-	tw.tween_property(node, "position", Vector2(60, 60), 0.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.tween_property(node, "modulate:a", 0.0, 0.3)
+	# pop-in
+	tw.tween_property(node, "scale", Vector2(1.2, 1.2), 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(node, "modulate:a", 1.0, 0.2)
+	tw.tween_property(node, "scale", Vector2.ONE, 0.1)
+	# float up and fade
+	tw.tween_property(node, "position", node.position + Vector2(0, -80), 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(node, "modulate:a", 0.0, 0.9)
 	tw.finished.connect(func(): node.queue_free())
 
 func _on_reset() -> void:
@@ -700,9 +722,19 @@ func _hit_stop(duration: float = 0.08, slow: float = 0.05) -> void:
 		Engine.time_scale = 1.0
 
 func _toggle_menu() -> void:
-	menu_panel.visible = not menu_panel.visible
-	print("MENU_OPEN" if menu_panel.visible else "MENU_CLOSED")
-	if menu_panel.visible:
+	var opening := not menu_panel.visible
+	menu_panel.visible = true
+	menu_panel.pivot_offset = menu_panel.size * 0.5
+	if opening:
+		menu_panel.scale = Vector2(0.85, 0.85)
+		menu_panel.modulate.a = 0.0
+		var tw := create_tween()
+		tw.tween_property(menu_panel, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(menu_panel, "modulate:a", 1.0, 0.18)
+	else:
+		menu_panel.visible = false
+	print("MENU_OPEN" if opening else "MENU_CLOSED")
+	if opening:
 		close_menu_btn.grab_focus()
 	else:
 		menu_btn.grab_focus()
