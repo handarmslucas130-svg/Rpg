@@ -72,7 +72,9 @@ var _shop_gold_lbl: Label
 var _vitals_lbl: Label
 var _mon_squash_tween: Tween
 var _equip_dialog: ConfirmationDialog
+var _unequip_dialog: ConfirmationDialog
 var _pending_equip_idx: int = -1
+var _pending_unequip_key: String = ""
 var _mon_flash_tween: Tween
 var _battle_zoom_tween: Tween
 
@@ -350,6 +352,10 @@ func _connect_signals() -> void:
 	_equip_dialog.title = "Equipar item"
 	_equip_dialog.confirmed.connect(_on_equip_confirmed)
 	add_child(_equip_dialog)
+	_unequip_dialog = ConfirmationDialog.new()
+	_unequip_dialog.title = "Tirar item"
+	_unequip_dialog.confirmed.connect(_on_unequip_confirmed)
+	add_child(_unequip_dialog)
 	vol_slider.value_changed.connect(_on_volume_changed)
 	up_atk_btn.pressed.connect(func():
 		if _gs.upgrade_atk(): _refresh_upgrades())
@@ -891,7 +897,16 @@ func _refresh_inventory() -> void:
 			var off := Button.new()
 			off.text = "Tirar"
 			var slot_key: String = key
-			off.pressed.connect(func(): _gs.unequip_slot(slot_key))
+			off.pressed.connect(func():
+				_pending_unequip_key = slot_key
+				var it: Dictionary = item
+				var slot_name: String = _gs._slot_label(slot_key)
+				var stats := _item_stats_text(it).strip_edges()
+				var msg := "Tirar %s do slot %s?" % [it.get("name", "Item"), slot_name]
+				if stats != "":
+					msg += "\nPerde: " + stats
+				_unequip_dialog.dialog_text = msg
+				_unequip_dialog.popup_centered())
 			row.add_child(lbl)
 			row.add_child(off)
 			inv_list.add_child(row)
@@ -950,6 +965,12 @@ func _on_equip_confirmed() -> void:
 	if _pending_equip_idx >= 0:
 		_gs.equip_item(_pending_equip_idx)
 	_pending_equip_idx = -1
+
+func _on_unequip_confirmed() -> void:
+	if _pending_unequip_key != "":
+		_gs.unequip_slot(_pending_unequip_key)
+		_refresh_inventory()
+	_pending_unequip_key = ""
 
 # Floating damage text
 func show_damage(text: String, x: float, y: float, color: Color = Color(1, 0.32, 0.32)) -> void:
