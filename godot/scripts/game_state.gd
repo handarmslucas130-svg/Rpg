@@ -1004,6 +1004,16 @@ func sell_item(index: int) -> bool:
 	save()
 	return true
 
+func discard_item(index: int) -> bool:
+	if index < 0 or index >= inventory.size():
+		return false
+	var item: Dictionary = inventory[index]
+	inventory.remove_at(index)
+	inventory_changed.emit()
+	log_message.emit("Descartou %s" % item.get("name", "Item"))
+	save()
+	return true
+
 func use_consumable(index: int) -> bool:
 	if index < 0 or index >= inventory.size():
 		return false

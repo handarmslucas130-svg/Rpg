@@ -986,9 +986,8 @@ func _show_item_popup(idx: int) -> void:
 		_item_popup.add_item("Equipar", 0)
 	if is_cons:
 		_item_popup.add_item("Usar", 1)
-		_item_popup.add_item("Consumir", 2)
-	_item_popup.add_item("Vender", 3)
-	_item_popup.add_item("Guardar", 4)
+	_item_popup.add_item("Vender", 2)
+	_item_popup.add_item("Descartar", 3)
 	_item_popup.popup_centered()
 
 func _on_item_popup_id_pressed(id: int) -> void:
@@ -1010,14 +1009,15 @@ func _on_item_popup_id_pressed(id: int) -> void:
 				msg += "\nSubstitui: %s" % old.get("name", "?")
 			_equip_dialog.dialog_text = msg
 			_equip_dialog.popup_centered()
-		1, 2:
+		1:
 			_gs.use_consumable(idx)
 			_refresh_inventory()
-		3:
+		2:
 			_gs.sell_item(idx)
 			_refresh_inventory()
-		4:
-			pass
+		3:
+			_gs.discard_item(idx)
+			_refresh_inventory()
 
 func _apply_layout() -> void:
 	var vb := menu_panel.get_node_or_null("VBox")
