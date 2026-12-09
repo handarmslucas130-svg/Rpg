@@ -345,33 +345,45 @@ func _ready() -> void:
 	var ajustes_vbox := menu_panel.get_node("VBox/Tabs/Ajustes/VBox")
 	for c in ajustes_vbox.get_children():
 		c.queue_free()
+	var settings_window := PanelContainer.new()
+	var settings_vb := VBoxContainer.new()
+	settings_vb.add_theme_constant_override("separation", 6)
+	settings_window.add_child(settings_vb)
+	var _swst := StyleBoxFlat.new()
+	_swst.bg_color = Color(0, 0, 0, 0.25)
+	_swst.border_color = Color(0.55, 0.35, 0.85, 0.9)
+	_swst.set_border_width_all(2)
+	settings_window.add_theme_stylebox_override("panel", _swst)
+	ajustes_vbox.add_child(settings_window)
 	var title := Label.new(); title.text = "Ajustes"
 	title.add_theme_font_size_override("font_size", 28)
-	ajustes_vbox.add_child(title)
+	settings_vb.add_child(title)
 	# Audio section
 	var audio_title := Label.new(); audio_title.text = "Audio"
 	audio_title.add_theme_font_size_override("font_size", 22)
-	ajustes_vbox.add_child(audio_title)
+	settings_vb.add_child(audio_title)
 	var vol_lbl := Label.new(); vol_lbl.text = "Volume SFX"
-	ajustes_vbox.add_child(vol_lbl)
+	settings_vb.add_child(vol_lbl)
 	var vol_slider2 := HSlider.new()
 	vol_slider2.min_value = 0.0; vol_slider2.max_value = 1.0; vol_slider2.step = 0.05
 	vol_slider2.value = _gs.sfx_volume
 	vol_slider2.value_changed.connect(func(v: float): _gs.sfx_volume = v; _gs.save_settings(); _on_volume_changed(v))
-	ajustes_vbox.add_child(vol_slider2)
+	settings_vb.add_child(vol_slider2)
 	vol_slider = vol_slider2
 	# Accessibility section
 	var acc_title := Label.new(); acc_title.text = "Acessibilidade"
 	acc_title.add_theme_font_size_override("font_size", 22)
-	ajustes_vbox.add_child(acc_title)
+	settings_vb.add_child(acc_title)
 	var cb_shake := CheckBox.new(); cb_shake.text = "Reduzir tremor de tela"
 	cb_shake.button_pressed = _gs.reduce_shake
 	cb_shake.toggled.connect(func(v: bool): _gs.reduce_shake = v; _gs.save_settings())
-	ajustes_vbox.add_child(cb_shake)
+	cb_shake.add_theme_font_size_override("font_size", 14)
+	settings_vb.add_child(cb_shake)
 	var cb_flash := CheckBox.new(); cb_flash.text = "Reduzir flashes"
 	cb_flash.button_pressed = _gs.reduce_flash
 	cb_flash.toggled.connect(func(v: bool): _gs.reduce_flash = v; _gs.save_settings())
-	ajustes_vbox.add_child(cb_flash)
+	cb_flash.add_theme_font_size_override("font_size", 14)
+	settings_vb.add_child(cb_flash)
 	var cb_motion := CheckBox.new(); cb_motion.text = "Reduzir movimento de camera"
 	cb_motion.button_pressed = _gs.reduce_motion
 	cb_motion.toggled.connect(func(v: bool):
@@ -380,27 +392,42 @@ func _ready() -> void:
 		if v:
 			battle.rotation = 0.0
 			battle.scale = Vector2.ONE)
-	ajustes_vbox.add_child(cb_motion)
+	cb_motion.add_theme_font_size_override("font_size", 14)
+	settings_vb.add_child(cb_motion)
 	# Optimization section
 	var opt_title := Label.new(); opt_title.text = "Otimizacao"
 	opt_title.add_theme_font_size_override("font_size", 22)
-	ajustes_vbox.add_child(opt_title)
+	settings_vb.add_child(opt_title)
 	var cb_particles := CheckBox.new(); cb_particles.text = "Reduzir particulas"
 	cb_particles.button_pressed = _gs.reduce_particles
 	cb_particles.toggled.connect(func(v: bool): _gs.reduce_particles = v; _gs.save_settings())
-	ajustes_vbox.add_child(cb_particles)
+	cb_particles.add_theme_font_size_override("font_size", 14)
+	settings_vb.add_child(cb_particles)
 	var cb_bg := CheckBox.new(); cb_bg.text = "Desativar fundo animado"
 	cb_bg.button_pressed = _gs.disable_background
-	cb_bg.toggled.connect(func(v: bool): _gs.disable_background = v; _gs.save_settings())
-	ajustes_vbox.add_child(cb_bg)
+	cb_bg.toggled.connect(func(v: bool):
+		_gs.disable_background = v
+		_gs.save_settings()
+		battle_bg.visible = not v)
+	cb_bg.add_theme_font_size_override("font_size", 14)
+	settings_vb.add_child(cb_bg)
 	var cb_lq := CheckBox.new(); cb_lq.text = "Qualidade baixa"
 	cb_lq.button_pressed = _gs.low_quality
 	cb_lq.toggled.connect(func(v: bool): _gs.low_quality = v; _gs.save_settings())
-	ajustes_vbox.add_child(cb_lq)
+	cb_lq.add_theme_font_size_override("font_size", 14)
+	settings_vb.add_child(cb_lq)
+	var cb_compact := CheckBox.new(); cb_compact.text = "Layout compacto"
+	cb_compact.button_pressed = _gs.compact_layout
+	cb_compact.toggled.connect(func(v: bool):
+		_gs.compact_layout = v
+		_gs.save_settings()
+		_apply_layout())
+	cb_compact.add_theme_font_size_override("font_size", 14)
+	settings_vb.add_child(cb_compact)
 	# Font size section
 	var font_title := Label.new(); font_title.text = "Tamanho da fonte global"
 	font_title.add_theme_font_size_override("font_size", 22)
-	ajustes_vbox.add_child(font_title)
+	settings_vb.add_child(font_title)
 	var font_slider := HSlider.new()
 	font_slider.min_value = 0.8; font_slider.max_value = 1.5; font_slider.step = 0.1
 	font_slider.value = _gs.font_scale
@@ -408,11 +435,11 @@ func _ready() -> void:
 		_gs.font_scale = v
 		_gs.save_settings()
 		ThemeDB.fallback_font_size = int(24 * v))
-	ajustes_vbox.add_child(font_slider)
+	settings_vb.add_child(font_slider)
 	# Buttons
 	var save_btn2 := Button.new(); save_btn2.text = "Salvar jogo"
 	save_btn2.pressed.connect(_gs.save)
-	ajustes_vbox.add_child(save_btn2)
+	settings_vb.add_child(save_btn2)
 	save_btn = save_btn2
 	var reset_btn2 := Button.new(); reset_btn2.text = "Resetar progresso"
 	reset_btn2.pressed.connect(func():
@@ -420,10 +447,13 @@ func _ready() -> void:
 		_refresh_all()
 		_refresh_inventory()
 		_on_log("Progresso resetado"))
-	ajustes_vbox.add_child(reset_btn2)
+	settings_vb.add_child(reset_btn2)
 	reset_btn = reset_btn2
 	# apply font scale
 	ThemeDB.fallback_font_size = int(24 * _gs.font_scale)
+	# apply layout and background
+	battle_bg.visible = not _gs.disable_background
+	_apply_layout()
 	# start screen: only the INICIAR button remains visible
 	var _ss_title := start_screen.get_node_or_null("VBox/Title")
 	if _ss_title:
@@ -937,6 +967,11 @@ func _build_hero_portrait() -> void:
 	_hero_sp_bar.value = 0
 	_style_bar(_hero_sp_bar, Color(0.2, 0.9, 0.3))
 	hero_vbox.add_child(_hero_sp_bar)
+
+func _apply_layout() -> void:
+	var vb := menu_panel.get_node_or_null("VBox")
+	if vb:
+		vb.add_theme_constant_override("separation", 4 if _gs.compact_layout else 8)
 
 func _on_tick() -> void:
 	_gs.tick()

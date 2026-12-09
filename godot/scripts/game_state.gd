@@ -92,6 +92,7 @@ var reduce_particles: bool = false
 var low_quality: bool = false
 var disable_background: bool = false
 var font_scale: float = 1.0
+var compact_layout: bool = false
 
 # ---------- Dungeon data ----------
 const DUNGEONS: Array = [
@@ -1113,7 +1114,7 @@ func save() -> void:
 	_save_to(SAVE_PATH, SAVE_TMP)
 
 func save_settings() -> void:
-	var data := {"version": SETTINGS_VERSION, "audio": {"sfx_volume": sfx_volume}, "accessibility": {"reduce_shake": reduce_shake, "reduce_flash": reduce_flash, "reduce_motion": reduce_motion, "reduce_particles": reduce_particles, "low_quality": low_quality, "disable_background": disable_background, "font_scale": font_scale}}
+	var data := {"version": SETTINGS_VERSION, "audio": {"sfx_volume": sfx_volume}, 	"accessibility": {"reduce_shake": reduce_shake, "reduce_flash": reduce_flash, "reduce_motion": reduce_motion, "reduce_particles": reduce_particles, "low_quality": low_quality, "disable_background": disable_background, "font_scale": font_scale, "compact_layout": compact_layout}}
 	_write_json_atomic(SETTINGS_PATH, SETTINGS_TMP, data)
 
 func load_settings() -> void:
@@ -1147,6 +1148,7 @@ func load_settings() -> void:
 	low_quality = bool(acc.get("low_quality", false))
 	disable_background = bool(acc.get("disable_background", false))
 	font_scale = float(acc.get("font_scale", 1.0))
+	compact_layout = bool(acc.get("compact_layout", false))
 
 func _save_to(save_path: String, tmp_path: String) -> void:
 	var data := {
