@@ -12,3 +12,13 @@ android/local.properties
 
 # OS
 .DS_Store
+
+# Python venv
+.venv/
+
+# Freebuff sites build
+freebuff-sites-build/
+
+# Server runtime
+server.log
+server.pid
