@@ -11,40 +11,214 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_main")
 
-[node name="Header" type="VBoxContainer" parent="."]
+[node name="Bg" type="ColorRect" parent="."]
 layout_mode = 1
-anchors_preset = 10
+anchors_preset = 15
 anchor_right = 1.0
-offset_bottom = 70.0
+anchor_bottom = 1.0
+color = Color(0.04, 0.04, 0.1, 1)
 
-[node name="Title" type="Label" parent="Header"]
+[node name="VBox" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = -8.0
+
+[node name="Header" type="PanelContainer" parent="VBox"]
 layout_mode = 2
-text = "Sombra do Monarca"
-horizontal_alignment = 1
 
-[node name="Stats" type="HBoxContainer" parent="Header"]
+[node name="Stats" type="HBoxContainer" parent="VBox/Header"]
 layout_mode = 2
 alignment = 1
+theme_override_constants/separation = 12
 
-[node name="Lvl" type="Label" parent="Header/Stats"]
+[node name="Lvl" type="Label" parent="VBox/Header/Stats"]
 layout_mode = 2
-text = "Nível 1"
+text = "Nv 1"
 
-[node name="Gold" type="Label" parent="Header/Stats"]
+[node name="Gold" type="Label" parent="VBox/Header/Stats"]
 layout_mode = 2
 text = "Ouro 0"
 
-[node name="Mana" type="Label" parent="Header/Stats"]
+[node name="Mana" type="Label" parent="VBox/Header/Stats"]
 layout_mode = 2
 text = "Mana 0"
 
-[node name="Power" type="Label" parent="Header/Stats"]
+[node name="Power" type="Label" parent="VBox/Header/Stats"]
 layout_mode = 2
 text = "Poder 0"
 
-[node name="Combo" type="Label" parent="Header/Stats"]
+[node name="Combo" type="Label" parent="VBox/Header/Stats"]
 layout_mode = 2
 text = "Combo 0"
+
+[node name="Battle" type="HBoxContainer" parent="VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+alignment = 1
+theme_override_constants/separation = 16
+
+[node name="Hero" type="VBoxContainer" parent="VBox/Battle"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+
+[node name="VBox" type="VBoxContainer" parent="VBox/Battle/Hero"]
+layout_mode = 2
+alignment = 1
+
+[node name="Img" type="TextureRect" parent="VBox/Battle/Hero/VBox"]
+custom_minimum_size = Vector2(150, 150)
+layout_mode = 2
+size_flags_horizontal = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Bar" type="ProgressBar" parent="VBox/Battle/Hero/VBox"]
+layout_mode = 2
+max_value = 100.0
+value = 100.0
+
+[node name="HpText" type="Label" parent="VBox/Battle/Hero/VBox"]
+layout_mode = 2
+text = "100 / 100"
+horizontal_alignment = 1
+
+[node name="VS" type="Label" parent="VBox/Battle"]
+layout_mode = 2
+text = "VS"
+vertical_alignment = 1
+
+[node name="Monster" type="VBoxContainer" parent="VBox/Battle"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+
+[node name="VBox" type="VBoxContainer" parent="VBox/Battle/Monster"]
+layout_mode = 2
+alignment = 1
+
+[node name="Img" type="TextureRect" parent="VBox/Battle/Monster/VBox"]
+custom_minimum_size = Vector2(150, 150)
+layout_mode = 2
+size_flags_horizontal = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Bar" type="ProgressBar" parent="VBox/Battle/Monster/VBox"]
+layout_mode = 2
+max_value = 100.0
+value = 100.0
+
+[node name="HpText" type="Label" parent="VBox/Battle/Monster/VBox"]
+layout_mode = 2
+text = "0 / 0"
+horizontal_alignment = 1
+
+[node name="Name" type="Label" parent="VBox/Battle/Monster/VBox"]
+layout_mode = 2
+text = "Monstro"
+horizontal_alignment = 1
+
+[node name="Upgrades" type="HBoxContainer" parent="VBox"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 8
+
+[node name="UpAtk" type="Button" parent="VBox/Upgrades"]
+layout_mode = 2
+text = "ATK"
+
+[node name="Cost" type="Label" parent="VBox/Upgrades/UpAtk"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -18.0
+text = "10"
+
+[node name="UpHp" type="Button" parent="VBox/Upgrades"]
+layout_mode = 2
+text = "HP"
+
+[node name="Cost" type="Label" parent="VBox/Upgrades/UpHp"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -18.0
+text = "10"
+
+[node name="UpLvl" type="Button" parent="VBox/Upgrades"]
+layout_mode = 2
+text = "Nível"
+
+[node name="Cost" type="Label" parent="VBox/Upgrades/UpLvl"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -18.0
+text = "50"
+
+[node name="Skill" type="Button" parent="VBox/Upgrades"]
+layout_mode = 2
+text = "Skill"
+
+[node name="Back" type="Button" parent="VBox/Upgrades"]
+layout_mode = 2
+text = "Voltar"
+
+[node name="Log" type="RichTextLabel" parent="VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 60)
+bbcode_enabled = false
+scroll_following = true
+
+[node name="DungeonSelect" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Bg2" type="ColorRect" parent="DungeonSelect"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.04, 0.04, 0.1, 1)
+
+[node name="Title2" type="Label" parent="DungeonSelect"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 12.0
+offset_bottom = 42.0
+text = "Escolha a Dungeon"
+horizontal_alignment = 1
+
+[node name="DungeonGrid" type="GridContainer" parent="DungeonSelect"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -170.0
+offset_top = -220.0
+offset_right = 170.0
+offset_bottom = 220.0
+columns = 4
 
 [node name="MenuBtn" type="Button" parent="."]
 layout_mode = 1
@@ -56,170 +230,6 @@ offset_top = 8.0
 offset_right = -8.0
 offset_bottom = 40.0
 text = "Menu"
-
-[node name="DungeonSelect" type="Control" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = 75.0
-
-[node name="Title2" type="Label" parent="DungeonSelect"]
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_bottom = 30.0
-text = "Escolha a Dungeon"
-horizontal_alignment = 1
-
-[node name="DungeonGrid" type="GridContainer" parent="DungeonSelect"]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -160.0
-offset_top = -200.0
-offset_right = 160.0
-offset_bottom = 200.0
-columns = 4
-
-[node name="Battle" type="HBoxContainer" parent="."]
-visible = false
-layout_mode = 1
-anchors_preset = 14
-anchor_top = 0.5
-anchor_right = 1.0
-anchor_bottom = 0.5
-offset_top = -140.0
-offset_bottom = 100.0
-alignment = 1
-
-[node name="Hero" type="VBoxContainer" parent="Battle"]
-layout_mode = 2
-
-[node name="VBox" type="VBoxContainer" parent="Battle/Hero"]
-layout_mode = 2
-
-[node name="Img" type="TextureRect" parent="Battle/Hero/VBox"]
-custom_minimum_size = Vector2(120, 120)
-layout_mode = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Bar" type="ProgressBar" parent="Battle/Hero/VBox"]
-layout_mode = 2
-max_value = 100.0
-value = 100.0
-
-[node name="HpText" type="Label" parent="Battle/Hero/VBox"]
-layout_mode = 2
-text = "100 / 100"
-horizontal_alignment = 1
-
-[node name="VS" type="Label" parent="Battle"]
-layout_mode = 2
-text = "VS"
-
-[node name="Monster" type="VBoxContainer" parent="Battle"]
-layout_mode = 2
-
-[node name="VBox" type="VBoxContainer" parent="Battle/Monster"]
-layout_mode = 2
-
-[node name="Img" type="TextureRect" parent="Battle/Monster/VBox"]
-custom_minimum_size = Vector2(120, 120)
-layout_mode = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Bar" type="ProgressBar" parent="Battle/Monster/VBox"]
-layout_mode = 2
-max_value = 100.0
-value = 100.0
-
-[node name="HpText" type="Label" parent="Battle/Monster/VBox"]
-layout_mode = 2
-text = "0 / 0"
-horizontal_alignment = 1
-
-[node name="Name" type="Label" parent="Battle/Monster/VBox"]
-layout_mode = 2
-text = "Monstro"
-horizontal_alignment = 1
-
-[node name="Upgrades" type="HBoxContainer" parent="."]
-visible = false
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -150.0
-offset_bottom = -90.0
-alignment = 1
-
-[node name="UpAtk" type="Button" parent="Upgrades"]
-layout_mode = 2
-text = "Melhorar ATK"
-
-[node name="Cost" type="Label" parent="Upgrades/UpAtk"]
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_top = -18.0
-text = "10"
-
-[node name="UpHp" type="Button" parent="Upgrades"]
-layout_mode = 2
-text = "Melhorar HP"
-
-[node name="Cost" type="Label" parent="Upgrades/UpHp"]
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_top = -18.0
-text = "10"
-
-[node name="UpLvl" type="Button" parent="Upgrades"]
-layout_mode = 2
-text = "Subir nível"
-
-[node name="Cost" type="Label" parent="Upgrades/UpLvl"]
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_top = -18.0
-text = "50"
-
-[node name="Skill" type="Button" parent="Upgrades"]
-layout_mode = 2
-text = "Habilidade"
-
-[node name="Back" type="Button" parent="Upgrades"]
-layout_mode = 2
-text = "Voltar"
-
-[node name="Log" type="RichTextLabel" parent="."]
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -90.0
-offset_bottom = -60.0
-bbcode_enabled = false
-scroll_following = true
 
 [node name="TickTimer" type="Timer" parent="."]
 wait_time = 1.0
@@ -245,10 +255,10 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 40.0
-offset_top = 80.0
-offset_right = -40.0
-offset_bottom = -80.0
+offset_left = 30.0
+offset_top = 60.0
+offset_right = -30.0
+offset_bottom = -60.0
 
 [node name="VBox" type="VBoxContainer" parent="MenuPanel"]
 layout_mode = 2
