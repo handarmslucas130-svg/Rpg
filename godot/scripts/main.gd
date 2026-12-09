@@ -326,6 +326,7 @@ func _rebuild_dungeon_grid() -> void:
 	for d in _gs.DUNGEONS:
 		var card := _make_dungeon_card(d)
 		dungeon_grid.add_child(card)
+	_apply_button_effects()
 
 func _make_dungeon_card(d: Dictionary) -> Button:
 	var btn := Button.new()
@@ -390,6 +391,7 @@ func _build_shop() -> void:
 		row.add_child(buy_btn)
 		shop_list.add_child(row)
 	_refresh_shop_buttons()
+	_apply_button_effects()
 
 func _icon_for(path: String, px: int) -> TextureRect:
 	var tr := TextureRect.new()
@@ -451,6 +453,7 @@ func _build_team() -> void:
 		btn.pressed.connect(func(): _toggle_team_member(h))
 		team_list.add_child(btn)
 	_refresh_team()
+	_apply_button_effects()
 
 func _toggle_team_member(h: String) -> void:
 	if _gs.team.has(h):
@@ -495,6 +498,7 @@ func _build_achievements() -> void:
 		st.text = "OK" if bool(a.get("unlocked", false)) else "Bloq"
 		row.add_child(st)
 		ach_list.add_child(row)
+	_apply_button_effects()
 
 func _build_missions() -> void:
 	for c in miss_list.get_children():
@@ -525,6 +529,7 @@ func _build_missions() -> void:
 			done.modulate = Color(0.4, 0.8, 0.4)
 			row.add_child(done)
 		miss_list.add_child(row)
+	_apply_button_effects()
 
 func _build_craft() -> void:
 	for c in craft_list.get_children():
@@ -546,6 +551,7 @@ func _build_craft() -> void:
 				_refresh_all())
 		row.add_child(btn)
 		craft_list.add_child(row)
+	_apply_button_effects()
 
 func _build_leaderboard() -> void:
 	for c in rank_list.get_children():
@@ -565,6 +571,7 @@ func _build_leaderboard() -> void:
 		lbl.text = "%d. %s - Nv %d - %d ouro" % [i, e.get("name", "?"), int(e.get("level", 0)), int(e.get("gold", 0))]
 		rank_list.add_child(lbl)
 		i += 1
+	_apply_button_effects()
 
 func _connect_signals() -> void:
 	_gs.gold_changed.connect(_on_gold)
@@ -1110,7 +1117,10 @@ func _refresh_attrs_screen() -> void:
 		one.add_theme_font_size_override("font_size", 20)
 		row.add_child(one)
 		_attrs_list.add_child(row)
-	_attrs_summary.text = "Dano Físico: %d  Defesa: %d  Dano Mágico: %d  Velocidade: %d  Crítico: %.1f%%" % [_gs.atk * 10, _gs.def, _gs.esp * 10, _gs.sorte, _gs.sorte * 0.5]
+		_attrs_summary.text = "Dano Físico: %d  Defesa: %d  Dano Mágico: %d  Velocidade: %d  Crítico: %.1f%%" % [_gs.atk * 10, _gs.def, _gs.esp * 10, _gs.sorte, _gs.sorte * 0.5]
+	_apply_button_effects()
+
+
 
 func _finish_onboarding() -> void:
 	_gs.hero_class = _selected_class
@@ -1163,6 +1173,7 @@ func _build_hero_grid() -> void:
 		btn.pressed.connect(func(): selected_hero = h; _highlight_hero())
 		hero_grid.add_child(btn)
 	_highlight_hero()
+	_apply_button_effects()
 
 func _highlight_hero() -> void:
 	var i := 0
@@ -1253,10 +1264,22 @@ func _apply_safe_area() -> void:
 
 func _apply_button_effects() -> void:
 	for btn in _collect_buttons(self):
-		if btn.has_meta("_btn_eff"):
-			continue
-		btn.set_meta("_btn_eff", true)
-		btn.pressed.connect(func(): _button_click_effect(btn))
+		if not btn.has_meta("_btn_eff"):
+			btn.set_meta("_btn_eff", true)
+			btn.pressed.connect(func(): _button_click_effect(btn))
+		if not btn.has_meta("_btn_style"):
+			btn.set_meta("_btn_style", true)
+			_style_button(btn)
+
+func _style_button(btn: Button) -> void:
+	btn.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var st = btn.get_theme_stylebox(state)
+		if st is StyleBoxFlat:
+			var s: StyleBoxFlat = st.duplicate()
+			s.border_color = Color(0.55, 0.35, 0.85, 0.9)
+			s.set_border_width_all(2)
+			btn.add_theme_stylebox_override(state, s)
 
 func _collect_buttons(node: Node) -> Array:
 	var out: Array = []
@@ -1583,6 +1606,7 @@ func _refresh_inventory() -> void:
 		row.add_child(lbl)
 		row.add_child(eq)
 		inv_list.add_child(row)
+	_apply_button_effects()
 
 func _on_equip_confirmed() -> void:
 	if _pending_equip_idx >= 0:
