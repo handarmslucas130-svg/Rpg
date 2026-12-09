@@ -496,10 +496,19 @@ func _apply_safe_area() -> void:
 	var vp := get_viewport().get_visible_rect().size
 	if vp.x <= 0 or vp.y <= 0:
 		return
+	if safe.size.x <= 0 or safe.size.y <= 0:
+		# platform does not report a safe area; use the full viewport
+		offset_left = 0
+		offset_top = 0
+		offset_right = 0
+		offset_bottom = 0
+		print("SAFEAREA unavailable; using full viewport")
+		return
 	offset_left = safe.position.x
 	offset_top = safe.position.y
 	offset_right = safe.end.x - vp.x
 	offset_bottom = safe.end.y - vp.y
+	print("SAFEAREA pos=", safe.position, " size=", safe.size, " insets=", Vector4(safe.position.x, safe.position.y, vp.x - safe.end.x, vp.y - safe.end.y))
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
