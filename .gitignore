@@ -1,8 +1,14 @@
-.venv/
-__pycache__/
-*.pyc
-server.log
-server.pid
+# Keystore and secrets
+*.keystore
+*.jks
+*.keystore.b64
+release.keystore*
+
+# Android build
+android/build/
+android/.gradle/
+android/app/build/
+android/local.properties
+
+# OS
 .DS_Store
-Thumbs.db
-/freebuff-sites-build/
