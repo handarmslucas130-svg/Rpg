@@ -56,6 +56,7 @@ extends Control
 
 # Audio players
 var _hit_player: AudioStreamPlayer
+var selected_hero: String = "sable"
 var _crit_player: AudioStreamPlayer
 var _loot_player: AudioStreamPlayer
 var _levelup_player: AudioStreamPlayer
@@ -388,8 +389,6 @@ func _on_volume_changed(v: float) -> void:
 	var idx := AudioServer.get_bus_index("SFX")
 	AudioServer.set_bus_volume_db(idx, linear_to_db(v))
 	AudioServer.set_bus_mute(idx, v <= 0.0)
-
-var selected_hero: String = "sable"
 
 func _on_start() -> void:
 	start_screen.visible = false
