@@ -59,6 +59,11 @@ var _char_stats_panel: PanelContainer
 var _skill_buttons: Array = []
 var _hero_mp_bar: ProgressBar = null
 var _hero_sp_bar: ProgressBar = null
+var _long_press_timer: Timer = null
+var _long_press_item_idx: int = -1
+var _long_press_triggered: bool = false
+var _item_popup: PopupMenu = null
+var _popup_item_idx: int = -1
 var _shop_entries: Array = []
 var _char_stats_name: Label
 var _char_stats_sub: Label
@@ -339,6 +344,14 @@ func _ready() -> void:
 	tick_timer.start()
 	_refresh_all()
 	_build_hero_portrait()
+	_long_press_timer = Timer.new()
+	_long_press_timer.one_shot = true
+	_long_press_timer.wait_time = 0.6
+	_long_press_timer.timeout.connect(_on_long_press_timeout)
+	add_child(_long_press_timer)
+	_item_popup = PopupMenu.new()
+	_item_popup.id_pressed.connect(_on_item_popup_id_pressed)
+	add_child(_item_popup)
 	menu_panel.visible = false
 	_refresh_inventory()
 	# settings tab new layout
@@ -967,6 +980,53 @@ func _build_hero_portrait() -> void:
 	_hero_sp_bar.value = 0
 	_style_bar(_hero_sp_bar, Color(0.2, 0.9, 0.3))
 	hero_vbox.add_child(_hero_sp_bar)
+
+func _on_long_press_timeout() -> void:
+	_long_press_triggered = true
+	if _long_press_item_idx >= 0 and _long_press_item_idx < _gs.inventory.size():
+		_show_item_popup(_long_press_item_idx)
+
+func _show_item_popup(idx: int) -> void:
+	_popup_item_idx = idx
+	_item_popup.clear()
+	var item: Dictionary = _gs.inventory[idx]
+	var is_cons: bool = bool(item.get("consumable", false))
+	if not is_cons:
+		_item_popup.add_item("Equipar", 0)
+	if is_cons:
+		_item_popup.add_item("Usar", 1)
+		_item_popup.add_item("Consumir", 2)
+	_item_popup.add_item("Vender", 3)
+	_item_popup.add_item("Guardar", 4)
+	_item_popup.popup_centered()
+
+func _on_item_popup_id_pressed(id: int) -> void:
+	var idx := _popup_item_idx
+	if idx < 0 or idx >= _gs.inventory.size():
+		return
+	match id:
+		0:
+			_pending_equip_idx = idx
+			var it: Dictionary = _gs.inventory[idx]
+			var key := str(it.get("slot_key", ""))
+			var slot_name := str(it.get("slot", _gs._slot_label(key)))
+			var stats := _item_stats_text(it).strip_edges()
+			var msg := "Equipar %s no slot %s?" % [it.get("name", "Item"), slot_name]
+			if stats != "":
+				msg += "\n" + stats
+			if _gs.equipped.has(key):
+				var old: Dictionary = _gs.equipped[key]
+				msg += "\nSubstitui: %s" % old.get("name", "?")
+			_equip_dialog.dialog_text = msg
+			_equip_dialog.popup_centered()
+		1, 2:
+			_gs.use_consumable(idx)
+			_refresh_inventory()
+		3:
+			_gs.sell_item(idx)
+			_refresh_inventory()
+		4:
+			pass
 
 func _apply_layout() -> void:
 	var vb := menu_panel.get_node_or_null("VBox")
@@ -1940,12 +2000,27 @@ func _refresh_inventory() -> void:
 			else:
 				eq.text = "Equipar"
 				eq.disabled = str(item.get("slot_key", "")) == ""
-			eq.add_theme_font_size_override("font_size", 14)
+				eq.add_theme_font_size_override("font_size", 14)
 			var idx := i
+			# long-press support
+			eq.button_down.connect(func():
+				_long_press_item_idx = idx
+				_long_press_triggered = false
+				_long_press_timer.start())
+			eq.button_up.connect(func(): _long_press_timer.stop())
+			eq.canceled.connect(func(): _long_press_timer.stop())
 			if is_cons:
-				eq.pressed.connect(func(): _gs.use_consumable(idx))
+				eq.pressed.connect(func():
+					if _long_press_triggered:
+						_long_press_triggered = false
+						return
+					_gs.use_consumable(idx)
+					_refresh_inventory())
 			else:
 				eq.pressed.connect(func():
+					if _long_press_triggered:
+						_long_press_triggered = false
+						return
 					_pending_equip_idx = idx
 					var it: Dictionary = item
 					if idx >= 0 and idx < _gs.inventory.size():

@@ -1059,6 +1059,21 @@ func equip_item(index: int) -> bool:
 	save()
 	return true
 
+func sell_item(index: int) -> bool:
+	if index < 0 or index >= inventory.size():
+		return false
+	var item: Dictionary = inventory[index]
+	var price: int = int(item.get("cost", 0)) / 2
+	if price < 1:
+		price = 1
+	inventory.remove_at(index)
+	gold += price
+	gold_changed.emit(gold)
+	inventory_changed.emit()
+	log_message.emit("Vendeu %s (+%d ouro)" % [item.get("name", "Item"), price])
+	save()
+	return true
+
 func use_consumable(index: int) -> bool:
 	if index < 0 or index >= inventory.size():
 		return false
