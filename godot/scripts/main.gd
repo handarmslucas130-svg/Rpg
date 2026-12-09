@@ -124,7 +124,7 @@ func _ready() -> void:
 	start_screen.visible = true
 	# load screen backgrounds early so the first frame already has the start image
 	_add_screen_bg(start_screen, "res://assets/ui/screens/tela-inicial.jpg")
-	_add_screen_bg(char_create, "res://assets/ui/screens/tela-de-selecao.jpg")
+	_add_screen_bg(char_create, "res://assets/ui/screens/selecao1.png")
 	# borders on all screens
 	_add_screen_border(start_screen)
 	_add_screen_border(char_create)
@@ -277,6 +277,13 @@ func _ready() -> void:
 			battle.rotation = 0.0
 			battle.scale = Vector2.ONE)
 	ajustes_vbox.add_child(cb_motion)
+	# start screen: only the INICIAR button remains visible
+	var _ss_title := start_screen.get_node_or_null("VBox/Title")
+	if _ss_title:
+		_ss_title.visible = false
+	var _ss_sub := start_screen.get_node_or_null("VBox/Subtitle")
+	if _ss_sub:
+		_ss_sub.visible = false
 	# move the start button to the bottom center to match the start screen layout
 	var _ss_vbox := start_screen.get_node_or_null("VBox")
 	if _ss_vbox:
@@ -284,10 +291,21 @@ func _ready() -> void:
 		_ss_vbox.anchor_top = 1.0
 		_ss_vbox.anchor_right = 0.5
 		_ss_vbox.anchor_bottom = 1.0
-		_ss_vbox.offset_left = -160
-		_ss_vbox.offset_top = -160
-		_ss_vbox.offset_right = 160
+		_ss_vbox.offset_left = -200
+		_ss_vbox.offset_top = -180
+		_ss_vbox.offset_right = 200
 		_ss_vbox.offset_bottom = -24
+	# bigger button, bigger text, centered
+	start_btn.text = "INICIAR"
+	start_btn.custom_minimum_size = Vector2(320, 72)
+	start_btn.add_theme_font_size_override("font_size", 40)
+	start_btn.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	start_btn.pivot_offset = Vector2(160, 36)
+	start_btn.resized.connect(func(): start_btn.pivot_offset = start_btn.size * 0.5)
+	# idle pulse animation on the INICIAR button
+	var _pulse := create_tween().set_loops()
+	_pulse.tween_property(start_btn, "scale", Vector2(1.06, 1.06), 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_pulse.tween_property(start_btn, "scale", Vector2.ONE, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	# apply click/select feedback to every button in the tree
 	_apply_button_effects()
 	start_btn.grab_focus()
