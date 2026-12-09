@@ -550,12 +550,15 @@ func _run_smoke() -> void:
 	for i in range(10):
 		_gs.tick(1.0)
 		await get_tree().process_frame
-	_gs.save()
 	var lvl_before = _gs.level
-	var gold_before = _gs.gold
+	# first save, change state, then save again to exercise the atomic overwrite path
+	_gs.save()
+	var gold_after = _gs.gold + 123
+	_gs.gold = gold_after
+	_gs.save()
 	_gs.load_game()
-	if _gs.level != lvl_before or _gs.gold != gold_before:
-		print("SMOKE FAIL: load mismatch")
+	if _gs.level != lvl_before or _gs.gold != gold_after:
+		print("SMOKE FAIL: overwrite save mismatch (level/gold)")
 		get_tree().quit(1)
 		return
 	print("SMOKE OK")
