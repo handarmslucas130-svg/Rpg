@@ -81,6 +81,10 @@ var sfx_volume: float = 1.0
 var reduce_shake: bool = false
 var reduce_flash: bool = false
 var reduce_motion: bool = false
+var reduce_particles: bool = false
+var low_quality: bool = false
+var disable_background: bool = false
+var font_scale: float = 1.0
 
 # ---------- Dungeon data ----------
 const DUNGEONS: Array = [
@@ -333,7 +337,7 @@ const SAVE_VERSION := 1
 const SAVE_PATH := "user://save.json"
 const SAVE_TMP := "user://save.json.tmp"
 
-const SETTINGS_VERSION := 2
+const SETTINGS_VERSION := 3
 const SETTINGS_PATH := "user://settings.json"
 const SETTINGS_TMP := "user://settings.json.tmp"
 
@@ -994,7 +998,7 @@ func save() -> void:
 	_save_to(SAVE_PATH, SAVE_TMP)
 
 func save_settings() -> void:
-	var data := {"version": SETTINGS_VERSION, "audio": {"sfx_volume": sfx_volume}, "accessibility": {"reduce_shake": reduce_shake, "reduce_flash": reduce_flash, "reduce_motion": reduce_motion}}
+	var data := {"version": SETTINGS_VERSION, "audio": {"sfx_volume": sfx_volume}, "accessibility": {"reduce_shake": reduce_shake, "reduce_flash": reduce_flash, "reduce_motion": reduce_motion, "reduce_particles": reduce_particles, "low_quality": low_quality, "disable_background": disable_background, "font_scale": font_scale}}
 	_write_json_atomic(SETTINGS_PATH, SETTINGS_TMP, data)
 
 func load_settings() -> void:
@@ -1024,6 +1028,10 @@ func load_settings() -> void:
 	reduce_shake = bool(acc.get("reduce_shake", false))
 	reduce_flash = bool(acc.get("reduce_flash", false))
 	reduce_motion = bool(acc.get("reduce_motion", false))
+	reduce_particles = bool(acc.get("reduce_particles", false))
+	low_quality = bool(acc.get("low_quality", false))
+	disable_background = bool(acc.get("disable_background", false))
+	font_scale = float(acc.get("font_scale", 1.0))
 
 func _save_to(save_path: String, tmp_path: String) -> void:
 	var data := {
