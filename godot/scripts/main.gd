@@ -131,7 +131,7 @@ func _ready() -> void:
 			battle.scale = Vector2.ONE)
 	ajustes_vbox.add_child(cb_motion)
 	start_btn.grab_focus()
-	call_deferred("_log_start_button")
+	call_deferred("_log_rect", "STARTBTN", start_btn)
 	if OS.get_environment("SMOKE") == "1" or OS.get_cmdline_args().has("--smoke"):
 		call_deferred("_run_smoke")
 
@@ -439,6 +439,7 @@ func _on_start() -> void:
 	print("CHARSELECT")
 	_build_hero_grid()
 	name_input.grab_focus()
+	call_deferred("_log_rect", "STARTGAMEBTN", start_game_btn)
 
 func _build_hero_grid() -> void:
 	for c in hero_grid.get_children():
@@ -495,6 +496,7 @@ func _on_start_game() -> void:
 		battle.visible = true
 		upgrades.visible = true
 	_gs.save()
+	call_deferred("_log_rect", "MENUBTN", menu_btn)
 
 func _apply_safe_area() -> void:
 	var safe := DisplayServer.get_display_safe_area()
@@ -532,13 +534,13 @@ func _handle_back() -> void:
 		start_screen.visible = true
 		start_btn.grab_focus()
 
-func _log_start_button() -> void:
+func _log_rect(tag: String, node: Control) -> void:
 	await get_tree().process_frame
 	var vp := get_viewport().get_visible_rect().size
 	if vp.x <= 0 or vp.y <= 0:
 		return
-	var c := start_btn.get_global_rect().get_center()
-	print("STARTBTN %.6f %.6f" % [c.x / vp.x, c.y / vp.y])
+	var c := node.get_global_rect().get_center()
+	print("%s %.6f %.6f" % [tag, c.x / vp.x, c.y / vp.y])
 
 func _run_smoke() -> void:
 	await get_tree().process_frame
@@ -601,6 +603,7 @@ func _hit_stop(duration: float = 0.08, slow: float = 0.05) -> void:
 
 func _toggle_menu() -> void:
 	menu_panel.visible = not menu_panel.visible
+	print("MENU_OPEN" if menu_panel.visible else "MENU_CLOSED")
 	if menu_panel.visible:
 		close_menu_btn.grab_focus()
 	else:
