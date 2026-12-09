@@ -497,7 +497,6 @@ func _ready() -> void:
 	# apply click/select feedback to every button in the tree
 	_apply_button_effects()
 	start_btn.grab_focus()
-	call_deferred("_log_rect", "STARTBTN", start_btn)
 	if OS.get_environment("SMOKE") == "1" or OS.get_cmdline_args().has("--smoke"):
 		call_deferred("_run_smoke")
 
@@ -1479,7 +1478,6 @@ func _finish_onboarding() -> void:
 		battle.visible = true
 		_on_dungeon_changed(_gs.dungeon["name"])
 	_gs.save()
-	call_deferred("_log_rect", "MENUBTN", menu_btn)
 
 func _on_start() -> void:
 	start_screen.visible = false
@@ -1490,7 +1488,6 @@ func _on_start() -> void:
 		hero_grid.get_child(0).grab_focus()
 	else:
 		start_game_btn.grab_focus()
-	call_deferred("_log_rect", "STARTGAMEBTN", start_game_btn)
 
 func _build_hero_grid() -> void:
 	var _sc := hero_grid.get_parent() as ScrollContainer
