@@ -412,7 +412,9 @@ func tick(delta: float = 1.0) -> void:
 		mon_index += 1
 		spawn_monster()
 	else:
-		monster_changed.emit(_current_monster_tex(), "Monstro %d" % (mon_index + 1), maxi(0, mon_hp), mon_max_hp)
+		var _is_boss: bool = (mon_index + 1) % 5 == 0 and dungeon.has("bosses") and not dungeon["bosses"].is_empty()
+		var _mname: String = ("BOSS %d" if _is_boss else "Monstro %d") % (mon_index + 1)
+		monster_changed.emit(_current_monster_tex(), _mname, maxi(0, mon_hp), mon_max_hp)
 
 	# enemy damage reduced by def
 	var enemy_dmg: int = maxi(1, int(round(mon_max_hp * 0.001)) - def / 5)
