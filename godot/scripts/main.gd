@@ -85,6 +85,7 @@ func _ready() -> void:
 		push_error("FATAL: GameState autoload missing at /root/GameState")
 		get_tree().quit(1)
 		return
+	_setup_gamepad_actions()
 	_apply_safe_area()
 	get_viewport().size_changed.connect(_apply_safe_area)
 	# show start screen first
@@ -524,6 +525,16 @@ func _on_start_game() -> void:
 		battle.visible = true
 		upgrades.visible = true
 	_gs.save()
+
+func _setup_gamepad_actions() -> void:
+	var a := InputEventJoypadButton.new()
+	a.button_index = JOY_BUTTON_A
+	if not InputMap.action_has_event("ui_accept", a):
+		InputMap.action_add_event("ui_accept", a)
+	var b := InputEventJoypadButton.new()
+	b.button_index = JOY_BUTTON_B
+	if not InputMap.action_has_event("ui_cancel", b):
+		InputMap.action_add_event("ui_cancel", b)
 
 func _apply_safe_area() -> void:
 	var safe := DisplayServer.get_display_safe_area()
