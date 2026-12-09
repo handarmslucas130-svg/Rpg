@@ -71,14 +71,6 @@ var _mon_squash_tween: Tween
 var _mon_flash_tween: Tween
 var _battle_zoom_tween: Tween
 
-# Floating text pool
-var _float_pool: Array[Label] = []
-const POOL_SIZE := 24
-
-# Loot drop pool
-var _loot_pool: Array[Control] = []
-const LOOT_POOL_SIZE := 12
-
 func _ready() -> void:
 	_gs = get_node_or_null("/root/GameState")
 	if _gs == null:
@@ -115,8 +107,6 @@ func _ready() -> void:
 	tick_timer.timeout.connect(_on_tick)
 	tick_timer.start()
 	_refresh_all()
-	_init_float_pool()
-	_init_loot_pool()
 	menu_panel.visible = false
 	_refresh_inventory()
 	# accessibility toggles in Ajustes
@@ -151,22 +141,6 @@ func _make_player(path: String) -> AudioStreamPlayer:
 	p.bus = "SFX"
 	add_child(p)
 	return p
-
-func _init_float_pool() -> void:
-	for i in POOL_SIZE:
-		var l := Label.new()
-		l.visible = false
-		l.add_theme_color_override("font_color", Color(1, 0.32, 0.32))
-		l.add_theme_font_size_override("font_size", 18)
-		dmg_layer.add_child(l)
-		_float_pool.append(l)
-
-func _init_loot_pool() -> void:
-	for i in LOOT_POOL_SIZE:
-		var c := _make_loot_node()
-		c.visible = false
-		loot_layer.add_child(c)
-		_loot_pool.append(c)
 
 func _make_loot_node() -> Control:
 	var c := Control.new()
@@ -423,13 +397,8 @@ func _on_loot_dropped(items: Array) -> void:
 		_spawn_loot(it)
 
 func _spawn_loot(it: Dictionary) -> void:
-	var node: Control = null
-	for c in _loot_pool:
-		if not c.visible:
-			node = c
-			break
-	if node == null:
-		return
+	var node := _make_loot_node()
+	loot_layer.add_child(node)
 	var img: TextureRect = node.get_node("Img")
 	var lbl: Label = node.get_node("Lbl")
 	var text := ""
@@ -446,13 +415,10 @@ func _spawn_loot(it: Dictionary) -> void:
 			img.modulate = _gs.RARITY_COLORS.get(it.get("rarity", "Comum"), Color.WHITE)
 	lbl.text = text
 	node.position = Vector2(mon_img.global_position.x - loot_layer.global_position.x, mon_img.global_position.y - loot_layer.global_position.y)
-	node.visible = true
 	var tw := create_tween()
 	tw.tween_property(node, "position", Vector2(60, 60), 0.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_property(node, "modulate:a", 0.0, 0.3)
-	tw.finished.connect(func():
-		node.visible = false
-		node.modulate.a = 1.0)
+	tw.finished.connect(func(): node.queue_free())
 
 func _on_reset() -> void:
 	_gs.reset()
@@ -707,23 +673,16 @@ func _refresh_inventory() -> void:
 		empty.text = "Mochila vazia"
 		inv_list.add_child(empty)
 
-# Floating damage text (pooled)
+# Floating damage text
 func show_damage(text: String, x: float, y: float, color: Color = Color(1, 0.32, 0.32)) -> void:
-	var lbl: Label = null
-	for l in _float_pool:
-		if not l.visible:
-			lbl = l
-			break
-	if lbl == null:
-		return
+	var lbl := Label.new()
+	lbl.add_theme_font_size_override("font_size", 18)
 	lbl.text = text
 	lbl.position = Vector2(x, y)
 	lbl.modulate = color
-	lbl.visible = true
+	dmg_layer.add_child(lbl)
 	var tw := create_tween()
 	tw.tween_property(lbl, "position:y", y - 40, 1.0)
 	tw.parallel().tween_property(lbl, "modulate:a", 0.0, 1.0)
-	tw.finished.connect(func():
-		lbl.visible = false
-		lbl.modulate.a = 1.0)
+	tw.finished.connect(func(): lbl.queue_free())
 
