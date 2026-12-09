@@ -170,6 +170,21 @@ const SHOP_ITEMS: Array = [
 	{"id": "arm-09", "name": "Presas do Crepúsculo", "rarity": "Épico", "slot": "Adaga", "slot_key": "weapon", "cost": 2313270, "min_level": 36, "icon": "res://assets/weapons/adaga/09_presas-do-crepusculo.png", "atk": 90, "esp": 22},
 	{"id": "arm-39", "name": "Revólver do Caos", "rarity": "Épico", "slot": "Pistola", "slot_key": "weapon", "cost": 2313270, "min_level": 36, "icon": "res://assets/weapons/pistola/39_revolver-do-caos.png", "atk": 90, "esp": 22},
 	{"id": "arm-24", "name": "Tomo Proibido", "rarity": "Épico", "slot": "Orbe", "slot_key": "weapon", "cost": 2313270, "min_level": 36, "icon": "res://assets/weapons/orbe/24_tomo-proibido.png", "atk": 45, "esp": 90},
+	# Legendary: boss drops only (drop_only). Not sold in the shop.
+	{"id": "arm-05", "name": "Lâmina do Monarca", "rarity": "Lendário", "slot": "Espada", "slot_key": "weapon", "cost": 0, "min_level": 40, "icon": "res://assets/weapons/espada/05_lamina-do-monarca.png", "atk": 180, "esp": 45, "drop_only": true},
+	{"id": "arm-10", "name": "Adagas do Vazio", "rarity": "Lendário", "slot": "Adaga", "slot_key": "weapon", "cost": 0, "min_level": 40, "icon": "res://assets/weapons/adaga/10_adagas-do-vazio.png", "atk": 180, "esp": 45, "drop_only": true},
+	{"id": "arm-15", "name": "Arco Celestial", "rarity": "Lendário", "slot": "Arco", "slot_key": "weapon", "cost": 0, "min_level": 40, "icon": "res://assets/weapons/arco/15_arco-celestial.png", "atk": 180, "esp": 45, "drop_only": true},
+	{"id": "arm-20", "name": "Cetro da Aurora", "rarity": "Lendário", "slot": "Cajado", "slot_key": "weapon", "cost": 0, "min_level": 40, "icon": "res://assets/weapons/cajado/20_cetro-da-aurora.png", "atk": 90, "esp": 180, "drop_only": true},
+	{"id": "arm-25", "name": "Orbe do Abismo", "rarity": "Lendário", "slot": "Orbe", "slot_key": "weapon", "cost": 0, "min_level": 40, "icon": "res://assets/weapons/orbe/25_orbe-do-abismo.png", "atk": 90, "esp": 180, "drop_only": true},
+	{"id": "arm-30", "name": "Punho do Titã", "rarity": "Lendário", "slot": "Manopla", "slot_key": "weapon", "cost": 0, "min_level": 40, "icon": "res://assets/weapons/manopla/30_punho-do-tita.png", "atk": 180, "esp": 45, "drop_only": true},
+	{"id": "arm-35", "name": "Martelo do Juízo", "rarity": "Lendário", "slot": "Martelo", "slot_key": "weapon", "cost": 0, "min_level": 40, "icon": "res://assets/weapons/martelo/35_martelo-do-juizo.png", "atk": 180, "esp": 45, "drop_only": true},
+	{"id": "arm-40", "name": "Pistola do Monarca", "rarity": "Lendário", "slot": "Pistola", "slot_key": "weapon", "cost": 0, "min_level": 40, "icon": "res://assets/weapons/pistola/40_pistola-do-monarca.png", "atk": 180, "esp": 45, "drop_only": true},
+	{"id": "equ-05", "name": "Amuleto do Vazio", "rarity": "Lendário", "slot": "Amuleto", "slot_key": "amulet", "cost": 0, "min_level": 40, "icon": "res://assets/equipment/amuleto/05_amuleto-do-vazio.png", "hp": 720, "mana": 180, "drop_only": true},
+	{"id": "equ-10", "name": "Anel Soberano", "rarity": "Lendário", "slot": "Anel", "slot_key": "ring", "cost": 0, "min_level": 40, "icon": "res://assets/equipment/anel/10_anel-soberano.png", "esp": 180, "sorte": 45, "drop_only": true},
+	{"id": "equ-15", "name": "Coroa do Monarca", "rarity": "Lendário", "slot": "Elmo", "slot_key": "helmet", "cost": 0, "min_level": 40, "icon": "res://assets/equipment/elmo/15_coroa-do-monarca.png", "hp": 720, "def": 90, "drop_only": true},
+	{"id": "equ-20", "name": "Peitoral do Vazio", "rarity": "Lendário", "slot": "Peitoral", "slot_key": "chest", "cost": 0, "min_level": 40, "icon": "res://assets/equipment/peitoral/20_peitoral-do-vazio.png", "hp": 900, "def": 90, "drop_only": true},
+	{"id": "equ-25", "name": "Botas do Vento", "rarity": "Lendário", "slot": "Botas", "slot_key": "boots", "cost": 0, "min_level": 40, "icon": "res://assets/equipment/botas/25_botas-do-vento.png", "def": 90, "sorte": 60, "drop_only": true},
+	{"id": "equ-30", "name": "Cinto do Monarca", "rarity": "Lendário", "slot": "Cinto", "slot_key": "belt", "cost": 0, "min_level": 40, "icon": "res://assets/equipment/cinto/30_cinto-do-monarca.png", "hp": 720, "def": 45, "drop_only": true},
 ]
 
 const RARITY_COLORS := {
@@ -488,8 +503,21 @@ func _slot_icon(key: String) -> String:
 	return "res://assets/icons/ic_gem.png"
 
 func _make_gear_drop(idx: int) -> Dictionary:
-	var key: String = ["weapon", "helmet", "chest", "boots", "belt", "ring", "amulet"][randi() % 7]
 	var rarity := _rarity_for_index(idx)
+	# Legendary drops use the real 14-item catalog (boss drops only).
+	if rarity == "Lendário" or rarity == "Lendario":
+		var legendaries: Array = []
+		for it in SHOP_ITEMS:
+			var r: String = str(it.get("rarity", ""))
+			if r == "Lendário" or r == "Lendario":
+				legendaries.append(it)
+		if not legendaries.is_empty():
+			var chosen: Dictionary = legendaries[randi() % legendaries.size()].duplicate()
+			chosen.erase("cost")
+			chosen.erase("min_level")
+			chosen.erase("drop_only")
+			return chosen
+	var key: String = ["weapon", "helmet", "chest", "boots", "belt", "ring", "amulet"][randi() % 7]
 	var p: int = _item_power(rarity) + idx * 2
 	var gear := {
 		"name": _random_gear_drop(), "rarity": rarity,

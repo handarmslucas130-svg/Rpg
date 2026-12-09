@@ -209,6 +209,8 @@ func _build_shop() -> void:
 	_shop_gold_lbl.add_theme_font_size_override("font_size", 16)
 	shop_list.add_child(_shop_gold_lbl)
 	for item in _gs.SHOP_ITEMS:
+		if bool(item.get("drop_only", false)):
+			continue
 		var row := HBoxContainer.new()
 		row.set_meta("item", item)
 		row.add_theme_constant_override("separation", 6)
