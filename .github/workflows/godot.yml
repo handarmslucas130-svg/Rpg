@@ -143,10 +143,15 @@ jobs:
                 exit 1
               fi
               adb pull /sdcard/ui.xml "ui_${NAME}.xml" >/dev/null 2>&1 || true
+              if [ -f "ui_${NAME}.xml" ]; then
+                echo "UI_${NAME}_DUMP_PACKAGES: $(grep -o 'package="[^"]*"' ui_${NAME}.xml | sort -u | tr '\n' ' ')"
+              fi
               if [ -f "ui_${NAME}.xml" ] && grep -q 'package="com.sombra.monarca"' "ui_${NAME}.xml"; then
                 echo "UI_${NAME}_OK"
               else
                 echo "UI_${NAME}_MISSING_APP_WINDOW"
+                echo "=== logcat tail ==="
+                adb logcat -d | tail -40
                 exit 1
               fi
             }
@@ -157,7 +162,7 @@ jobs:
             echo "== launch =="
             adb logcat -c
             adb shell monkey -p com.sombra.monarca -c android.intent.category.LAUNCHER 1
-            sleep 40
+            sleep 60
             dump_ui launch
             echo "== safe area logged by app =="
             if adb logcat -d | grep -q "SAFEAREA"; then
