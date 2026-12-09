@@ -15,6 +15,8 @@ signal loot_dropped(items: Array)
 signal combo_changed(value: int)
 signal crit_hit(damage: int)
 signal skill_ready_changed(ready: bool)
+signal damage_dealt_to_monster(amount: int, is_crit: bool)
+signal damage_dealt_to_hero(amount: int)
 
 # ---------- State ----------
 var level: int = 1
@@ -144,7 +146,7 @@ func tick(delta: float = 1.0) -> void:
 	var dmg: int = atk
 	if is_crit:
 		dmg = atk * 2
-		crit_hit.emit(dmg)
+	damage_dealt_to_monster.emit(dmg, is_crit)
 	mon_hp -= dmg
 	if mon_hp <= 0:
 		gold += mon_gold
@@ -182,6 +184,7 @@ func tick(delta: float = 1.0) -> void:
 	monster_changed.emit(_current_monster_tex(), "Monstro %d" % (mon_index + 1), maxi(0, mon_hp), mon_max_hp)
 
 	var enemy_dmg: int = maxi(1, int(round(mon_max_hp * 0.001)))
+	damage_dealt_to_hero.emit(enemy_dmg)
 	hp -= enemy_dmg
 	if hp <= 0:
 		hp = max_hp
@@ -275,8 +278,8 @@ func use_skill() -> bool:
 	skill_cooldown_left = 5.0
 	# deal 3x atk
 	var dmg: int = atk * 3
+	damage_dealt_to_monster.emit(dmg, true)
 	mon_hp -= dmg
-	crit_hit.emit(dmg)
 	log_message.emit("Habilidade! -%d" % dmg)
 	if mon_hp <= 0:
 		gold += mon_gold

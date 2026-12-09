@@ -156,6 +156,8 @@ func _connect_signals() -> void:
 	GameState.combo_changed.connect(_on_combo)
 	GameState.crit_hit.connect(_on_crit)
 	GameState.skill_ready_changed.connect(_on_skill_ready)
+	GameState.damage_dealt_to_monster.connect(_on_damage_monster)
+	GameState.damage_dealt_to_hero.connect(_on_damage_hero)
 	GameState.loot_dropped.connect(_on_loot_dropped)
 
 	menu_btn.pressed.connect(_toggle_menu)
@@ -232,6 +234,17 @@ func _on_combo(v: int) -> void:
 
 func _on_crit(dmg: int) -> void:
 	show_damage("CRÍTICO -%d" % dmg, mon_img.global_position.x - battle.global_position.x + 40, mon_img.global_position.y - battle.global_position.y, Color(1, 0.85, 0.2))
+
+func _on_damage_monster(amount: int, is_crit: bool) -> void:
+	var pos := mon_img.global_position - dmg_layer.global_position
+	if is_crit:
+		show_damage("CRÍTICO -%d" % amount, pos.x + 40, pos.y, Color(1, 0.85, 0.2))
+	else:
+		show_damage("-%d" % amount, pos.x + 40, pos.y, Color(1, 0.32, 0.32))
+
+func _on_damage_hero(amount: int) -> void:
+	var pos := hero_img.global_position - dmg_layer.global_position
+	show_damage("-%d" % amount, pos.x + 40, pos.y, Color(1, 0.32, 0.32))
 
 func _on_skill_ready(ready: bool) -> void:
 	skill_btn.disabled = not ready
