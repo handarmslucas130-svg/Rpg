@@ -1,12 +1,11 @@
-name: Godot Android Emulator Test
+name: Godot CI
 
 on:
   push:
-    branches: [ main ]
   workflow_dispatch:
 
 jobs:
-  build:
+  build-and-test:
     runs-on: ubuntu-latest
     container:
       image: barichello/godot-ci:4.3.0
@@ -16,6 +15,12 @@ jobs:
 
       - name: Import project
         run: godot --headless --path godot --import
+
+      - name: Smoke test
+        run: SMOKE=1 godot --headless --path godot res://scenes/main.tscn
+
+      - name: Gamepad focus test
+        run: godot --headless --path godot --script res://tests/gamepad_test.gd
 
       - name: Export debug APK (signed with CI debug keystore)
         run: |
@@ -35,10 +40,11 @@ jobs:
         with:
           name: sombra-apk
           path: build/sombra.apk
-          retention-days: 7
+          retention-days: 30
 
   emulator:
-    needs: build
+    needs: build-and-test
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Download APK
