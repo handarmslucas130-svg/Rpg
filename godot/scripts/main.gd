@@ -153,6 +153,26 @@ func _ready() -> void:
 	start_game_btn.custom_minimum_size = Vector2(400, 100)
 	start_game_btn.add_theme_font_size_override("font_size", 48)
 	start_game_btn.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# frame the selectable heroes on the left side
+	var _scroll := char_create.get_node_or_null("VBox/Scroll")
+	var _vbox3 := char_create.get_node_or_null("VBox")
+	if _scroll != null and _vbox3 != null and _scroll.get_parent() == _vbox3:
+		var frame := PanelContainer.new()
+		frame.name = "HeroFrame"
+		frame.anchor_left = 0.02
+		frame.anchor_top = 0.30
+		frame.anchor_right = 0.42
+		frame.anchor_bottom = 0.92
+		char_create.add_child(frame)
+		_vbox3.remove_child(_scroll)
+		frame.add_child(_scroll)
+		_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		var _st := StyleBoxFlat.new()
+		_st.bg_color = Color(0, 0, 0, 0.25)
+		_st.border_color = Color(0.55, 0.35, 0.85, 0.9)
+		_st.set_border_width_all(2)
+		frame.add_theme_stylebox_override("panel", _st)
 	back_btn_cc.visible = false
 	# left character stats panel (matches mockup)
 	_char_stats_panel = PanelContainer.new()
