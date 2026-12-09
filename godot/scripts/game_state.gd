@@ -504,9 +504,12 @@ func _save_to(save_path: String, tmp_path: String) -> void:
 		return
 	f.store_string(JSON.stringify(data))
 	f.close()
-	if FileAccess.file_exists(save_path):
-		DirAccess.remove_absolute(save_path)
-	DirAccess.rename_absolute(tmp_path, save_path)
+	var err := DirAccess.rename_absolute(tmp_path, save_path)
+	if err != OK:
+		# fallback for platforms where rename does not overwrite an existing file
+		if FileAccess.file_exists(save_path):
+			DirAccess.remove_absolute(save_path)
+		DirAccess.rename_absolute(tmp_path, save_path)
 
 func load_game() -> void:
 	var data: Dictionary = {}
