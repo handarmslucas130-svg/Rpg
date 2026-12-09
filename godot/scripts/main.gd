@@ -1119,14 +1119,16 @@ func _refresh_attrs_screen() -> void:
 		var lbl := Label.new()
 		lbl.text = str(a[0])
 		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lbl.add_theme_font_size_override("font_size", 36)
 		row.add_child(lbl)
 		var val := Label.new()
 		val.text = str(a[2])
 		val.custom_minimum_size = Vector2(48, 0)
+		val.add_theme_font_size_override("font_size", 36)
 		row.add_child(val)
 		var minus := Button.new(); minus.text = "-"
 		minus.custom_minimum_size = Vector2(44, 44)
-		minus.add_theme_font_size_override("font_size", 28)
+		minus.add_theme_font_size_override("font_size", 42)
 		var attr_name: String = a[1]
 		minus.pressed.connect(func():
 			if _gs.unspend_point(attr_name):
@@ -1135,7 +1137,7 @@ func _refresh_attrs_screen() -> void:
 		row.add_child(minus)
 		var plus := Button.new(); plus.text = "+"
 		plus.custom_minimum_size = Vector2(44, 44)
-		plus.add_theme_font_size_override("font_size", 28)
+		plus.add_theme_font_size_override("font_size", 42)
 		plus.pressed.connect(func():
 			if _gs.spend_point(attr_name):
 				_refresh_attrs_screen())
