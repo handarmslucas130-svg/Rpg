@@ -18,19 +18,9 @@ var _gs: Node
 @onready var mon_bar: ProgressBar = $VBox/Battle/Monster/VBox/Bar
 @onready var mon_hp_text: Label = $VBox/Battle/Monster/VBox/HpText
 @onready var mon_name: Label = $VBox/Battle/Monster/VBox/Name
-@onready var upgrades: HBoxContainer = $VBox/Upgrades
-@onready var up_atk_btn: Button = $VBox/Upgrades/UpAtk
-@onready var up_def_btn: Button = $VBox/Upgrades/UpDef
-@onready var up_esp_btn: Button = $VBox/Upgrades/UpEsp
-@onready var up_hp_btn: Button = $VBox/Upgrades/UpHp
-@onready var up_lvl_btn: Button = $VBox/Upgrades/UpLvl
-@onready var cost_atk: Label = $VBox/Upgrades/UpAtk/Cost
-@onready var cost_def: Label = $VBox/Upgrades/UpDef/Cost
-@onready var cost_esp: Label = $VBox/Upgrades/UpEsp/Cost
-@onready var cost_hp: Label = $VBox/Upgrades/UpHp/Cost
-@onready var cost_lvl: Label = $VBox/Upgrades/UpLvl/Cost
-@onready var back_btn: Button = $VBox/Upgrades/Back
-@onready var skill_btn: Button = $VBox/Upgrades/Skill
+@onready var upgrades: HBoxContainer = null
+@onready var skill_btn: Button = null
+@onready var back_btn: Button = null
 @onready var log_box: RichTextLabel = $VBox/Log
 @onready var tick_timer: Timer = $TickTimer
 @onready var dmg_layer: Control = $DmgLayer
@@ -66,6 +56,7 @@ var _hit_player: AudioStreamPlayer
 var selected_hero: String = "sable"
 # char selection stats panel refs
 var _char_stats_panel: PanelContainer
+var _skill_buttons: Array = []
 var _char_stats_name: Label
 var _char_stats_sub: Label
 var _char_stats_rank: Label
@@ -728,25 +719,76 @@ func _connect_signals() -> void:
 	_buy_dialog.confirmed.connect(_on_buy_confirmed)
 	add_child(_buy_dialog)
 	vol_slider.value_changed.connect(_on_volume_changed)
-	up_atk_btn.pressed.connect(func():
-		if _gs.upgrade_atk(): _refresh_upgrades())
-	up_def_btn.pressed.connect(func():
-		if _gs.upgrade_def(): _refresh_upgrades())
-	up_esp_btn.pressed.connect(func():
-		if _gs.upgrade_esp(): _refresh_upgrades())
-	up_hp_btn.pressed.connect(func():
-		if _gs.upgrade_hp(): _refresh_upgrades())
-	up_lvl_btn.pressed.connect(func():
-		if _gs.upgrade_level(): _refresh_upgrades())
+	_build_combat_skills()
+
+func _build_combat_skills() -> void:
+	_skill_buttons.clear()
+	var vbox := get_node_or_null("VBox")
+	if vbox == null:
+		return
+	var skills := [
+		{"name": "Golpe Sombrio", "desc": "Dano físico alto em um alvo."},
+		{"name": "Bola de Fogo", "desc": "Dano mágico em área."},
+		{"name": "Cura Vital", "desc": "Recupera HP do herói."},
+		{"name": "Escudo Arcano", "desc": "Aumenta defesa por alguns segundos."},
+		{"name": "Golpe Crítico", "desc": "Próximo ataque sempre crítico."},
+		{"name": "Roubo de Vida", "desc": "Cura baseada no dano causado."},
+		{"name": "Tempestade de Mana", "desc": "Dano mágico e recupera mana."},
+		{"name": "Investida", "desc": "Dano físico e aumenta velocidade."},
+		{"name": "Bencao do Monarca", "desc": "Buff de ataque e defesa."},
+		{"name": "Ultimato", "desc": "Dano massivo com recarga longa."},
+	]
+	var grid := GridContainer.new()
+	grid.columns = 5
+	grid.alignment = BoxContainer.ALIGNMENT_CENTER
+	for i in skills.size():
+		var s: Dictionary = skills[i]
+		var btn := Button.new()
+		btn.text = s["name"]
+		btn.tooltip_text = s["desc"]
+		btn.custom_minimum_size = Vector2(120, 44)
+		btn.modulate = Color(1, 1, 1, 0.9)
+		var st := StyleBoxFlat.new()
+		st.bg_color = Color(0.08, 0.06, 0.16, 0.9)
+		st.border_color = Color(0.55, 0.35, 0.85, 0.9)
+		st.set_border_width_all(2)
+		btn.add_theme_stylebox_override("normal", st)
+		var sh := st.duplicate(); sh.bg_color = Color(0.16, 0.12, 0.26, 0.9)
+		btn.add_theme_stylebox_override("hover", sh)
+		var sp := st.duplicate(); sp.bg_color = Color(0.04, 0.03, 0.10, 0.9)
+		btn.add_theme_stylebox_override("pressed", sp)
+		btn.add_theme_font_size_override("font_size", 16)
+		var idx := i
+		btn.pressed.connect(func(): _on_use_skill(idx))
+		grid.add_child(btn)
+		_skill_buttons.append(btn)
+	vbox.add_child(grid)
+	# Back button
+	back_btn = Button.new()
+	back_btn.text = "Voltar"
+	back_btn.custom_minimum_size = Vector2(120, 40)
 	back_btn.pressed.connect(_on_back)
-	skill_btn.pressed.connect(_on_skill)
+	vbox.add_child(back_btn)
+	var _logn := get_node_or_null("VBox/Log")
+	if _logn != null:
+		vbox.move_child(grid, _logn.get_index())
+		vbox.move_child(back_btn, _logn.get_index() + 1)
+	if _skill_buttons.size() > 0:
+		skill_btn = _skill_buttons[0]
+	_apply_button_effects()
+
+func _on_use_skill(idx: int) -> void:
+	var names := ["Golpe Sombrio", "Bola de Fogo", "Cura Vital", "Escudo Arcano", "Golpe Critico", "Roubo de Vida", "Tempestade de Mana", "Investida", "Bencao do Monarca", "Ultimato"]
+	if idx < 0 or idx >= names.size():
+		return
+	_gs.log_message.emit("Usou habilidade: " + names[idx])
+	_gs.use_skill()
 
 func _on_tick() -> void:
 	_gs.tick()
 
 func _on_gold(v: int) -> void:
 	gold_label.text = "Ouro %d" % v
-	_refresh_upgrades()
 	_refresh_shop_buttons()
 	_refresh_vitals()
 
@@ -824,9 +866,8 @@ func _on_dungeon_changed(dname: String) -> void:
 				break
 		dungeon_select.visible = false
 		battle.visible = true
-		upgrades.visible = true
-		if up_atk_btn:
-			up_atk_btn.grab_focus()
+		if _skill_buttons.size() > 0:
+			_skill_buttons[0].grab_focus()
 
 func _on_log(text: String) -> void:
 	log_box.append_text(text + "\n")
@@ -1531,22 +1572,9 @@ func _refresh_all() -> void:
 	hero_bar.max_value = _gs.max_hp
 	hero_bar.value = _gs.hp
 	hero_hp_text.text = "%d / %d" % [maxi(0, _gs.hp), _gs.max_hp]
-	_refresh_upgrades()
 	_refresh_shop_buttons()
 	_refresh_attrs()
 	_refresh_footer_xp()
-
-func _refresh_upgrades() -> void:
-	cost_atk.text = str(_gs.up_atk_cost)
-	cost_def.text = str(_gs.up_def_cost)
-	cost_esp.text = str(_gs.up_esp_cost)
-	cost_hp.text = str(_gs.up_hp_cost)
-	cost_lvl.text = str(_gs.up_lvl_cost)
-	up_atk_btn.disabled = _gs.gold < _gs.up_atk_cost
-	up_def_btn.disabled = _gs.gold < _gs.up_def_cost
-	up_esp_btn.disabled = _gs.gold < _gs.up_esp_cost
-	up_hp_btn.disabled = _gs.gold < _gs.up_hp_cost
-	up_lvl_btn.disabled = _gs.gold < _gs.up_lvl_cost
 
 func _refresh_attrs() -> void:
 	for c in attr_list.get_children():
