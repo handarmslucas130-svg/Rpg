@@ -152,14 +152,14 @@ func _ready() -> void:
 	if _cc_vbox2:
 		_cc_vbox2.offset_top = 40
 	start_game_btn.text = "INICIAR JORNADA"
-	start_game_btn.custom_minimum_size = Vector2(400, 100)
-	start_game_btn.add_theme_font_size_override("font_size", 48)
+	start_game_btn.custom_minimum_size = Vector2(200, 50)
+	start_game_btn.add_theme_font_size_override("font_size", 24)
 	start_game_btn.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	# push INICIAR JORNADA button further down
 	var _btn_parent := start_game_btn.get_parent()
 	if _btn_parent != null:
 		var _spacer := Control.new()
-		_spacer.custom_minimum_size = Vector2(0, 40)
+		_spacer.custom_minimum_size = Vector2(0, 20)
 		_btn_parent.add_child(_spacer)
 		_btn_parent.move_child(_spacer, start_game_btn.get_index())
 	# frame the selectable heroes on the left side
