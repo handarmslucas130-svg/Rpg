@@ -528,7 +528,8 @@ func _build_shop() -> void:
 	_shop_entries.clear()
 	var cat_map := {
 		"Miscelanea": ["Consumivel"],
-		"Armas": ["Adaga", "Arco", "Cajado", "Espada", "Manopla", "Martelo", "Orbe", "Pistola"],
+		"Armas": ["Adaga", "Arco", "Cajado", "Espada", "Martelo", "Orbe", "Pistola"],
+		"Luvas": ["Manopla"],
 		"Armaduras": ["Peitoral"],
 		"Botas": ["Botas"],
 		"Cintos": ["Cinto"],
@@ -536,7 +537,7 @@ func _build_shop() -> void:
 		"Colares": ["Amuleto"],
 		"Capacetes": ["Elmo"],
 	}
-	var order := ["Miscelanea", "Armas", "Armaduras", "Botas", "Cintos", "Aneis", "Colares", "Capacetes"]
+	var order := ["Miscelanea", "Armas", "Armaduras", "Botas", "Cintos", "Aneis", "Colares", "Luvas", "Capacetes"]
 	for cname in order:
 		var slots: Array = cat_map.get(cname, [])
 		var items: Array = []
