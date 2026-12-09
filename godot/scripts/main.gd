@@ -36,7 +36,9 @@ extends Control
 @onready var start_btn: Button = $StartScreen/VBox/StartBtn
 @onready var char_create: Control = $CharCreate
 @onready var name_input: LineEdit = $CharCreate/VBox/NameInput
-@onready var hero_grid: GridContainer = $CharCreate/VBox/HeroGrid
+@onready var hero_grid: GridContainer = $CharCreate/VBox/Scroll/HeroGrid
+@onready var preview_img: TextureRect = $CharCreate/VBox/Preview
+@onready var back_btn_cc: Button = $CharCreate/VBox/BackBtn
 @onready var start_game_btn: Button = $CharCreate/VBox/StartGameBtn
 @onready var game_root: Control = $VBox
 @onready var menu_btn: Button = $MenuBtn
@@ -211,6 +213,7 @@ func _connect_signals() -> void:
 	menu_btn.pressed.connect(_toggle_menu)
 	start_btn.pressed.connect(_on_start)
 	start_game_btn.pressed.connect(_on_start_game)
+	back_btn_cc.pressed.connect(func(): char_create.visible = false; start_screen.visible = true)
 	close_menu_btn.pressed.connect(_toggle_menu)
 	save_btn.pressed.connect(func(): GameState.save(); _on_log("Jogo salvo"))
 	reset_btn.pressed.connect(_on_reset)
@@ -423,6 +426,8 @@ func _highlight_hero() -> void:
 	for btn in hero_grid.get_children():
 		btn.modulate = Color(1, 1, 1) if heroes[i] != selected_hero else Color(1, 0.85, 0.2)
 		i += 1
+	if ResourceLoader.exists("res://assets/heroes/%s.png" % selected_hero):
+		preview_img.texture = load("res://assets/heroes/%s.png" % selected_hero)
 
 func _on_start_game() -> void:
 	var pname: String = name_input.text.strip_edges()

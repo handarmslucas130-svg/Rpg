@@ -52,9 +52,24 @@ placeholder_text = "Digite seu nome"
 layout_mode = 2
 text = "Escolha o heroi:"
 
-[node name="HeroGrid" type="GridContainer" parent="CharCreate/VBox"]
+[node name="Preview" type="TextureRect" parent="CharCreate/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(120, 120)
+size_flags_horizontal = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Scroll" type="ScrollContainer" parent="CharCreate/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="HeroGrid" type="GridContainer" parent="CharCreate/VBox/Scroll"]
 layout_mode = 2
 columns = 4
+
+[node name="BackBtn" type="Button" parent="CharCreate/VBox"]
+layout_mode = 2
+text = "Voltar"
 
 [node name="StartGameBtn" type="Button" parent="CharCreate/VBox"]
 layout_mode = 2
