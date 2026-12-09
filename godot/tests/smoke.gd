@@ -4,7 +4,7 @@
 #   SMOKE=1 godot --headless --path godot res://scenes/main.tscn
 #
 # main.gd detects the SMOKE env var in _ready and runs _run_smoke(),
-# which exercises dungeon enter, tick, save, autosave, and load round-trip.
+# which exercises dungeon enter, tick, save, and load round-trip.
 extends SceneTree
 
 func _init():

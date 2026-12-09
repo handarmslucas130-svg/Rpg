@@ -135,10 +135,6 @@ const SAVE_VERSION := 1
 const SAVE_PATH := "user://save.json"
 const SAVE_BAK := "user://save.json.bak"
 const SAVE_TMP := "user://save.json.tmp"
-const AUTOSAVE_PATH := "user://autosave.json"
-const AUTOSAVE_BAK := "user://autosave.json.bak"
-const AUTOSAVE_TMP := "user://autosave.json.tmp"
-const AUTOSAVE_INTERVAL := 60.0
 
 const SETTINGS_VERSION := 2
 const SETTINGS_PATH := "user://settings.json"
@@ -272,7 +268,6 @@ func enter_dungeon(d: Dictionary) -> bool:
 	spawn_monster()
 	dungeon_changed.emit(d["name"])
 	save()
-	autosave()
 	return true
 
 func leave_dungeon() -> void:
@@ -344,7 +339,6 @@ func upgrade_level() -> bool:
 	stat_points_changed.emit(stat_points)
 	log_message.emit("Nível %d (+10 pontos)" % level)
 	save()
-	autosave()
 	return true
 
 # ---------- Skill ----------
@@ -450,9 +444,6 @@ func reset() -> void:
 func save() -> void:
 	_save_to(SAVE_PATH, SAVE_TMP, SAVE_BAK)
 
-func autosave() -> void:
-	_save_to(AUTOSAVE_PATH, AUTOSAVE_TMP, AUTOSAVE_BAK)
-
 func save_settings() -> void:
 	var data := {"version": SETTINGS_VERSION, "audio": {"sfx_volume": sfx_volume}, "accessibility": {"reduce_shake": reduce_shake, "reduce_flash": reduce_flash, "reduce_motion": reduce_motion}}
 	var f := FileAccess.open(SETTINGS_TMP, FileAccess.WRITE)
@@ -492,9 +483,6 @@ func load_settings() -> void:
 	reduce_flash = bool(acc.get("reduce_flash", false))
 	reduce_motion = bool(acc.get("reduce_motion", false))
 
-func _on_autosave_timer() -> void:
-	autosave()
-
 func _save_to(save_path: String, tmp_path: String, bak_path: String) -> void:
 	var data := {
 		"version": SAVE_VERSION,
@@ -523,7 +511,7 @@ func _save_to(save_path: String, tmp_path: String, bak_path: String) -> void:
 
 func load_game() -> void:
 	var data: Dictionary = {}
-	for p in [SAVE_PATH, SAVE_BAK, AUTOSAVE_PATH, AUTOSAVE_BAK]:
+	for p in [SAVE_PATH, SAVE_BAK]:
 		if FileAccess.file_exists(p):
 			var parsed = JSON.parse_string(FileAccess.get_file_as_string(p))
 			if parsed is Dictionary and parsed.has("version"):
@@ -577,11 +565,6 @@ func load_game() -> void:
 
 func _ready() -> void:
 	load_game()
-	var t := Timer.new()
-	t.wait_time = AUTOSAVE_INTERVAL
-	t.autostart = true
-	t.timeout.connect(_on_autosave_timer)
-	add_child(t)
 	level_changed.emit(level)
 	gold_changed.emit(gold)
 	mana_stones_changed.emit(mana_stones)

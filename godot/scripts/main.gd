@@ -532,7 +532,6 @@ func _run_smoke() -> void:
 		_gs.tick(1.0)
 		await get_tree().process_frame
 	_gs.save()
-	_gs.autosave()
 	var lvl_before = _gs.level
 	var gold_before = _gs.gold
 	_gs.load_game()
