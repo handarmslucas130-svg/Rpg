@@ -675,6 +675,8 @@ func _handle_back() -> void:
 		char_create.visible = false
 		start_screen.visible = true
 		start_btn.grab_focus()
+	elif game_root.visible and not _gs.dungeon.is_empty():
+		_on_back()
 
 func _log_rect(tag: String, node: Control) -> void:
 	await get_tree().process_frame
