@@ -1192,10 +1192,10 @@ func _build_hero_grid() -> void:
 	var heroes := ["sable", "seraphine", "bjorn", "elyra", "kael", "aurelia", "vesper", "noctis"]
 	for h in heroes:
 		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(320, 360)
+		btn.custom_minimum_size = Vector2(160, 180)
 		var vbox := VBoxContainer.new()
 		var img := TextureRect.new()
-		img.custom_minimum_size = Vector2(240, 240)
+		img.custom_minimum_size = Vector2(120, 120)
 		img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		if ResourceLoader.exists("res://assets/heroes/%s.png" % h):
@@ -1203,7 +1203,7 @@ func _build_hero_grid() -> void:
 		var lbl := Label.new()
 		lbl.text = h.capitalize()
 		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		lbl.add_theme_font_size_override("font_size", 48)
+		lbl.add_theme_font_size_override("font_size", 24)
 		vbox.add_child(img)
 		vbox.add_child(lbl)
 		btn.add_child(vbox)
