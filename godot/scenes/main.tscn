@@ -11,6 +11,55 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_main")
 
+[node name="CharCreate" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Bg" type="ColorRect" parent="CharCreate"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.02, 0.02, 0.06, 1)
+
+[node name="VBox" type="VBoxContainer" parent="CharCreate"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = -20.0
+
+[node name="Title" type="Label" parent="CharCreate/VBox"]
+layout_mode = 2
+text = "Criar Personagem"
+horizontal_alignment = 1
+
+[node name="NameLabel" type="Label" parent="CharCreate/VBox"]
+layout_mode = 2
+text = "Nome:"
+
+[node name="NameInput" type="LineEdit" parent="CharCreate/VBox"]
+layout_mode = 2
+placeholder_text = "Digite seu nome"
+
+[node name="HeroLabel" type="Label" parent="CharCreate/VBox"]
+layout_mode = 2
+text = "Escolha o heroi:"
+
+[node name="HeroGrid" type="GridContainer" parent="CharCreate/VBox"]
+layout_mode = 2
+columns = 4
+
+[node name="StartGameBtn" type="Button" parent="CharCreate/VBox"]
+layout_mode = 2
+text = "Comecar"
+
 [node name="StartScreen" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15

@@ -34,6 +34,10 @@ extends Control
 @onready var dmg_layer: Control = $DmgLayer
 @onready var start_screen: Control = $StartScreen
 @onready var start_btn: Button = $StartScreen/VBox/StartBtn
+@onready var char_create: Control = $CharCreate
+@onready var name_input: LineEdit = $CharCreate/VBox/NameInput
+@onready var hero_grid: GridContainer = $CharCreate/VBox/HeroGrid
+@onready var start_game_btn: Button = $CharCreate/VBox/StartGameBtn
 @onready var game_root: Control = $VBox
 @onready var menu_btn: Button = $MenuBtn
 @onready var menu_panel: PanelContainer = $MenuPanel
@@ -79,7 +83,10 @@ func _ready() -> void:
 	_loot_player = _make_player("res://assets/audio/loot.wav")
 	_levelup_player = _make_player("res://assets/audio/levelup.wav")
 	_prev_level = GameState.level
-	hero_img.texture = load("res://assets/heroes/sable.png")
+	if ResourceLoader.exists("res://assets/heroes/%s.png" % GameState.hero_id):
+		hero_img.texture = load("res://assets/heroes/%s.png" % GameState.hero_id)
+	else:
+		hero_img.texture = load("res://assets/heroes/sable.png")
 	_build_dungeon_grid()
 	_build_shop()
 	_connect_signals()
@@ -203,6 +210,7 @@ func _connect_signals() -> void:
 
 	menu_btn.pressed.connect(_toggle_menu)
 	start_btn.pressed.connect(_on_start)
+	start_game_btn.pressed.connect(_on_start_game)
 	close_menu_btn.pressed.connect(_toggle_menu)
 	save_btn.pressed.connect(func(): GameState.save(); _on_log("Jogo salvo"))
 	reset_btn.pressed.connect(_on_reset)
@@ -378,17 +386,63 @@ func _on_volume_changed(v: float) -> void:
 	AudioServer.set_bus_volume_db(idx, linear_to_db(v))
 	AudioServer.set_bus_mute(idx, v <= 0.0)
 
+var selected_hero: String = "sable"
+
 func _on_start() -> void:
 	start_screen.visible = false
+	char_create.visible = true
+	_build_hero_grid()
+
+func _build_hero_grid() -> void:
+	for c in hero_grid.get_children():
+		c.queue_free()
+	var heroes := ["sable", "seraphine", "bjorn", "elyra", "kael", "aurelia", "vesper", "noctis"]
+	for h in heroes:
+		var btn := Button.new()
+		btn.custom_minimum_size = Vector2(80, 90)
+		var vbox := VBoxContainer.new()
+		var img := TextureRect.new()
+		img.custom_minimum_size = Vector2(60, 60)
+		img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		if ResourceLoader.exists("res://assets/heroes/%s.png" % h):
+			img.texture = load("res://assets/heroes/%s.png" % h)
+		var lbl := Label.new()
+		lbl.text = h.capitalize()
+		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		vbox.add_child(img)
+		vbox.add_child(lbl)
+		btn.add_child(vbox)
+		btn.pressed.connect(func(): selected_hero = h; _highlight_hero())
+		hero_grid.add_child(btn)
+	_highlight_hero()
+
+func _highlight_hero() -> void:
+	var i := 0
+	var heroes := ["sable", "seraphine", "bjorn", "elyra", "kael", "aurelia", "vesper", "noctis"]
+	for btn in hero_grid.get_children():
+		btn.modulate = Color(1, 1, 1) if heroes[i] != selected_hero else Color(1, 0.85, 0.2)
+		i += 1
+
+func _on_start_game() -> void:
+	var pname: String = name_input.text.strip_edges()
+	if pname == "":
+		pname = selected_hero.capitalize()
+	GameState.hero_id = selected_hero
+	GameState.hero_name = pname
+	# update hero image
+	if ResourceLoader.exists("res://assets/heroes/%s.png" % selected_hero):
+		hero_img.texture = load("res://assets/heroes/%s.png" % selected_hero)
+	char_create.visible = false
 	game_root.visible = true
 	menu_btn.visible = true
-	# show dungeon select if not in dungeon
 	if GameState.dungeon.is_empty():
 		dungeon_select.visible = true
 	else:
 		dungeon_select.visible = false
 		battle.visible = true
 		upgrades.visible = true
+	GameState.save()
 
 func _toggle_menu() -> void:
 	menu_panel.visible = not menu_panel.visible

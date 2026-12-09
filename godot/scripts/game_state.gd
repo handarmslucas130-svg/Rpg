@@ -21,6 +21,8 @@ signal damage_dealt_to_monster(amount: int, is_crit: bool)
 signal damage_dealt_to_hero(amount: int)
 
 # ---------- State ----------
+var hero_name: String = "Sable"
+var hero_id: String = "sable"
 var level: int = 1
 var atk: int = 10
 var max_hp: int = 100
@@ -419,6 +421,8 @@ func save() -> void:
 	cfg.set_value("hero", "esp_bonus", esp_bonus)
 	cfg.set_value("hero", "sorte_bonus", sorte_bonus)
 	cfg.set_value("hero", "mana_bonus", mana_bonus)
+	cfg.set_value("hero", "hero_name", hero_name)
+	cfg.set_value("hero", "hero_id", hero_id)
 	cfg.set_value("hero", "stat_points", stat_points)
 	cfg.set_value("hero", "point_bonus", point_bonus)
 	cfg.set_value("upgrades", "atk_cost", up_atk_cost)
@@ -450,6 +454,8 @@ func load_game() -> void:
 	esp_bonus = cfg.get_value("hero", "esp_bonus", 0)
 	sorte_bonus = cfg.get_value("hero", "sorte_bonus", 0)
 	mana_bonus = cfg.get_value("hero", "mana_bonus", 0)
+	hero_name = cfg.get_value("hero", "hero_name", "Sable")
+	hero_id = cfg.get_value("hero", "hero_id", "sable")
 	stat_points = cfg.get_value("hero", "stat_points", 0)
 	point_bonus = cfg.get_value("hero", "point_bonus", {"atk":0,"hp":0,"def":0,"esp":0,"sorte":0,"mana":0})
 	up_atk_cost = cfg.get_value("upgrades", "atk_cost", 10)
