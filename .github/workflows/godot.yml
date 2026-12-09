@@ -50,6 +50,8 @@ jobs:
           ls -lh "$DIR"
       - name: Configure Android SDK and debug key
         run: |
+          SETTINGS="$HOME/.config/godot/editor_settings-4.tres"
+          mkdir -p "$(dirname "$SETTINGS")"
           if [ ! -f "$HOME/debug.keystore" ]; then
             keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android \
               -keystore "$HOME/debug.keystore" -storepass android \
