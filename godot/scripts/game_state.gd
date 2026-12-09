@@ -17,6 +17,7 @@ signal inventory_changed()
 signal loot_dropped(items: Array)
 signal combo_changed(value: int)
 signal skill_ready_changed(ready: bool)
+signal skill_cooldown_changed(skill_index: int, left: float)
 signal damage_dealt_to_monster(amount: int, is_crit: bool)
 signal damage_dealt_to_hero(amount: int)
 
@@ -74,6 +75,12 @@ var point_bonus := {"atk": 0, "hp": 0, "def": 0, "esp": 0, "sorte": 0, "intelige
 var combo: int = 0
 var skill_ready: bool = true
 var skill_cooldown_left: float = 0.0
+var skill_cooldowns: Array = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+var _buff_atk_left: float = 0.0
+var _buff_atk_amount: int = 0
+var _buff_def_left: float = 0.0
+var _buff_def_amount: int = 0
+var _next_crit: bool = false
 
 var inventory: Array = []
 var equipped: Dictionary = {}
@@ -389,16 +396,36 @@ func spawn_monster() -> void:
 func tick(delta: float = 1.0) -> void:
 	if dungeon.is_empty():
 		return
-	# skill cooldown
+	# per-skill cooldowns
+	for i in range(skill_cooldowns.size()):
+		if skill_cooldowns[i] > 0.0:
+			skill_cooldowns[i] = max(0.0, skill_cooldowns[i] - delta)
+			if skill_cooldowns[i] <= 0.0:
+				skill_cooldown_changed.emit(i, 0.0)
+	# legacy single skill cooldown
 	if not skill_ready:
 		skill_cooldown_left -= delta
 		if skill_cooldown_left <= 0.0:
 			skill_ready = true
 			skill_ready_changed.emit(true)
+	# buff timers
+	if _buff_atk_left > 0.0:
+		_buff_atk_left -= delta
+		if _buff_atk_left <= 0.0 and _buff_atk_amount != 0:
+			atk -= _buff_atk_amount
+			_buff_atk_amount = 0
+	if _buff_def_left > 0.0:
+		_buff_def_left -= delta
+		if _buff_def_left <= 0.0 and _buff_def_amount != 0:
+			def -= _buff_def_amount
+			_buff_def_amount = 0
 
 	# critical chance based on sorte
 	var crit_chance: float = clamp(0.05 + sorte * 0.005, 0.0, 0.5)
 	var is_crit := randf() < crit_chance
+	if _next_crit:
+		is_crit = true
+		_next_crit = false
 	var dmg: int = atk + esp / 2
 	if is_crit:
 		dmg = dmg * 2
@@ -690,35 +717,123 @@ func _level_up() -> void:
 	# level up sound handled by UI
 	save()
 
+func _defeat_monster() -> void:
+	gold += mon_gold
+	mana_stones += 1
+	gold_changed.emit(gold)
+	mana_stones_changed.emit(mana_stones)
+	var _exp_gain2: int = mon_gold if mon_gold > 0 else 10
+	if (mon_index + 1) % 5 == 0:
+		_exp_gain2 *= 3
+	add_exp(_exp_gain2)
+	log_message.emit("Derrotou monstro (+%d ouro)" % mon_gold)
+	mon_index += 1
+	spawn_monster()
+	monster_changed.emit(_current_monster_tex(), "Monstro %d" % (mon_index + 1), maxi(0, mon_hp), mon_max_hp)
+
+func _apply_damage(dmg: int, crit: bool = true) -> void:
+	damage_dealt_to_monster.emit(dmg, crit)
+	mon_hp -= dmg
+	if mon_hp <= 0:
+		_defeat_monster()
+	else:
+		monster_changed.emit(_current_monster_tex(), "Monstro %d" % (mon_index + 1), maxi(0, mon_hp), mon_max_hp)
+
 # ---------- Skill ----------
-func use_skill() -> bool:
-	if not skill_ready or dungeon.is_empty():
+func use_skill(idx: int = 0) -> bool:
+	if dungeon.is_empty():
 		return false
-	if mana_cur < 20:
+	if idx < 0 or idx >= skill_cooldowns.size():
+		return false
+	if skill_cooldowns[idx] > 0.0:
+		log_message.emit("Habilidade em recarga")
+		return false
+	var mana_cost := 20
+	match idx:
+		0: mana_cost = 20
+		1: mana_cost = 25
+		2: mana_cost = 30
+		3: mana_cost = 20
+		4: mana_cost = 15
+		5: mana_cost = 25
+		6: mana_cost = 30
+		7: mana_cost = 20
+		8: mana_cost = 40
+		9: mana_cost = 50
+	if mana_cur < mana_cost:
 		log_message.emit("Mana insuficiente")
 		return false
+	mana_cur -= mana_cost
+	mana_resource_changed.emit(mana_cur, mana_max)
+	var cd := 5.0
+	match idx:
+		0:
+			cd = 5.0
+			var dmg := (atk + esp) * 3
+			_apply_damage(dmg, true)
+			log_message.emit("Golpe Sombrio! -%d" % dmg)
+		1:
+			cd = 6.0
+			var dmg2 := esp * 4
+			_apply_damage(dmg2, true)
+			log_message.emit("Bola de Fogo! -%d" % dmg2)
+		2:
+			cd = 8.0
+			var heal := int(max_hp * 0.3)
+			hp = mini(max_hp, hp + heal)
+			hp_changed.emit(hp, max_hp)
+			log_message.emit("Cura Vital! +%d HP" % heal)
+		3:
+			cd = 10.0
+			_buff_def_left = 10.0
+			_buff_def_amount += 5
+			def += 5
+			log_message.emit("Escudo Arcano! +5 DEF")
+		4:
+			cd = 7.0
+			_next_crit = true
+			log_message.emit("Golpe Critico! proximo ataque critico")
+		5:
+			cd = 6.0
+			var dmg3 := atk * 2
+			_apply_damage(dmg3, false)
+			hp = mini(max_hp, hp + dmg3)
+			hp_changed.emit(hp, max_hp)
+			log_message.emit("Roubo de Vida! -%d / +%d HP" % [dmg3, dmg3])
+		6:
+			cd = 8.0
+			var dmg4 := esp * 3
+			_apply_damage(dmg4, true)
+			mana_cur = mini(mana_max, mana_cur + 30)
+			mana_resource_changed.emit(mana_cur, mana_max)
+			log_message.emit("Tempestade de Mana! -%d" % dmg4)
+		7:
+			cd = 5.0
+			var dmg5 := atk * 2
+			_apply_damage(dmg5, false)
+			combo += 1
+			combo_changed.emit(combo)
+			log_message.emit("Investida! -%d" % dmg5)
+		8:
+			cd = 12.0
+			_buff_atk_left = 10.0
+			_buff_atk_amount += 3
+			atk += 3
+			_buff_def_left = 10.0
+			_buff_def_amount += 3
+			def += 3
+			log_message.emit("Bencao do Monarca! +3 ATK/DEF")
+		9:
+			cd = 15.0
+			var dmg6 := (atk + esp) * 8
+			_apply_damage(dmg6, true)
+			log_message.emit("Ultimato! -%d" % dmg6)
+	skill_cooldowns[idx] = cd
+	skill_cooldown_changed.emit(idx, cd)
+	# legacy
 	skill_ready = false
 	skill_ready_changed.emit(false)
 	skill_cooldown_left = 5.0
-	mana_cur -= 20
-	mana_resource_changed.emit(mana_cur, mana_max)
-	var dmg: int = (atk + esp) * 3
-	damage_dealt_to_monster.emit(dmg, true)
-	mon_hp -= dmg
-	log_message.emit("Habilidade! -%d" % dmg)
-	if mon_hp <= 0:
-		gold += mon_gold
-		mana_stones += 1
-		gold_changed.emit(gold)
-		mana_stones_changed.emit(mana_stones)
-		var _exp_gain2: int = mon_gold if mon_gold > 0 else 10
-		if (mon_index + 1) % 5 == 0:
-			_exp_gain2 *= 3
-		add_exp(_exp_gain2)
-		log_message.emit("Derrotou monstro (+%d ouro)" % mon_gold)
-		mon_index += 1
-		spawn_monster()
-	monster_changed.emit(_current_monster_tex(), "Monstro %d" % (mon_index + 1), maxi(0, mon_hp), mon_max_hp)
 	return true
 
 # ---------- Point allocation ----------

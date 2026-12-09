@@ -792,6 +792,7 @@ func _connect_signals() -> void:
 	_gs.inventory_changed.connect(_refresh_inventory)
 	_gs.combo_changed.connect(_on_combo)
 	_gs.skill_ready_changed.connect(_on_skill_ready)
+	_gs.skill_cooldown_changed.connect(_on_skill_cooldown_changed)
 	_gs.damage_dealt_to_monster.connect(_on_damage_monster)
 	_gs.damage_dealt_to_hero.connect(_on_damage_hero)
 	_gs.loot_dropped.connect(_on_loot_dropped)
@@ -846,7 +847,6 @@ func _build_combat_skills() -> void:
 	]
 	var grid := GridContainer.new()
 	grid.columns = 5
-	grid.alignment = BoxContainer.ALIGNMENT_CENTER
 	for i in skills.size():
 		var s: Dictionary = skills[i]
 		var btn := Button.new()
@@ -887,8 +887,7 @@ func _on_use_skill(idx: int) -> void:
 	var names := ["Golpe Sombrio", "Bola de Fogo", "Cura Vital", "Escudo Arcano", "Golpe Critico", "Roubo de Vida", "Tempestade de Mana", "Investida", "Bencao do Monarca", "Ultimato"]
 	if idx < 0 or idx >= names.size():
 		return
-	_gs.log_message.emit("Usou habilidade: " + names[idx])
-	_gs.use_skill()
+	_gs.use_skill(idx)
 
 func _style_bar(bar: ProgressBar, color: Color) -> void:
 	var st := StyleBoxFlat.new()
@@ -1090,11 +1089,18 @@ func _on_damage_hero(amount: int) -> void:
 	show_damage("-%d" % amount, pos.x + 40, pos.y, Color(1, 0.32, 0.32))
 
 func _on_skill_ready(ready: bool) -> void:
-	skill_btn.disabled = not ready
-	skill_btn.text = "Habilidade" if ready else "Recarregando..."
+	if skill_btn:
+		skill_btn.disabled = not ready
+		skill_btn.text = "Habilidade" if ready else "Recarregando..."
+
+func _on_skill_cooldown_changed(idx: int, left: float) -> void:
+	if idx < 0 or idx >= _skill_buttons.size():
+		return
+	var btn: Button = _skill_buttons[idx]
+	btn.disabled = left > 0.0
 
 func _on_skill() -> void:
-	_gs.use_skill()
+	_gs.use_skill(0)
 
 func _on_loot_dropped(items: Array) -> void:
 	_loot_player.play()
