@@ -15,7 +15,6 @@ signal died()
 signal inventory_changed()
 signal loot_dropped(items: Array)
 signal combo_changed(value: int)
-signal crit_hit(damage: int)
 signal skill_ready_changed(ready: bool)
 signal damage_dealt_to_monster(amount: int, is_crit: bool)
 signal damage_dealt_to_hero(amount: int)
@@ -179,7 +178,6 @@ func tick(delta: float = 1.0) -> void:
 	var dmg: int = atk + esp / 2
 	if is_crit:
 		dmg = dmg * 2
-		crit_hit.emit(dmg)
 	damage_dealt_to_monster.emit(dmg, is_crit)
 	mon_hp -= dmg
 	if mon_hp <= 0:
@@ -414,6 +412,24 @@ func buy_item(item: Dictionary) -> bool:
 	hero_stats()
 	save()
 	return true
+
+# ---------- Reset ----------
+func reset() -> void:
+	hero_name = "Sable"
+	hero_id = "sable"
+	level = 1
+	atk_bonus = 0; hp_bonus = 0; def_bonus = 0; esp_bonus = 0; sorte_bonus = 0; mana_bonus = 0
+	point_bonus = {"atk": 0, "hp": 0, "def": 0, "esp": 0, "sorte": 0, "mana": 0}
+	stat_points = 0
+	gold = 0; mana_stones = 0
+	up_atk_cost = 10; up_hp_cost = 10; up_def_cost = 12; up_esp_cost = 12; up_lvl_cost = 50
+	inventory.clear()
+	combo = 0
+	leave_dungeon()
+	hero_stats()
+	hp = max_hp
+	mana_cur = mana_max
+	save()
 
 # ---------- Save / Load ----------
 func save() -> void:

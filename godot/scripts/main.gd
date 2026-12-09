@@ -176,6 +176,8 @@ func _make_dungeon_card(d: Dictionary) -> Button:
 	if GameState.level < req:
 		btn.disabled = true
 		img.modulate = Color(0.4, 0.4, 0.4)
+	else:
+		lock_lbl.visible = false
 	btn.pressed.connect(func(): GameState.enter_dungeon(d))
 	return btn
 
@@ -223,7 +225,6 @@ func _connect_signals() -> void:
 	GameState.died.connect(_on_died)
 	GameState.inventory_changed.connect(_refresh_inventory)
 	GameState.combo_changed.connect(_on_combo)
-	GameState.crit_hit.connect(_on_crit)
 	GameState.skill_ready_changed.connect(_on_skill_ready)
 	GameState.damage_dealt_to_monster.connect(_on_damage_monster)
 	GameState.damage_dealt_to_hero.connect(_on_damage_hero)
@@ -324,9 +325,6 @@ func _on_back() -> void:
 func _on_combo(v: int) -> void:
 	combo_label.text = "Combo %d" % v
 
-func _on_crit(dmg: int) -> void:
-	show_damage("CRÍTICO -%d" % dmg, mon_img.global_position.x - battle.global_position.x + 40, mon_img.global_position.y - battle.global_position.y, Color(1, 0.85, 0.2))
-
 func _on_damage_monster(amount: int, is_crit: bool) -> void:
 	var pos := mon_img.global_position - dmg_layer.global_position
 	# squash & stretch
@@ -370,7 +368,6 @@ func _spawn_loot(it: Dictionary) -> void:
 		return
 	var img: TextureRect = node.get_node("Img")
 	var lbl: Label = node.get_node("Lbl")
-	var icon_path := "res://assets/icons/ic_gem.png"
 	var text := ""
 	match it["type"]:
 		"gold":
@@ -394,21 +391,7 @@ func _spawn_loot(it: Dictionary) -> void:
 		node.modulate.a = 1.0)
 
 func _on_reset() -> void:
-	# reset state by reloading default
-	GameState.level = 1
-	GameState.atk = 10
-	GameState.max_hp = 100
-	GameState.hp = 100
-	GameState.gold = 0
-	GameState.mana_stones = 0
-	GameState.inventory.clear()
-	GameState.combo = 0
-	GameState.up_atk_cost = 10
-	GameState.up_hp_cost = 10
-	GameState.up_lvl_cost = 50
-	GameState.leave_dungeon()
-	GameState.hero_stats()
-	GameState.save()
+	GameState.reset()
 	_refresh_all()
 	_refresh_inventory()
 	_on_log("Progresso resetado")
@@ -620,6 +603,3 @@ func show_damage(text: String, x: float, y: float, color: Color = Color(1, 0.32,
 		lbl.visible = false
 		lbl.modulate.a = 1.0)
 
-# called from game_state? expose helper
-func spawn_damage(text: String) -> void:
-	pass
