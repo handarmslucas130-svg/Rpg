@@ -114,7 +114,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun tick() {
-        if (monHp <= 0) return
         monHp -= atk
         if (monHp <= 0) {
             val i = monIndex % monImages.size
