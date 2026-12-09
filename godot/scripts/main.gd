@@ -1583,22 +1583,33 @@ func _refresh_all() -> void:
 func _refresh_attrs() -> void:
 	for c in attr_list.get_children():
 		c.queue_free()
+	var box := PanelContainer.new()
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 8)
+	box.add_child(vb)
+	var _st := StyleBoxFlat.new()
+	_st.bg_color = Color(0, 0, 0, 0.25)
+	_st.border_color = Color(0.55, 0.35, 0.85, 0.9)
+	_st.set_border_width_all(2)
+	box.add_theme_stylebox_override("panel", _st)
+	attr_list.add_child(box)
 	var status := Label.new()
 	status.text = "Nível %d | Poder %d" % [_gs.level, _gs.atk + _gs.max_hp + _gs.def + _gs.esp + _gs.sorte + _gs.inteligencia]
-	status.add_theme_font_size_override("font_size", 28)
-	attr_list.add_child(status)
+	status.add_theme_font_size_override("font_size", 42)
+	vb.add_child(status)
 	var exp_lbl := Label.new()
 	exp_lbl.text = "EXP %d / %d" % [_gs.exp, _gs.exp_to_next]
-	
-	attr_list.add_child(exp_lbl)
+	exp_lbl.add_theme_font_size_override("font_size", 36)
+	vb.add_child(exp_lbl)
 	var vitals := Label.new()
 	vitals.text = _vitals_text()
-	
-	attr_list.add_child(vitals)
+	vitals.add_theme_font_size_override("font_size", 36)
+	vb.add_child(vitals)
 	_vitals_lbl = vitals
 	var title := Label.new()
 	title.text = "Pontos disponíveis: %d" % _gs.stat_points
-	attr_list.add_child(title)
+	title.add_theme_font_size_override("font_size", 36)
+	vb.add_child(title)
 	var attrs := [
 		["ATK", "atk", _gs.atk],
 		["HP", "hp", _gs.max_hp],
@@ -1613,27 +1624,32 @@ func _refresh_attrs() -> void:
 		var lbl := Label.new()
 		lbl.text = "%s: %d" % [a[0], a[2]]
 		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lbl.add_theme_font_size_override("font_size", 36)
 		var btn := Button.new()
 		btn.text = "+"
+		btn.add_theme_font_size_override("font_size", 36)
 		var attr_name: String = a[1]
 		btn.pressed.connect(func(): _gs.spend_point(attr_name))
 		btn.disabled = _gs.stat_points <= 0
 		row.add_child(lbl)
 		row.add_child(btn)
-		attr_list.add_child(row)
+		vb.add_child(row)
 	var reset_btn2 := Button.new()
 	reset_btn2.text = "Resetar pontos"
 	reset_btn2.pressed.connect(_gs.reset_points)
-	attr_list.add_child(reset_btn2)
+	vb.add_child(reset_btn2)
+	reset_btn2.add_theme_font_size_override("font_size", 36)
 	var stone_btn := Button.new()
 	stone_btn.text = "Pedra de Mana: +5 Mana (%d)" % _gs.mana_stones
 	stone_btn.disabled = _gs.mana_stones <= 0
 	stone_btn.pressed.connect(func(): _gs.use_mana_stone())
-	attr_list.add_child(stone_btn)
+	vb.add_child(stone_btn)
+	stone_btn.add_theme_font_size_override("font_size", 36)
 	var open_attrs_btn := Button.new()
 	open_attrs_btn.text = "Abrir tela de atributos"
 	open_attrs_btn.pressed.connect(_open_attrs_screen)
-	attr_list.add_child(open_attrs_btn)
+	vb.add_child(open_attrs_btn)
+	open_attrs_btn.add_theme_font_size_override("font_size", 36)
 
 func _refresh_inventory() -> void:
 	for c in inv_list.get_children():
