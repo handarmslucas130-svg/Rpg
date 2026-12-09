@@ -525,8 +525,8 @@ func _on_level(v: int) -> void:
 		_levelup_player.play()
 	_prev_level = v
 
-func _on_stats(atk: int, max_hp: int, def: int, esp: int, sorte: int) -> void:
-	power_label.text = "Poder %d" % (atk + max_hp + def + esp + sorte)
+func _on_stats(atk: int, max_hp: int, def: int, esp: int, sorte: int, inteligencia: int) -> void:
+	power_label.text = "Poder %d" % (atk + max_hp + def + esp + sorte + inteligencia)
 	_refresh_attrs()
 
 func _on_stat_points(v: int) -> void:
@@ -1058,8 +1058,9 @@ func _refresh_attrs() -> void:
 		["ATK", "atk", _gs.atk],
 		["HP", "hp", _gs.max_hp],
 		["DEF", "def", _gs.def],
-		["ESP", "esp", _gs.esp],
+		["MAG", "esp", _gs.esp],
 		["Sorte", "sorte", _gs.sorte],
+		["Inteligencia", "inteligencia", _gs.inteligencia],
 		["Mana", "mana", _gs.mana_max],
 	]
 	for a in attrs:

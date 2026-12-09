@@ -6,7 +6,7 @@ signal mana_stones_changed(value: int)
 signal mana_resource_changed(current: int, max: int)
 signal level_changed(value: int)
 signal exp_changed(current: int, needed: int)
-signal stats_changed(atk: int, max_hp: int, def: int, esp: int, sorte: int)
+signal stats_changed(atk: int, max_hp: int, def: int, esp: int, sorte: int, inteligencia: int)
 signal stat_points_changed(value: int)
 signal hp_changed(current: int, max: int)
 signal monster_changed(texture: Texture2D, name: String, current: int, max: int)
@@ -41,6 +41,7 @@ var hp: int = 100
 var def: int = 5
 var esp: int = 8
 var sorte: int = 5
+var inteligencia: int = 5
 var mana_max: int = 50
 var mana_cur: int = 50
 var gold: int = 0
@@ -64,10 +65,11 @@ var hp_bonus: int = 0
 var def_bonus: int = 0
 var esp_bonus: int = 0
 var sorte_bonus: int = 0
+var inteligencia_bonus: int = 0
 var mana_bonus: int = 0
 
 var stat_points: int = 0
-var point_bonus := {"atk": 0, "hp": 0, "def": 0, "esp": 0, "sorte": 0, "mana": 0}
+var point_bonus := {"atk": 0, "hp": 0, "def": 0, "esp": 0, "sorte": 0, "inteligencia": 0, "mana": 0}
 
 var combo: int = 0
 var skill_ready: bool = true
@@ -342,12 +344,13 @@ func hero_stats() -> void:
 	def = int(round(5.0 * pow(1.10, level))) + def_bonus + point_bonus["def"]
 	esp = int(round(8.0 * pow(1.13, level))) + esp_bonus + point_bonus["esp"]
 	sorte = int(round(5.0 * pow(1.08, level))) + sorte_bonus + point_bonus["sorte"]
+	inteligencia = int(round(5.0 * pow(1.09, level))) + inteligencia_bonus + point_bonus["inteligencia"]
 	mana_max = int(round(50.0 * pow(1.06, level))) + mana_bonus + point_bonus["mana"] * 3
 	if mana_cur > mana_max:
 		mana_cur = mana_max
 	if hp > max_hp:
 		hp = max_hp
-	stats_changed.emit(atk, max_hp, def, esp, sorte)
+	stats_changed.emit(atk, max_hp, def, esp, sorte, inteligencia)
 	hp_changed.emit(hp, max_hp)
 	mana_resource_changed.emit(mana_cur, mana_max)
 
@@ -972,6 +975,7 @@ func _save_to(save_path: String, tmp_path: String) -> void:
 			"level": level, "hp": hp, "gold": gold, "mana_stones": mana_stones,
 			"mana_cur": mana_cur, "exp": exp, "exp_to_next": exp_to_next,
 			"hero_class": hero_class, "hero_race": hero_race,
+			"inteligencia_bonus": inteligencia_bonus,
 			"atk_bonus": atk_bonus, "hp_bonus": hp_bonus,
 			"def_bonus": def_bonus, "esp_bonus": esp_bonus, "sorte_bonus": sorte_bonus,
 			"mana_bonus": mana_bonus, "hero_name": hero_name, "hero_id": hero_id,
@@ -1044,7 +1048,11 @@ func load_game() -> void:
 	hero_class = str(h.get("hero_class", ""))
 	hero_race = str(h.get("hero_race", ""))
 	stat_points = int(h.get("stat_points", 0))
-	point_bonus = h.get("point_bonus", {"atk":0,"hp":0,"def":0,"esp":0,"sorte":0,"mana":0})
+	point_bonus = h.get("point_bonus", {"atk":0,"hp":0,"def":0,"esp":0,"sorte":0,"inteligencia":0,"mana":0})
+	# ensure key exists for old saves
+	if not point_bonus.has("inteligencia"):
+		point_bonus["inteligencia"] = 0
+	inteligencia_bonus = int(h.get("inteligencia_bonus", 0))
 	var u: Dictionary = data.get("upgrades", {})
 	up_atk_cost = int(u.get("atk_cost", 10))
 	up_hp_cost = int(u.get("hp_cost", 10))
@@ -1109,7 +1117,7 @@ func _ready() -> void:
 	gold_changed.emit(gold)
 	mana_stones_changed.emit(mana_stones)
 	mana_resource_changed.emit(mana_cur, mana_max)
-	stats_changed.emit(atk, max_hp, def, esp, sorte)
+	stats_changed.emit(atk, max_hp, def, esp, sorte, inteligencia)
 	stat_points_changed.emit(stat_points)
 	hp_changed.emit(hp, max_hp)
 	inventory_changed.emit()
