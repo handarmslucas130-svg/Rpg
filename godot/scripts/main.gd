@@ -1268,6 +1268,7 @@ func _build_hero_grid() -> void:
 		var lbl := Label.new()
 		lbl.text = h.capitalize()
 		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lbl.add_theme_font_size_override("font_size", 48)
 		vbox.add_child(img)
 		vbox.add_child(lbl)
 		btn.add_child(vbox)
