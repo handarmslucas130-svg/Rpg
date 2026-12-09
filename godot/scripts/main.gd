@@ -66,6 +66,15 @@ var _hit_player: AudioStreamPlayer
 var selected_hero: String = "sable"
 var _team_select_screen: Control
 var _class_race_screen: Control
+var _attrs_screen: Control
+var _attrs_list: VBoxContainer
+var _attrs_points_lbl: Label
+var _attrs_points_lbl2: Label
+var _attrs_gold_lbl: Label
+var _attrs_char_img: TextureRect
+var _attrs_level_lbl: Label
+var _attrs_exp_bar: ProgressBar
+var _attrs_summary: Label
 var _selected_class: String = "Guerreiro"
 var _selected_race: String = "Humano"
 var _crit_player: AudioStreamPlayer
@@ -123,6 +132,9 @@ func _ready() -> void:
 	_build_team()
 	_build_achievements()
 	_build_onboarding_screens()
+	_build_attrs_screen()
+	_add_screen_bg(start_screen, "res://assets/ui/screens/tela-inicial.jpg")
+	_add_screen_bg(char_create, "res://assets/ui/screens/tela-de-selecao.jpg")
 	_build_missions()
 	_build_craft()
 	_build_leaderboard()
@@ -708,6 +720,22 @@ func _on_volume_changed(v: float) -> void:
 	_gs.sfx_volume = v
 	_gs.save_settings()
 
+func _add_screen_bg(parent: Control, path: String) -> void:
+	var old_bg = parent.get_node_or_null("Bg")
+	if old_bg:
+		old_bg.visible = false
+	if not ResourceLoader.exists(path):
+		return
+	var bg := TextureRect.new()
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	bg.texture = load(path)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bg.z_index = -10
+	parent.add_child(bg)
+	parent.move_child(bg, 0)
+
 func _build_onboarding_screens() -> void:
 	# Team select screen
 	_team_select_screen = Control.new()
@@ -781,6 +809,119 @@ func _build_onboarding_screens() -> void:
 	cr_ok.pressed.connect(_finish_onboarding)
 	cr_vb.add_child(cr_ok)
 
+func _build_attrs_screen() -> void:
+	_attrs_screen = Control.new()
+	_attrs_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_attrs_screen.visible = false
+	add_child(_attrs_screen)
+	_add_screen_bg(_attrs_screen, "res://assets/ui/screens/tela-de-atributos.jpg")
+	var vb := VBoxContainer.new()
+	vb.set_anchors_preset(Control.PRESET_FULL_RECT)
+	vb.offset_left = 12; vb.offset_top = 12; vb.offset_right = -12; vb.offset_bottom = -12
+	_attrs_screen.add_child(vb)
+	var top := HBoxContainer.new()
+	vb.add_child(top)
+	var back := Button.new(); back.text = "VOLTAR"
+	back.pressed.connect(_close_attrs_screen)
+	top.add_child(back)
+	var title := Label.new(); title.text = "ATRIBUTOS DO PERSONAGEM"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	top.add_child(title)
+	_attrs_points_lbl = Label.new(); _attrs_points_lbl.text = "PONTOS: 0"
+	top.add_child(_attrs_points_lbl)
+	_attrs_gold_lbl = Label.new(); _attrs_gold_lbl.text = "GOLD: 0"
+	top.add_child(_attrs_gold_lbl)
+	var body := HBoxContainer.new()
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vb.add_child(body)
+	var left := VBoxContainer.new()
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_child(left)
+	_attrs_char_img = TextureRect.new()
+	_attrs_char_img.custom_minimum_size = Vector2(120, 120)
+	_attrs_char_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_attrs_char_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	left.add_child(_attrs_char_img)
+	_attrs_level_lbl = Label.new(); _attrs_level_lbl.text = "NÍVEL 1"
+	_attrs_level_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	left.add_child(_attrs_level_lbl)
+	_attrs_exp_bar = ProgressBar.new(); _attrs_exp_bar.max_value = 100; _attrs_exp_bar.value = 0
+	left.add_child(_attrs_exp_bar)
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_child(right)
+	var panel_title := Label.new(); panel_title.text = "DISTRIBUIR PONTOS"
+	panel_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	right.add_child(panel_title)
+	_attrs_points_lbl2 = Label.new(); _attrs_points_lbl2.text = "PONTOS DISPONÍVEIS: 0"
+	_attrs_points_lbl2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	right.add_child(_attrs_points_lbl2)
+	_attrs_list = VBoxContainer.new()
+	right.add_child(_attrs_list)
+	_attrs_summary = Label.new(); _attrs_summary.text = ""
+	right.add_child(_attrs_summary)
+	var btns := HBoxContainer.new()
+	right.add_child(btns)
+	var resetb := Button.new(); resetb.text = "REDEFINIR"
+	resetb.pressed.connect(func(): _gs.reset_points(); _refresh_attrs_screen())
+	btns.add_child(resetb)
+	var confirmb := Button.new(); confirmb.text = "CONFIRMAR"
+	confirmb.pressed.connect(_close_attrs_screen)
+	btns.add_child(confirmb)
+
+func _open_attrs_screen() -> void:
+	_refresh_attrs_screen()
+	_attrs_screen.visible = true
+
+func _close_attrs_screen() -> void:
+	_attrs_screen.visible = false
+
+func _refresh_attrs_screen() -> void:
+	if _attrs_screen == null or not is_instance_valid(_attrs_screen):
+		return
+	if ResourceLoader.exists("res://assets/heroes/%s.png" % _gs.hero_id):
+		_attrs_char_img.texture = load("res://assets/heroes/%s.png" % _gs.hero_id)
+	_attrs_level_lbl.text = "NÍVEL %d" % _gs.level
+	_attrs_exp_bar.max_value = max(1, _gs.exp_to_next)
+	_attrs_exp_bar.value = _gs.exp
+	_attrs_points_lbl.text = "PONTOS: %d" % _gs.stat_points
+	_attrs_points_lbl2.text = "PONTOS DISPONÍVEIS: %d" % _gs.stat_points
+	_attrs_gold_lbl.text = "GOLD: %d" % _gs.gold
+	for c in _attrs_list.get_children():
+		c.queue_free()
+	var attrs := [
+		["FORÇA", "atk", _gs.atk],
+		["AGILIDADE", "esp", _gs.esp],
+		["VITALIDADE", "hp", _gs.max_hp],
+		["INTELIGÊNCIA", "inteligencia", _gs.inteligencia],
+		["DESTREZA", "def", _gs.def],
+		["SORTE", "sorte", _gs.sorte],
+	]
+	for a in attrs:
+		var row := HBoxContainer.new()
+		var lbl := Label.new()
+		lbl.text = "%s: %d" % [a[0], a[2]]
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(lbl)
+		var minus := Button.new(); minus.text = "-"
+		var attr_name: String = a[1]
+		minus.pressed.connect(func():
+			if _gs.unspend_point(attr_name):
+				_refresh_attrs_screen())
+		minus.disabled = int(_gs.point_bonus.get(attr_name, 0)) <= 0
+		row.add_child(minus)
+		var plus := Button.new(); plus.text = "+"
+		plus.pressed.connect(func():
+			if _gs.spend_point(attr_name):
+				_refresh_attrs_screen())
+		plus.disabled = _gs.stat_points <= 0
+		row.add_child(plus)
+		var one := Label.new(); one.text = "+1"
+		row.add_child(one)
+		_attrs_list.add_child(row)
+	_attrs_summary.text = "Dano Físico: %d  Defesa: %d  Dano Mágico: %d  Velocidade: %d  Crítico: %.1f%%" % [_gs.atk * 10, _gs.def, _gs.esp * 10, _gs.sorte, _gs.sorte * 0.5]
+
 func _finish_onboarding() -> void:
 	_gs.hero_class = _selected_class
 	_gs.hero_race = _selected_race
@@ -811,6 +952,7 @@ func _build_hero_grid() -> void:
 	for c in hero_grid.get_children():
 		hero_grid.remove_child(c)
 		c.queue_free()
+	hero_grid.columns = 8
 	var heroes := ["sable", "seraphine", "bjorn", "elyra", "kael", "aurelia", "vesper", "noctis"]
 	for h in heroes:
 		var btn := Button.new()
@@ -1014,7 +1156,7 @@ func _refresh_all() -> void:
 	lvl_label.text = "Nível %d" % _gs.level
 	gold_label.text = "Ouro %d" % _gs.gold
 	mana_label.text = "Mana %d" % _gs.mana_stones
-	power_label.text = "Poder %d" % (_gs.atk + _gs.max_hp + _gs.def + _gs.esp + _gs.sorte)
+	power_label.text = "Poder %d" % (_gs.atk + _gs.max_hp + _gs.def + _gs.esp + _gs.sorte + _gs.inteligencia)
 	combo_label.text = "Combo %d" % _gs.combo
 	hero_bar.max_value = _gs.max_hp
 	hero_bar.value = _gs.hp
@@ -1039,7 +1181,7 @@ func _refresh_attrs() -> void:
 	for c in attr_list.get_children():
 		c.queue_free()
 	var status := Label.new()
-	status.text = "Nível %d | Poder %d" % [_gs.level, _gs.atk + _gs.max_hp + _gs.def + _gs.esp + _gs.sorte]
+	status.text = "Nível %d | Poder %d" % [_gs.level, _gs.atk + _gs.max_hp + _gs.def + _gs.esp + _gs.sorte + _gs.inteligencia]
 	status.add_theme_font_size_override("font_size", 15)
 	attr_list.add_child(status)
 	var exp_lbl := Label.new()
@@ -1085,6 +1227,10 @@ func _refresh_attrs() -> void:
 	stone_btn.disabled = _gs.mana_stones <= 0
 	stone_btn.pressed.connect(func(): _gs.use_mana_stone())
 	attr_list.add_child(stone_btn)
+	var open_attrs_btn := Button.new()
+	open_attrs_btn.text = "Abrir tela de atributos"
+	open_attrs_btn.pressed.connect(_open_attrs_screen)
+	attr_list.add_child(open_attrs_btn)
 
 func _refresh_inventory() -> void:
 	for c in inv_list.get_children():

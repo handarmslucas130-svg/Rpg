@@ -726,6 +726,18 @@ func spend_point(attr: String) -> bool:
 	save()
 	return true
 
+func unspend_point(attr: String) -> bool:
+	if not point_bonus.has(attr):
+		return false
+	if point_bonus[attr] <= 0:
+		return false
+	point_bonus[attr] -= 1
+	stat_points += 1
+	hero_stats()
+	stat_points_changed.emit(stat_points)
+	save()
+	return true
+
 func reset_points() -> void:
 	var total: int = 0
 	for k in point_bonus:
