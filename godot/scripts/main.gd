@@ -57,6 +57,7 @@ var selected_hero: String = "sable"
 # char selection stats panel refs
 var _char_stats_panel: PanelContainer
 var _skill_buttons: Array = []
+var _shop_entries: Array = []
 var _char_stats_name: Label
 var _char_stats_sub: Label
 var _char_stats_rank: Label
@@ -463,33 +464,71 @@ func _make_dungeon_card(d: Dictionary) -> Button:
 func _build_shop() -> void:
 	_shop_gold_lbl = Label.new()
 	shop_list.add_child(_shop_gold_lbl)
-	for item in _gs.SHOP_ITEMS:
-		if bool(item.get("drop_only", false)):
+	_shop_entries.clear()
+	var cat_map := {
+		"Miscelanea": ["Consumivel"],
+		"Armas": ["Adaga", "Arco", "Cajado", "Espada", "Manopla", "Martelo", "Orbe", "Pistola"],
+		"Armaduras": ["Peitoral"],
+		"Botas": ["Botas"],
+		"Cintos": ["Cinto"],
+		"Aneis": ["Anel"],
+		"Colares": ["Amuleto"],
+		"Capacetes": ["Elmo"],
+	}
+	var order := ["Miscelanea", "Armas", "Armaduras", "Botas", "Cintos", "Aneis", "Colares", "Capacetes"]
+	for cname in order:
+		var slots: Array = cat_map.get(cname, [])
+		var items: Array = []
+		for it in _gs.SHOP_ITEMS:
+			if bool(it.get("drop_only", false)):
+				continue
+			if slots.has(str(it.get("slot", ""))):
+				items.append(it)
+		if items.is_empty():
 			continue
-		var row := HBoxContainer.new()
-		row.set_meta("item", item)
-		row.add_theme_constant_override("separation", 6)
-		row.add_child(_icon_for(str(item.get("icon", "")), 30))
-		var name_lbl := Label.new()
-		name_lbl.text = "%s (%s) Nv %d" % [item["name"], item["rarity"], int(item.get("min_level", 1))]
-		name_lbl.modulate = _gs.RARITY_COLORS.get(item["rarity"], Color.WHITE)
-		name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var cost_lbl := Label.new()
-		cost_lbl.text = "%d" % item["cost"]
-		var buy_btn := Button.new()
-		buy_btn.text = "Comprar"
-		buy_btn.pressed.connect(func():
-			_pending_buy_item = item
-			var stats := _item_stats_text(item).strip_edges()
-			var msg := "Comprar %s por %d ouro?" % [item.get("name", "Item"), int(item["cost"])]
-			if stats != "":
-				msg += "\n" + stats
-			_buy_dialog.dialog_text = msg
-			_buy_dialog.popup_centered())
-		row.add_child(name_lbl)
-		row.add_child(cost_lbl)
-		row.add_child(buy_btn)
-		shop_list.add_child(row)
+		var title := Label.new()
+		title.text = cname
+		title.add_theme_font_size_override("font_size", 28)
+		shop_list.add_child(title)
+		var grid := GridContainer.new()
+		grid.columns = 4
+		shop_list.add_child(grid)
+		for item in items:
+			var card := PanelContainer.new()
+			var vb := VBoxContainer.new()
+			vb.add_theme_constant_override("separation", 4)
+			card.add_child(vb)
+			vb.add_child(_icon_for(str(item.get("icon", "")), 48))
+			var name_lbl := Label.new()
+			name_lbl.text = "%s (%s)" % [item["name"], item["rarity"]]
+			name_lbl.modulate = _gs.RARITY_COLORS.get(item["rarity"], Color.WHITE)
+			name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			name_lbl.add_theme_font_size_override("font_size", 16)
+			vb.add_child(name_lbl)
+			var lvl_lbl := Label.new()
+			lvl_lbl.text = "Nv %d" % int(item.get("min_level", 1))
+			lvl_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			lvl_lbl.add_theme_font_size_override("font_size", 14)
+			vb.add_child(lvl_lbl)
+			var cost_lbl := Label.new()
+			cost_lbl.text = "%d ouro" % int(item["cost"])
+			cost_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			cost_lbl.add_theme_font_size_override("font_size", 14)
+			vb.add_child(cost_lbl)
+			var buy_btn := Button.new()
+			buy_btn.text = "Comprar"
+			buy_btn.add_theme_font_size_override("font_size", 16)
+			buy_btn.pressed.connect(func():
+				_pending_buy_item = item
+				var stats := _item_stats_text(item).strip_edges()
+				var msg := "Comprar %s por %d ouro?" % [item.get("name", "Item"), int(item["cost"])]
+				if stats != "":
+					msg += "\n" + stats
+				_buy_dialog.dialog_text = msg
+				_buy_dialog.popup_centered())
+			vb.add_child(buy_btn)
+			grid.add_child(card)
+			_shop_entries.append({"item": item, "btn": buy_btn})
 	_refresh_shop_buttons()
 	_apply_button_effects()
 
@@ -523,11 +562,9 @@ func _on_buy_confirmed() -> void:
 func _refresh_shop_buttons() -> void:
 	if _shop_gold_lbl:
 		_shop_gold_lbl.text = "Loja — Ouro: %d" % _gs.gold
-	for row in shop_list.get_children():
-		if not row.has_meta("item"):
-			continue
-		var item: Dictionary = row.get_meta("item")
-		var btn: Button = row.get_child(row.get_child_count() - 1)
+	for e in _shop_entries:
+		var item: Dictionary = e["item"]
+		var btn: Button = e["btn"]
 		btn.disabled = _gs.gold < int(item["cost"]) or _gs.level < int(item.get("min_level", 1))
 
 func _build_team() -> void:
