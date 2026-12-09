@@ -137,7 +137,6 @@ const SAVE_TMP := "user://save.json.tmp"
 
 const SETTINGS_VERSION := 2
 const SETTINGS_PATH := "user://settings.json"
-const SETTINGS_BAK := "user://settings.json.bak"
 const SETTINGS_TMP := "user://settings.json.tmp"
 
 # ---------- Hero stats ----------
@@ -445,18 +444,11 @@ func save() -> void:
 
 func save_settings() -> void:
 	var data := {"version": SETTINGS_VERSION, "audio": {"sfx_volume": sfx_volume}, "accessibility": {"reduce_shake": reduce_shake, "reduce_flash": reduce_flash, "reduce_motion": reduce_motion}}
-	var f := FileAccess.open(SETTINGS_TMP, FileAccess.WRITE)
-	if f == null:
-		return
-	f.store_string(JSON.stringify(data))
-	f.close()
-	if FileAccess.file_exists(SETTINGS_PATH):
-		DirAccess.rename_absolute(SETTINGS_PATH, SETTINGS_BAK)
-	DirAccess.rename_absolute(SETTINGS_TMP, SETTINGS_PATH)
+	_write_json_atomic(SETTINGS_PATH, SETTINGS_TMP, data)
 
 func load_settings() -> void:
 	var data: Dictionary = {}
-	for p in [SETTINGS_PATH, SETTINGS_BAK]:
+	for p in [SETTINGS_PATH]:
 		if FileAccess.file_exists(p):
 			var parsed = JSON.parse_string(FileAccess.get_file_as_string(p))
 			if parsed is Dictionary and parsed.has("version"):
@@ -499,17 +491,20 @@ func _save_to(save_path: String, tmp_path: String) -> void:
 		"dungeon": ({} if dungeon.is_empty() else {"name": dungeon["name"], "mon_index": mon_index}),
 		"inv": {"items": inventory},
 	}
+	_write_json_atomic(save_path, tmp_path, data)
+
+func _write_json_atomic(path: String, tmp_path: String, data: Dictionary) -> void:
 	var f := FileAccess.open(tmp_path, FileAccess.WRITE)
 	if f == null:
 		return
 	f.store_string(JSON.stringify(data))
 	f.close()
-	var err := DirAccess.rename_absolute(tmp_path, save_path)
+	var err := DirAccess.rename_absolute(tmp_path, path)
 	if err != OK:
 		# fallback for platforms where rename does not overwrite an existing file
-		if FileAccess.file_exists(save_path):
-			DirAccess.remove_absolute(save_path)
-		DirAccess.rename_absolute(tmp_path, save_path)
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
+		DirAccess.rename_absolute(tmp_path, path)
 
 func load_game() -> void:
 	var data: Dictionary = {}
