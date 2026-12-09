@@ -321,6 +321,11 @@ const SHOP_ITEMS: Array = [
 	{"id": "equ-20", "name": "Peitoral do Vazio", "rarity": "Lendário", "slot": "Peitoral", "slot_key": "chest", "cost": 0, "min_level": 40, "icon": "res://assets/equipment/peitoral/20_peitoral-do-vazio.png", "hp": 900, "def": 90, "drop_only": true},
 	{"id": "equ-25", "name": "Botas do Vento", "rarity": "Lendário", "slot": "Botas", "slot_key": "boots", "cost": 0, "min_level": 40, "icon": "res://assets/equipment/botas/25_botas-do-vento.png", "def": 90, "sorte": 60, "drop_only": true},
 	{"id": "equ-30", "name": "Cinto do Monarca", "rarity": "Lendário", "slot": "Cinto", "slot_key": "belt", "cost": 0, "min_level": 40, "icon": "res://assets/equipment/cinto/30_cinto-do-monarca.png", "hp": 720, "def": 45, "drop_only": true},
+	# Mítico: extremely rare boss drops
+	{"id": "myt-01", "name": "Espada do Apocalipse", "rarity": "Mítico", "slot": "Espada", "slot_key": "weapon", "cost": 0, "min_level": 50, "icon": "res://assets/weapons/espada/05_lamina-do-monarca.png", "atk": 360, "esp": 90, "drop_only": true},
+	{"id": "myt-02", "name": "Armadura do Caos", "rarity": "Mítico", "slot": "Peitoral", "slot_key": "chest", "cost": 0, "min_level": 50, "icon": "res://assets/equipment/peitoral/20_peitoral-do-vazio.png", "hp": 1800, "def": 180, "drop_only": true},
+	{"id": "myt-03", "name": "Anel da Eternidade", "rarity": "Mítico", "slot": "Anel", "slot_key": "ring", "cost": 0, "min_level": 50, "icon": "res://assets/equipment/anel/10_anel-soberano.png", "esp": 360, "sorte": 90, "drop_only": true},
+	{"id": "myt-04", "name": "Coroa do Monarca Supremo", "rarity": "Mítico", "slot": "Elmo", "slot_key": "helmet", "cost": 0, "min_level": 50, "icon": "res://assets/equipment/elmo/15_coroa-do-monarca.png", "hp": 1440, "def": 180, "drop_only": true},
 ]
 
 const RARITY_COLORS := {
@@ -331,6 +336,7 @@ const RARITY_COLORS := {
 	"Épico": Color(0.7, 0.3, 1.0),
 	"Lendario": Color(1.0, 0.7, 0.2),
 	"Lendário": Color(1.0, 0.7, 0.2),
+	"Mítico": Color(1.0, 0.0, 0.8),
 }
 
 const SAVE_VERSION := 1
