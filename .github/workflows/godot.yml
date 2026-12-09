@@ -81,7 +81,7 @@ jobs:
           test -n "$APKSIGNER"
           "$APKSIGNER" verify --verbose build/sombra.apk
       - name: Upload APK
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: sombra-apk
           path: build/sombra.apk
