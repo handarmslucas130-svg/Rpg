@@ -181,6 +181,19 @@ func _ready() -> void:
 			battle.rotation = 0.0
 			battle.scale = Vector2.ONE)
 	ajustes_vbox.add_child(cb_motion)
+	# move the start button to the bottom center to match the start screen layout
+	var _ss_vbox := start_screen.get_node_or_null("VBox")
+	if _ss_vbox:
+		_ss_vbox.anchor_left = 0.5
+		_ss_vbox.anchor_top = 1.0
+		_ss_vbox.anchor_right = 0.5
+		_ss_vbox.anchor_bottom = 1.0
+		_ss_vbox.offset_left = -160
+		_ss_vbox.offset_top = -160
+		_ss_vbox.offset_right = 160
+		_ss_vbox.offset_bottom = -24
+	# apply click/select feedback to every button in the tree
+	_apply_button_effects()
 	start_btn.grab_focus()
 	call_deferred("_log_rect", "STARTBTN", start_btn)
 	if OS.get_environment("SMOKE") == "1" or OS.get_cmdline_args().has("--smoke"):
@@ -252,7 +265,7 @@ func _make_dungeon_card(d: Dictionary) -> Button:
 
 func _build_shop() -> void:
 	_shop_gold_lbl = Label.new()
-	_shop_gold_lbl.add_theme_font_size_override("font_size", 16)
+	_shop_gold_lbl.add_theme_font_size_override("font_size", 20)
 	shop_list.add_child(_shop_gold_lbl)
 	for item in _gs.SHOP_ITEMS:
 		if bool(item.get("drop_only", false)):
@@ -265,10 +278,10 @@ func _build_shop() -> void:
 		name_lbl.text = "%s (%s) Nv %d" % [item["name"], item["rarity"], int(item.get("min_level", 1))]
 		name_lbl.modulate = _gs.RARITY_COLORS.get(item["rarity"], Color.WHITE)
 		name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		name_lbl.add_theme_font_size_override("font_size", 13)
+		name_lbl.add_theme_font_size_override("font_size", 17)
 		var cost_lbl := Label.new()
 		cost_lbl.text = "%d" % item["cost"]
-		cost_lbl.add_theme_font_size_override("font_size", 12)
+		cost_lbl.add_theme_font_size_override("font_size", 20)
 		var buy_btn := Button.new()
 		buy_btn.text = "Comprar"
 		buy_btn.pressed.connect(func():
@@ -446,7 +459,7 @@ func _build_leaderboard() -> void:
 		c.queue_free()
 	var title := Label.new()
 	title.text = "Top 5 jogadores"
-	title.add_theme_font_size_override("font_size", 15)
+	title.add_theme_font_size_override("font_size", 19)
 	rank_list.add_child(title)
 	if _gs.leaderboard.is_empty():
 		var none := Label.new()
@@ -698,7 +711,7 @@ func _spawn_loot(it: Dictionary) -> void:
 			if ResourceLoader.exists(str(it.get("icon", ""))):
 				img.texture = load(str(it.get("icon", "")))
 	lbl.text = text
-	lbl.add_theme_font_size_override("font_size", 14)
+	lbl.add_theme_font_size_override("font_size", 22)
 	node.position = Vector2(mon_img.global_position.x - loot_layer.global_position.x, mon_img.global_position.y - loot_layer.global_position.y)
 	node.scale = Vector2(0.3, 0.3)
 	node.modulate.a = 0.0
@@ -1032,6 +1045,32 @@ func _apply_safe_area() -> void:
 	offset_bottom = -bottom_inset
 	print("SAFEAREA pos=", safe.position, " size=", safe.size, " insets=", Vector4(left_inset, top_inset, right_inset, bottom_inset))
 
+func _apply_button_effects() -> void:
+	for btn in _collect_buttons(self):
+		if btn.has_meta("_btn_eff"):
+			continue
+		btn.set_meta("_btn_eff", true)
+		btn.pressed.connect(func(): _button_click_effect(btn))
+
+func _collect_buttons(node: Node) -> Array:
+	var out: Array = []
+	if node is Button:
+		out.append(node)
+	for c in node.get_children():
+		out.append_array(_collect_buttons(c))
+	return out
+
+func _button_click_effect(btn: Button) -> void:
+	if not is_instance_valid(btn):
+		return
+	btn.pivot_offset = btn.size * 0.5
+	var tw := create_tween()
+	tw.tween_property(btn, "scale", Vector2(0.9, 0.9), 0.06)
+	tw.tween_property(btn, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	btn.modulate = Color(1.25, 1.25, 1.25)
+	var tw2 := create_tween()
+	tw2.tween_property(btn, "modulate", Color.WHITE, 0.18)
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		_handle_back()
@@ -1199,15 +1238,15 @@ func _refresh_attrs() -> void:
 		c.queue_free()
 	var status := Label.new()
 	status.text = "Nível %d | Poder %d" % [_gs.level, _gs.atk + _gs.max_hp + _gs.def + _gs.esp + _gs.sorte + _gs.inteligencia]
-	status.add_theme_font_size_override("font_size", 15)
+	status.add_theme_font_size_override("font_size", 19)
 	attr_list.add_child(status)
 	var exp_lbl := Label.new()
 	exp_lbl.text = "EXP %d / %d" % [_gs.exp, _gs.exp_to_next]
-	exp_lbl.add_theme_font_size_override("font_size", 13)
+	exp_lbl.add_theme_font_size_override("font_size", 17)
 	attr_list.add_child(exp_lbl)
 	var vitals := Label.new()
 	vitals.text = _vitals_text()
-	vitals.add_theme_font_size_override("font_size", 13)
+	vitals.add_theme_font_size_override("font_size", 17)
 	attr_list.add_child(vitals)
 	_vitals_lbl = vitals
 	var title := Label.new()
@@ -1255,7 +1294,7 @@ func _refresh_inventory() -> void:
 
 	var eq_title := Label.new()
 	eq_title.text = "Equipados"
-	eq_title.add_theme_font_size_override("font_size", 15)
+	eq_title.add_theme_font_size_override("font_size", 19)
 	inv_list.add_child(eq_title)
 	if _gs.equipped.is_empty():
 		var none := Label.new()
@@ -1272,7 +1311,7 @@ func _refresh_inventory() -> void:
 			lbl.text = "%s: %s%s" % [_gs._slot_label(key), item.get("name", "?"), _item_stats_text(item)]
 			lbl.modulate = _gs.RARITY_COLORS.get(item.get("rarity", "Comum"), Color.WHITE)
 			lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			lbl.add_theme_font_size_override("font_size", 13)
+			lbl.add_theme_font_size_override("font_size", 17)
 			var off := Button.new()
 			off.text = "Tirar"
 			var slot_key: String = key
@@ -1292,7 +1331,7 @@ func _refresh_inventory() -> void:
 
 	var bag_title := Label.new()
 	bag_title.text = "Mochila"
-	bag_title.add_theme_font_size_override("font_size", 15)
+	bag_title.add_theme_font_size_override("font_size", 19)
 	inv_list.add_child(bag_title)
 	if _gs.inventory.is_empty():
 		var empty := Label.new()
@@ -1308,7 +1347,7 @@ func _refresh_inventory() -> void:
 		lbl.text = "%s (%s)%s" % [item.get("name", "?"), item.get("rarity", "Comum"), _item_stats_text(item)]
 		lbl.modulate = _gs.RARITY_COLORS.get(item.get("rarity", "Comum"), Color.WHITE)
 		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		lbl.add_theme_font_size_override("font_size", 13)
+		lbl.add_theme_font_size_override("font_size", 17)
 		var is_cons: bool = bool(item.get("consumable", false))
 		var eq := Button.new()
 		if is_cons:
@@ -1354,7 +1393,7 @@ func _on_unequip_confirmed() -> void:
 # Floating damage text
 func show_damage(text: String, x: float, y: float, color: Color = Color(1, 0.32, 0.32)) -> void:
 	var lbl := Label.new()
-	lbl.add_theme_font_size_override("font_size", 18)
+	lbl.add_theme_font_size_override("font_size", 22)
 	lbl.text = text
 	lbl.position = Vector2(x, y)
 	lbl.modulate = color
