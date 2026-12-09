@@ -309,6 +309,12 @@ func _on_hp(cur: int, mx: int) -> void:
 	hero_hp_text.text = "%d / %d" % [maxi(0, cur), mx]
 
 func _on_monster(tex: Texture2D, name: String, cur: int, mx: int) -> void:
+	if _mon_squash_tween and _mon_squash_tween.is_valid():
+		_mon_squash_tween.kill()
+	if _mon_flash_tween and _mon_flash_tween.is_valid():
+		_mon_flash_tween.kill()
+	mon_img.modulate = Color.WHITE
+	mon_img.scale = Vector2.ONE
 	if tex:
 		mon_img.texture = tex
 	mon_name.text = name
@@ -316,9 +322,9 @@ func _on_monster(tex: Texture2D, name: String, cur: int, mx: int) -> void:
 	mon_bar.value = cur
 	mon_hp_text.text = "%d / %d" % [maxi(0, cur), mx]
 	mon_img.pivot_offset = mon_img.size * 0.5
-	var tw := create_tween()
-	tw.tween_property(mon_img, "scale", Vector2(1.1, 1.1), 0.08)
-	tw.tween_property(mon_img, "scale", Vector2.ONE, 0.12)
+	_mon_squash_tween = create_tween()
+	_mon_squash_tween.tween_property(mon_img, "scale", Vector2(1.1, 1.1), 0.08)
+	_mon_squash_tween.tween_property(mon_img, "scale", Vector2.ONE, 0.12)
 
 func _on_dungeon_changed(dname: String) -> void:
 	if dname == "":
