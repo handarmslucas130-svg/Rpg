@@ -72,7 +72,12 @@ jobs:
             adb shell monkey -p com.sombra.monarca -c android.intent.category.LAUNCHER 1
             sleep 20
             echo "== safe area logged by app =="
-            adb logcat -d | grep "SAFEAREA" || echo "NO SAFEAREA LOG"
+            if adb logcat -d | grep -q "SAFEAREA"; then
+              adb logcat -d | grep "SAFEAREA" | tail -1
+            else
+              echo "NO SAFEAREA LOG"
+              exit 1
+            fi
             echo "== touch start button (position from app log) =="
             BTN_LINE="$(adb logcat -d | grep 'STARTBTN' | tail -1)"
             if [ -z "$BTN_LINE" ]; then
