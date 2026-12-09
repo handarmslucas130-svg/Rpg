@@ -137,6 +137,8 @@ func _ready() -> void:
 	# remove name input from the selection screen
 	var _nl := char_create.get_node_or_null("VBox/NameLabel")
 	if _nl: _nl.visible = false
+	var _hl := char_create.get_node_or_null("VBox/HeroLabel")
+	if _hl: _hl.visible = false
 	var _ni := char_create.get_node_or_null("VBox/NameInput")
 	if _ni: _ni.visible = false
 	# title font 2x
