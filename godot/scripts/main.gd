@@ -1245,10 +1245,17 @@ func _on_start() -> void:
 	char_create.visible = true
 	print("CHARSELECT")
 	_build_hero_grid()
-	start_game_btn.grab_focus()
+	if hero_grid.get_child_count() > 0 and hero_grid.get_child(0) is Control:
+		hero_grid.get_child(0).grab_focus()
+	else:
+		start_game_btn.grab_focus()
 	call_deferred("_log_rect", "STARTGAMEBTN", start_game_btn)
 
 func _build_hero_grid() -> void:
+	var _sc := hero_grid.get_parent() as ScrollContainer
+	if _sc:
+		_sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		_sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	for c in hero_grid.get_children():
 		hero_grid.remove_child(c)
 		c.queue_free()
@@ -1272,8 +1279,23 @@ func _build_hero_grid() -> void:
 		vbox.add_child(img)
 		vbox.add_child(lbl)
 		btn.add_child(vbox)
+		btn.text = h.capitalize()
+		btn.add_theme_color_override("font_color", Color(0, 0, 0, 0))
 		btn.pressed.connect(func(): selected_hero = h; _highlight_hero())
 		hero_grid.add_child(btn)
+	# explicit focus neighbors for gamepad D-pad navigation
+	var _btns := hero_grid.get_children()
+	for _idx in _btns.size():
+		var _b: Button = _btns[_idx]
+		_b.focus_mode = Control.FOCUS_ALL
+		if _idx + 4 < _btns.size():
+			_b.focus_neighbor_bottom = _b.get_path_to(_btns[_idx + 4])
+		if _idx - 4 >= 0:
+			_b.focus_neighbor_top = _b.get_path_to(_btns[_idx - 4])
+		if _idx % 4 != 0 and _idx - 1 >= 0:
+			_b.focus_neighbor_left = _b.get_path_to(_btns[_idx - 1])
+		if _idx % 4 != 3 and _idx + 1 < _btns.size():
+			_b.focus_neighbor_right = _b.get_path_to(_btns[_idx + 1])
 	_highlight_hero()
 	_apply_button_effects()
 
