@@ -129,6 +129,11 @@ func _ready() -> void:
 			var atr_btn := Button.new(); atr_btn.text = "ATRIBUTOS"
 			var ret_btn := Button.new(); ret_btn.text = "RETORNAR"
 			ret_btn.pressed.connect(func(): char_create.visible = false; start_screen.visible = true; start_btn.grab_focus())
+			cls_btn.pressed.connect(func():
+				char_create.visible = false
+				_class_race_screen.visible = true)
+			atr_btn.pressed.connect(func():
+				_open_attrs_screen())
 			tar.add_child(cls_btn)
 			tar.add_child(atr_btn)
 			tar.add_child(ret_btn)
