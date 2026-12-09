@@ -440,6 +440,7 @@ func _on_start() -> void:
 
 func _build_hero_grid() -> void:
 	for c in hero_grid.get_children():
+		hero_grid.remove_child(c)
 		c.queue_free()
 	var heroes := ["sable", "seraphine", "bjorn", "elyra", "kael", "aurelia", "vesper", "noctis"]
 	for h in heroes:
@@ -466,6 +467,8 @@ func _highlight_hero() -> void:
 	var i := 0
 	var heroes := ["sable", "seraphine", "bjorn", "elyra", "kael", "aurelia", "vesper", "noctis"]
 	for btn in hero_grid.get_children():
+		if i >= heroes.size():
+			break
 		btn.modulate = Color(1, 1, 1) if heroes[i] != selected_hero else Color(1, 0.85, 0.2)
 		i += 1
 	if ResourceLoader.exists("res://assets/heroes/%s.png" % selected_hero):
@@ -512,12 +515,19 @@ func _apply_safe_area() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
-		if menu_panel.visible:
-			_toggle_menu()
-		elif not game_root.visible and char_create.visible:
-			char_create.visible = false
-			start_screen.visible = true
-			start_btn.grab_focus()
+		_handle_back()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		_handle_back()
+
+func _handle_back() -> void:
+	if menu_panel.visible:
+		_toggle_menu()
+	elif not game_root.visible and char_create.visible:
+		char_create.visible = false
+		start_screen.visible = true
+		start_btn.grab_focus()
 
 func _run_smoke() -> void:
 	await get_tree().process_frame

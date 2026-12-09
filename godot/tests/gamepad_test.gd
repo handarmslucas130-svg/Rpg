@@ -75,5 +75,21 @@ func _init():
 	for i in 3: await process_frame
 	_check(not mp.visible, "B closes menu")
 
+	# Android hardware back notification closes the menu
+	scene._toggle_menu()
+	for i in 2: await process_frame
+	_check(mp.visible, "menu opens again")
+	scene.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	for i in 2: await process_frame
+	_check(not mp.visible, "GO_BACK closes menu")
+
+	# Android hardware back notification returns from character creation
+	scene._on_start()
+	for i in 3: await process_frame
+	_check(cc.visible, "character creation opens")
+	scene.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	for i in 3: await process_frame
+	_check(not cc.visible and scene.get_node("StartScreen").visible, "GO_BACK returns from character creation")
+
 	print("GAMEPAD RESULT: ", "OK" if _failures == 0 else "FAIL (%d)" % _failures)
 	quit(0 if _failures == 0 else 1)
