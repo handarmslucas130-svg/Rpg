@@ -420,14 +420,18 @@ func tick(delta: float = 1.0) -> void:
 			gold_changed.emit(gold)
 		log_message.emit("Derrotou monstro (+%d ouro, +%d combo)" % [mon_gold + bonus_gold, combo])
 
-		# loot drops
+		# loot drops: coins, equipment and potions; stronger monsters drop better quality
 		var drops: Array = [{"type": "gold", "amount": mon_gold}, {"type": "mana", "amount": 1}]
-		if (mon_index + 1) % 5 == 0:
-			var gear := _make_gear_drop(mon_index)
-			inventory.append(gear)
-			inventory_changed.emit()
-			drops.append({"type": "gear", "name": gear["name"], "rarity": gear["rarity"]})
-			log_message.emit("Drop: %s (%s)" % [gear["name"], gear["rarity"]])
+		var gear := _make_gear_drop(mon_index, dungeon)
+		inventory.append(gear)
+		drops.append({"type": "gear", "name": gear["name"], "rarity": gear["rarity"], "icon": str(gear.get("icon", ""))})
+		log_message.emit("Drop: %s (%s)" % [gear["name"], gear["rarity"]])
+		var potion := _make_potion_drop(mon_index, dungeon)
+		if not potion.is_empty():
+			inventory.append(potion)
+			drops.append({"type": "gear", "name": potion["name"], "rarity": potion["rarity"], "icon": str(potion.get("icon", ""))})
+			log_message.emit("Drop: %s (%s)" % [potion["name"], potion["rarity"]])
+		inventory_changed.emit()
 		loot_dropped.emit(drops)
 
 		mon_index += 1
@@ -803,8 +807,30 @@ func _slot_icon(key: String) -> String:
 		"amulet": return "res://assets/icons/ic_heal.png"
 	return "res://assets/icons/ic_gem.png"
 
-func _make_gear_drop(idx: int) -> Dictionary:
-	var rarity := _rarity_for_index(idx)
+func _make_gear_drop(idx: int, dung: Dictionary = {}) -> Dictionary:
+	# quality scales with dungeon, monster index and hero level
+	var dung_idx := 0
+	for i in range(DUNGEONS.size()):
+		if DUNGEONS[i].get("name", "") == dung.get("name", ""):
+			dung_idx = i
+			break
+	var score := dung_idx * 3 + int(idx / 4) + int(level / 5)
+	if (idx + 1) % 5 == 0:
+		score += 3
+	var rarity: String
+	if score >= 18:
+		rarity = "Lendario"
+	elif score >= 13:
+		rarity = "Epico"
+	elif score >= 8:
+		rarity = "Raro"
+	elif score >= 4:
+		rarity = "Incomum"
+	else:
+		rarity = "Comum"
+	# legendary items remain boss-only drops
+	if rarity == "Lendario" and (idx + 1) % 5 != 0:
+		rarity = "Epico"
 	# Legendary drops use the real 14-item catalog (boss drops only).
 	if rarity == "Lendário" or rarity == "Lendario":
 		var legendaries: Array = []
@@ -828,6 +854,25 @@ func _make_gear_drop(idx: int) -> Dictionary:
 	for k in s:
 		gear[k] = s[k]
 	return gear
+
+func _make_potion_drop(idx: int, dung: Dictionary = {}) -> Dictionary:
+	var consumables: Array = []
+	for it in SHOP_ITEMS:
+		if bool(it.get("consumable", false)):
+			consumables.append(it)
+	if consumables.is_empty():
+		return {}
+	var candidates: Array = []
+	for it in consumables:
+		if int(it.get("min_level", 1)) <= maxi(1, level):
+			candidates.append(it)
+	if candidates.is_empty():
+		candidates = consumables
+	var chosen: Dictionary = candidates[randi() % candidates.size()].duplicate()
+	chosen.erase("cost")
+	chosen.erase("min_level")
+	chosen.erase("drop_only")
+	return chosen
 
 func _apply_item_stats(item: Dictionary, sign: int) -> void:
 	for k in ["atk", "hp", "def", "esp", "sorte", "mana"]:
