@@ -2,9 +2,10 @@ extends Node
 
 # ---------- Signals ----------
 signal gold_changed(value: int)
-signal mana_changed(value: int)
+signal mana_stones_changed(value: int)
+signal mana_resource_changed(current: int, max: int)
 signal level_changed(value: int)
-signal stats_changed(atk: int, max_hp: int)
+signal stats_changed(atk: int, max_hp: int, def: int, esp: int, sorte: int)
 signal hp_changed(current: int, max: int)
 signal monster_changed(texture: Texture2D, name: String, current: int, max: int)
 signal dungeon_changed(dungeon_name: String)
@@ -21,8 +22,13 @@ signal damage_dealt_to_hero(amount: int)
 # ---------- State ----------
 var level: int = 1
 var atk: int = 10
-var hp: int = 100
 var max_hp: int = 100
+var hp: int = 100
+var def: int = 5
+var esp: int = 8
+var sorte: int = 5
+var mana_max: int = 50
+var mana_cur: int = 50
 var gold: int = 0
 var mana_stones: int = 0
 
@@ -34,7 +40,17 @@ var mon_gold: int = 0
 
 var up_atk_cost: int = 10
 var up_hp_cost: int = 10
+var up_def_cost: int = 12
+var up_esp_cost: int = 12
 var up_lvl_cost: int = 50
+
+# upgrade bonuses (added on top of level curve)
+var atk_bonus: int = 0
+var hp_bonus: int = 0
+var def_bonus: int = 0
+var esp_bonus: int = 0
+var sorte_bonus: int = 0
+var mana_bonus: int = 0
 
 var combo: int = 0
 var skill_ready: bool = true
@@ -89,13 +105,13 @@ const DUNGEONS: Array = [
 # Shop catalog (infinite stock; gold is the brake). Legendary only via boss drop.
 const SHOP_ITEMS: Array = [
 	{"id": "sword_iron", "name": "Espada de Ferro", "rarity": "Comum", "cost": 50, "atk": 5},
-	{"id": "armor_leather", "name": "Armadura de Couro", "rarity": "Comum", "cost": 40, "hp": 20},
-	{"id": "ring_power", "name": "Anel de Poder", "rarity": "Incomum", "cost": 120, "atk": 12},
-	{"id": "amulet_life", "name": "Amuleto da Vida", "rarity": "Incomum", "cost": 100, "hp": 60},
-	{"id": "blade_steel", "name": "Lamina de Aco", "rarity": "Raro", "cost": 300, "atk": 30},
-	{"id": "plate_steel", "name": "Armadura de Aco", "rarity": "Raro", "cost": 260, "hp": 150},
-	{"id": "crown_war", "name": "Coroa de Guerra", "rarity": "Epico", "cost": 800, "atk": 80, "hp": 80},
-	{"id": "mana_gem", "name": "Gema de Mana", "rarity": "Incomum", "cost": 60, "mana": 5},
+	{"id": "armor_leather", "name": "Armadura de Couro", "rarity": "Comum", "cost": 40, "hp": 20, "def": 2},
+	{"id": "ring_power", "name": "Anel de Poder", "rarity": "Incomum", "cost": 120, "atk": 12, "esp": 6},
+	{"id": "amulet_life", "name": "Amuleto da Vida", "rarity": "Incomum", "cost": 100, "hp": 60, "def": 4},
+	{"id": "blade_steel", "name": "Lamina de Aco", "rarity": "Raro", "cost": 300, "atk": 30, "esp": 15},
+	{"id": "plate_steel", "name": "Armadura de Aco", "rarity": "Raro", "cost": 260, "hp": 150, "def": 20},
+	{"id": "crown_war", "name": "Coroa de Guerra", "rarity": "Epico", "cost": 800, "atk": 80, "hp": 80, "esp": 40, "def": 30, "sorte": 10},
+	{"id": "mana_gem", "name": "Gema de Mana", "rarity": "Incomum", "cost": 60, "mana": 20},
 ]
 
 const RARITY_COLORS := {
@@ -110,12 +126,19 @@ const SAVE_PATH := "user://save.cfg"
 
 # ---------- Hero stats ----------
 func hero_stats() -> void:
-	atk = int(round(10.0 * pow(1.14, level)))
-	max_hp = int(round(100.0 * pow(1.12, level)))
+	atk = int(round(10.0 * pow(1.14, level))) + atk_bonus
+	max_hp = int(round(100.0 * pow(1.12, level))) + hp_bonus
+	def = int(round(5.0 * pow(1.10, level))) + def_bonus
+	esp = int(round(8.0 * pow(1.13, level))) + esp_bonus
+	sorte = int(round(5.0 * pow(1.08, level))) + sorte_bonus
+	mana_max = int(round(50.0 * pow(1.06, level))) + mana_bonus
+	if mana_cur > mana_max:
+		mana_cur = mana_max
 	if hp > max_hp:
 		hp = max_hp
-	stats_changed.emit(atk, max_hp)
+	stats_changed.emit(atk, max_hp, def, esp, sorte)
 	hp_changed.emit(hp, max_hp)
+	mana_resource_changed.emit(mana_cur, mana_max)
 
 # ---------- Monster spawn ----------
 func spawn_monster() -> void:
@@ -141,18 +164,20 @@ func tick(delta: float = 1.0) -> void:
 			skill_ready = true
 			skill_ready_changed.emit(true)
 
-	# critical hit
-	var is_crit := randf() < 0.10
-	var dmg: int = atk
+	# critical chance based on sorte
+	var crit_chance: float = clamp(0.05 + sorte * 0.005, 0.0, 0.5)
+	var is_crit := randf() < crit_chance
+	var dmg: int = atk + esp / 2
 	if is_crit:
-		dmg = atk * 2
+		dmg = dmg * 2
+		crit_hit.emit(dmg)
 	damage_dealt_to_monster.emit(dmg, is_crit)
 	mon_hp -= dmg
 	if mon_hp <= 0:
 		gold += mon_gold
 		mana_stones += 1
 		gold_changed.emit(gold)
-		mana_changed.emit(mana_stones)
+		mana_stones_changed.emit(mana_stones)
 		combo += 1
 		combo_changed.emit(combo)
 		var bonus_gold: int = int(mon_gold * (0.1 * mini(combo, 10)))
@@ -163,16 +188,16 @@ func tick(delta: float = 1.0) -> void:
 
 		# loot drops
 		var drops: Array = [{"type": "gold", "amount": mon_gold}, {"type": "mana", "amount": 1}]
-		# every 5th monster drops gear
 		if (mon_index + 1) % 5 == 0:
 			var gear_name := _random_gear_drop()
-			var gear := {"name": gear_name, "rarity": _rarity_for_index(mon_index), "atk": 0, "hp": 0}
+			var gear := {"name": gear_name, "rarity": _rarity_for_index(mon_index), "atk": 0, "hp": 0, "def": 0, "esp": 0}
 			if gear["rarity"] == "Lendario":
-				gear["atk"] = 100
-				gear["hp"] = 100
+				gear["atk"] = 100; gear["hp"] = 100; gear["def"] = 50; gear["esp"] = 50
 			else:
 				gear["atk"] = 10 + mon_index * 2
 				gear["hp"] = 10 + mon_index * 2
+				gear["def"] = 5 + mon_index
+				gear["esp"] = 5 + mon_index
 			inventory.append(gear)
 			inventory_changed.emit()
 			drops.append({"type": "gear", "name": gear_name, "rarity": gear["rarity"]})
@@ -183,7 +208,8 @@ func tick(delta: float = 1.0) -> void:
 		spawn_monster()
 	monster_changed.emit(_current_monster_tex(), "Monstro %d" % (mon_index + 1), maxi(0, mon_hp), mon_max_hp)
 
-	var enemy_dmg: int = maxi(1, int(round(mon_max_hp * 0.001)))
+	# enemy damage reduced by def
+	var enemy_dmg: int = maxi(1, int(round(mon_max_hp * 0.001)) - def / 5)
 	damage_dealt_to_hero.emit(enemy_dmg)
 	hp -= enemy_dmg
 	if hp <= 0:
@@ -207,7 +233,6 @@ func _random_gear_drop() -> String:
 	return names[randi() % names.size()]
 
 func _rarity_for_index(idx: int) -> String:
-	# bosses (every 10th) drop legendary
 	if (idx + 1) % 10 == 0:
 		return "Lendario"
 	if (idx + 1) % 5 == 0:
@@ -233,10 +258,10 @@ func upgrade_atk() -> bool:
 	if gold < up_atk_cost:
 		return false
 	gold -= up_atk_cost
-	atk = int(round(atk * 1.2))
+	atk_bonus += 3 + level
 	up_atk_cost = int(round(up_atk_cost * 1.5))
 	gold_changed.emit(gold)
-	stats_changed.emit(atk, max_hp)
+	hero_stats()
 	log_message.emit("ATK melhorado")
 	save()
 	return true
@@ -245,13 +270,35 @@ func upgrade_hp() -> bool:
 	if gold < up_hp_cost:
 		return false
 	gold -= up_hp_cost
-	max_hp = int(round(max_hp * 1.2))
-	hp = max_hp
+	hp_bonus += 15 + level * 2
 	up_hp_cost = int(round(up_hp_cost * 1.5))
 	gold_changed.emit(gold)
-	stats_changed.emit(atk, max_hp)
-	hp_changed.emit(hp, max_hp)
+	hero_stats()
 	log_message.emit("HP melhorado")
+	save()
+	return true
+
+func upgrade_def() -> bool:
+	if gold < up_def_cost:
+		return false
+	gold -= up_def_cost
+	def_bonus += 2 + level
+	up_def_cost = int(round(up_def_cost * 1.5))
+	gold_changed.emit(gold)
+	hero_stats()
+	log_message.emit("DEF melhorado")
+	save()
+	return true
+
+func upgrade_esp() -> bool:
+	if gold < up_esp_cost:
+		return false
+	gold -= up_esp_cost
+	esp_bonus += 3 + level
+	up_esp_cost = int(round(up_esp_cost * 1.5))
+	gold_changed.emit(gold)
+	hero_stats()
+	log_message.emit("ESP melhorado")
 	save()
 	return true
 
@@ -260,8 +307,10 @@ func upgrade_level() -> bool:
 		return false
 	gold -= up_lvl_cost
 	level += 1
+	# small sorte/mana bonus per level already in curve
 	hero_stats()
 	hp = max_hp
+	mana_cur = mana_max
 	up_lvl_cost = up_lvl_cost * 2
 	gold_changed.emit(gold)
 	level_changed.emit(level)
@@ -273,11 +322,15 @@ func upgrade_level() -> bool:
 func use_skill() -> bool:
 	if not skill_ready or dungeon.is_empty():
 		return false
+	if mana_cur < 20:
+		log_message.emit("Mana insuficiente")
+		return false
 	skill_ready = false
 	skill_ready_changed.emit(false)
 	skill_cooldown_left = 5.0
-	# deal 3x atk
-	var dmg: int = atk * 3
+	mana_cur -= 20
+	mana_resource_changed.emit(mana_cur, mana_max)
+	var dmg: int = (atk + esp) * 3
 	damage_dealt_to_monster.emit(dmg, true)
 	mon_hp -= dmg
 	log_message.emit("Habilidade! -%d" % dmg)
@@ -285,7 +338,7 @@ func use_skill() -> bool:
 		gold += mon_gold
 		mana_stones += 1
 		gold_changed.emit(gold)
-		mana_changed.emit(mana_stones)
+		mana_stones_changed.emit(mana_stones)
 		log_message.emit("Derrotou monstro (+%d ouro)" % mon_gold)
 		mon_index += 1
 		spawn_monster()
@@ -303,18 +356,23 @@ func buy_item(item: Dictionary) -> bool:
 	inventory.append(gained)
 	inventory_changed.emit()
 	log_message.emit("Comprou %s" % item["name"])
-	# apply stat bonuses
 	if item.has("atk"):
-		atk += item["atk"]
-		stats_changed.emit(atk, max_hp)
+		atk_bonus += item["atk"]
 	if item.has("hp"):
-		max_hp += item["hp"]
+		hp_bonus += item["hp"]
 		hp = mini(hp + item["hp"], max_hp)
-		stats_changed.emit(atk, max_hp)
-		hp_changed.emit(hp, max_hp)
+	if item.has("def"):
+		def_bonus += item["def"]
+	if item.has("esp"):
+		esp_bonus += item["esp"]
+	if item.has("sorte"):
+		sorte_bonus += item["sorte"]
 	if item.has("mana"):
-		mana_stones += item["mana"]
-		mana_changed.emit(mana_stones)
+		mana_bonus += item["mana"]
+		mana_max += item["mana"]
+		mana_cur = mini(mana_cur + item["mana"], mana_max)
+		mana_resource_changed.emit(mana_cur, mana_max)
+	hero_stats()
 	save()
 	return true
 
@@ -322,13 +380,20 @@ func buy_item(item: Dictionary) -> bool:
 func save() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("hero", "level", level)
-	cfg.set_value("hero", "atk", atk)
 	cfg.set_value("hero", "hp", hp)
-	cfg.set_value("hero", "max_hp", max_hp)
 	cfg.set_value("hero", "gold", gold)
-	cfg.set_value("hero", "mana", mana_stones)
+	cfg.set_value("hero", "mana_stones", mana_stones)
+	cfg.set_value("hero", "mana_cur", mana_cur)
+	cfg.set_value("hero", "atk_bonus", atk_bonus)
+	cfg.set_value("hero", "hp_bonus", hp_bonus)
+	cfg.set_value("hero", "def_bonus", def_bonus)
+	cfg.set_value("hero", "esp_bonus", esp_bonus)
+	cfg.set_value("hero", "sorte_bonus", sorte_bonus)
+	cfg.set_value("hero", "mana_bonus", mana_bonus)
 	cfg.set_value("upgrades", "atk_cost", up_atk_cost)
 	cfg.set_value("upgrades", "hp_cost", up_hp_cost)
+	cfg.set_value("upgrades", "def_cost", up_def_cost)
+	cfg.set_value("upgrades", "esp_cost", up_esp_cost)
 	cfg.set_value("upgrades", "lvl_cost", up_lvl_cost)
 	if not dungeon.is_empty():
 		cfg.set_value("dungeon", "name", dungeon["name"])
@@ -341,15 +406,23 @@ func load_game() -> void:
 	if cfg.load(SAVE_PATH) != OK:
 		hero_stats()
 		hp = max_hp
+		mana_cur = mana_max
 		return
 	level = cfg.get_value("hero", "level", 1)
-	atk = cfg.get_value("hero", "atk", 10)
 	hp = cfg.get_value("hero", "hp", 100)
-	max_hp = cfg.get_value("hero", "max_hp", 100)
 	gold = cfg.get_value("hero", "gold", 0)
-	mana_stones = cfg.get_value("hero", "mana", 0)
+	mana_stones = cfg.get_value("hero", "mana_stones", 0)
+	mana_cur = cfg.get_value("hero", "mana_cur", 50)
+	atk_bonus = cfg.get_value("hero", "atk_bonus", 0)
+	hp_bonus = cfg.get_value("hero", "hp_bonus", 0)
+	def_bonus = cfg.get_value("hero", "def_bonus", 0)
+	esp_bonus = cfg.get_value("hero", "esp_bonus", 0)
+	sorte_bonus = cfg.get_value("hero", "sorte_bonus", 0)
+	mana_bonus = cfg.get_value("hero", "mana_bonus", 0)
 	up_atk_cost = cfg.get_value("upgrades", "atk_cost", 10)
 	up_hp_cost = cfg.get_value("upgrades", "hp_cost", 10)
+	up_def_cost = cfg.get_value("upgrades", "def_cost", 12)
+	up_esp_cost = cfg.get_value("upgrades", "esp_cost", 12)
 	up_lvl_cost = cfg.get_value("upgrades", "lvl_cost", 50)
 	inventory = cfg.get_value("inv", "items", [])
 	var dname: String = cfg.get_value("dungeon", "name", "")
@@ -360,16 +433,18 @@ func load_game() -> void:
 				mon_index = cfg.get_value("dungeon", "mon_index", 0)
 				spawn_monster()
 				break
-	if dungeon.is_empty():
-		hero_stats()
-		if hp > max_hp:
-			hp = max_hp
+	hero_stats()
+	if hp > max_hp:
+		hp = max_hp
+	if mana_cur > mana_max:
+		mana_cur = mana_max
 
 func _ready() -> void:
 	load_game()
 	level_changed.emit(level)
 	gold_changed.emit(gold)
-	mana_changed.emit(mana_stones)
-	stats_changed.emit(atk, max_hp)
+	mana_stones_changed.emit(mana_stones)
+	mana_resource_changed.emit(mana_cur, mana_max)
+	stats_changed.emit(atk, max_hp, def, esp, sorte)
 	hp_changed.emit(hp, max_hp)
 	inventory_changed.emit()

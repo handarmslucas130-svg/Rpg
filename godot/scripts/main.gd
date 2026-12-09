@@ -18,9 +18,13 @@ extends Control
 @onready var mon_name: Label = $VBox/Battle/Monster/VBox/Name
 @onready var upgrades: HBoxContainer = $VBox/Upgrades
 @onready var up_atk_btn: Button = $VBox/Upgrades/UpAtk
+@onready var up_def_btn: Button = $VBox/Upgrades/UpDef
+@onready var up_esp_btn: Button = $VBox/Upgrades/UpEsp
 @onready var up_hp_btn: Button = $VBox/Upgrades/UpHp
 @onready var up_lvl_btn: Button = $VBox/Upgrades/UpLvl
 @onready var cost_atk: Label = $VBox/Upgrades/UpAtk/Cost
+@onready var cost_def: Label = $VBox/Upgrades/UpDef/Cost
+@onready var cost_esp: Label = $VBox/Upgrades/UpEsp/Cost
 @onready var cost_hp: Label = $VBox/Upgrades/UpHp/Cost
 @onready var cost_lvl: Label = $VBox/Upgrades/UpLvl/Cost
 @onready var back_btn: Button = $VBox/Upgrades/Back
@@ -33,6 +37,7 @@ extends Control
 @onready var tab_container: TabContainer = $MenuPanel/VBox/Tabs
 @onready var shop_list: VBoxContainer = $MenuPanel/VBox/Tabs/Loja/Scroll/List
 @onready var inv_list: VBoxContainer = $MenuPanel/VBox/Tabs/Mochila/Scroll/List
+@onready var status_list: VBoxContainer = $MenuPanel/VBox/Tabs/Status/Scroll/List
 @onready var close_menu_btn: Button = $MenuPanel/VBox/CloseBtn
 @onready var save_btn: Button = $MenuPanel/VBox/Tabs/Ajustes/VBox/SaveBtn
 @onready var reset_btn: Button = $MenuPanel/VBox/Tabs/Ajustes/VBox/ResetBtn
@@ -168,7 +173,8 @@ func _refresh_shop_buttons() -> void:
 
 func _connect_signals() -> void:
 	GameState.gold_changed.connect(_on_gold)
-	GameState.mana_changed.connect(_on_mana)
+	GameState.mana_stones_changed.connect(_on_mana_stones)
+	GameState.mana_resource_changed.connect(_on_mana_resource)
 	GameState.level_changed.connect(_on_level)
 	GameState.stats_changed.connect(_on_stats)
 	GameState.hp_changed.connect(_on_hp)
@@ -191,6 +197,10 @@ func _connect_signals() -> void:
 	vol_slider.value_changed.connect(_on_volume_changed)
 	up_atk_btn.pressed.connect(func():
 		if GameState.upgrade_atk(): _refresh_upgrades())
+	up_def_btn.pressed.connect(func():
+		if GameState.upgrade_def(): _refresh_upgrades())
+	up_esp_btn.pressed.connect(func():
+		if GameState.upgrade_esp(): _refresh_upgrades())
 	up_hp_btn.pressed.connect(func():
 		if GameState.upgrade_hp(): _refresh_upgrades())
 	up_lvl_btn.pressed.connect(func():
@@ -206,8 +216,13 @@ func _on_gold(v: int) -> void:
 	_refresh_upgrades()
 	_refresh_shop_buttons()
 
-func _on_mana(v: int) -> void:
+func _on_mana_stones(v: int) -> void:
 	mana_label.text = "Mana %d" % v
+
+func _on_mana_resource(cur: int, mx: int) -> void:
+	if has_node("VBox/Header/Stats/MP"):
+		get_node("VBox/Header/Stats/MP").text = "MP %d/%d" % [cur, mx]
+	_refresh_status()
 
 func _on_level(v: int) -> void:
 	lvl_label.text = "Nível %d" % v
@@ -215,8 +230,9 @@ func _on_level(v: int) -> void:
 		_levelup_player.play()
 	_prev_level = v
 
-func _on_stats(atk: int, max_hp: int) -> void:
-	power_label.text = "Poder %d" % (atk + max_hp)
+func _on_stats(atk: int, max_hp: int, def: int, esp: int, sorte: int) -> void:
+	power_label.text = "Poder %d" % (atk + max_hp + def + esp + sorte)
+	_refresh_status()
 
 func _on_hp(cur: int, mx: int) -> void:
 	hero_bar.max_value = mx
@@ -353,21 +369,43 @@ func _refresh_all() -> void:
 	lvl_label.text = "Nível %d" % GameState.level
 	gold_label.text = "Ouro %d" % GameState.gold
 	mana_label.text = "Mana %d" % GameState.mana_stones
-	power_label.text = "Poder %d" % (GameState.atk + GameState.max_hp)
+	power_label.text = "Poder %d" % (GameState.atk + GameState.max_hp + GameState.def + GameState.esp + GameState.sorte)
 	combo_label.text = "Combo %d" % GameState.combo
 	hero_bar.max_value = GameState.max_hp
 	hero_bar.value = GameState.hp
 	hero_hp_text.text = "%d / %d" % [maxi(0, GameState.hp), GameState.max_hp]
 	_refresh_upgrades()
 	_refresh_shop_buttons()
+	_refresh_status()
 
 func _refresh_upgrades() -> void:
 	cost_atk.text = str(GameState.up_atk_cost)
+	cost_def.text = str(GameState.up_def_cost)
+	cost_esp.text = str(GameState.up_esp_cost)
 	cost_hp.text = str(GameState.up_hp_cost)
 	cost_lvl.text = str(GameState.up_lvl_cost)
 	up_atk_btn.disabled = GameState.gold < GameState.up_atk_cost
+	up_def_btn.disabled = GameState.gold < GameState.up_def_cost
+	up_esp_btn.disabled = GameState.gold < GameState.up_esp_cost
 	up_hp_btn.disabled = GameState.gold < GameState.up_hp_cost
 	up_lvl_btn.disabled = GameState.gold < GameState.up_lvl_cost
+
+func _refresh_status() -> void:
+	for c in status_list.get_children():
+		c.queue_free()
+	var rows := [
+		["ATK", GameState.atk],
+		["HP", GameState.max_hp],
+		["DEF", GameState.def],
+		["ESP", GameState.esp],
+		["Sorte", GameState.sorte],
+		["Mana Max", GameState.mana_max],
+		["Mana Atual", GameState.mana_cur],
+	]
+	for r in rows:
+		var lbl := Label.new()
+		lbl.text = "%s: %d" % [r[0], r[1]]
+		status_list.add_child(lbl)
 
 func _refresh_inventory() -> void:
 	for c in inv_list.get_children():

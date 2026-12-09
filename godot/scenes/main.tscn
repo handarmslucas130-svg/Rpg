@@ -48,6 +48,10 @@ text = "Ouro 0"
 layout_mode = 2
 text = "Mana 0"
 
+[node name="MP" type="Label" parent="VBox/Header/Stats"]
+layout_mode = 2
+text = "MP 50/50"
+
 [node name="Power" type="Label" parent="VBox/Header/Stats"]
 layout_mode = 2
 text = "Poder 0"
@@ -142,6 +146,34 @@ anchor_right = 0.5
 anchor_bottom = 1.0
 offset_top = -18.0
 text = "10"
+
+[node name="UpDef" type="Button" parent="VBox/Upgrades"]
+layout_mode = 2
+text = "DEF"
+
+[node name="Cost" type="Label" parent="VBox/Upgrades/UpDef"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -18.0
+text = "12"
+
+[node name="UpEsp" type="Button" parent="VBox/Upgrades"]
+layout_mode = 2
+text = "ESP"
+
+[node name="Cost" type="Label" parent="VBox/Upgrades/UpEsp"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -18.0
+text = "12"
 
 [node name="UpHp" type="Button" parent="VBox/Upgrades"]
 layout_mode = 2
@@ -270,6 +302,19 @@ text = "Fechar"
 [node name="Tabs" type="TabContainer" parent="MenuPanel/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
+
+[node name="Status" type="Control" parent="MenuPanel/VBox/Tabs"]
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="MenuPanel/VBox/Tabs/Status"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="List" type="VBoxContainer" parent="MenuPanel/VBox/Tabs/Status/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
 
 [node name="Loja" type="Control" parent="MenuPanel/VBox/Tabs"]
 layout_mode = 2
