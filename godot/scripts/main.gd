@@ -105,8 +105,15 @@ func _ready() -> void:
 		return
 	_apply_safe_area()
 	get_viewport().size_changed.connect(_apply_safe_area)
+	# keep the root background behind every screen (prevents the start/char-create screens from being covered)
+	var _root_bg := get_node_or_null("Bg")
+	if _root_bg != null:
+		move_child(_root_bg, 0)
 	# show start screen first
 	start_screen.visible = true
+	# load screen backgrounds early so the first frame already has the start image
+	_add_screen_bg(start_screen, "res://assets/ui/screens/tela-inicial.jpg")
+	_add_screen_bg(char_create, "res://assets/ui/screens/tela-de-selecao.jpg")
 	game_root.visible = false
 	menu_btn.visible = false
 	dungeon_select.visible = false
@@ -133,8 +140,6 @@ func _ready() -> void:
 	_build_achievements()
 	_build_onboarding_screens()
 	_build_attrs_screen()
-	_add_screen_bg(start_screen, "res://assets/ui/screens/tela-inicial.jpg")
-	_add_screen_bg(char_create, "res://assets/ui/screens/tela-de-selecao.jpg")
 	_build_missions()
 	_build_craft()
 	_build_leaderboard()
@@ -721,20 +726,24 @@ func _on_volume_changed(v: float) -> void:
 	_gs.save_settings()
 
 func _add_screen_bg(parent: Control, path: String) -> void:
-	var old_bg = parent.get_node_or_null("Bg")
-	if old_bg:
-		old_bg.visible = false
 	if not ResourceLoader.exists(path):
 		return
+	var tex = load(path)
+	if tex == null:
+		return
+	var old_bg = parent.get_node_or_null("Bg")
+	# keep the old (dark) background visible as a fallback so a failed texture load never leaves a black screen
 	var bg := TextureRect.new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	bg.texture = load(path)
+	bg.texture = tex
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bg.z_index = -10
 	parent.add_child(bg)
-	parent.move_child(bg, 0)
+	if old_bg:
+		parent.move_child(bg, old_bg.get_index() + 1)
+	else:
+		parent.move_child(bg, 0)
 
 func _build_onboarding_screens() -> void:
 	# Team select screen
@@ -1009,11 +1018,19 @@ func _apply_safe_area() -> void:
 		offset_bottom = 0
 		print("SAFEAREA unavailable; using full viewport")
 		return
-	offset_left = safe.position.x
-	offset_top = safe.position.y
-	offset_right = safe.end.x - vp.x
-	offset_bottom = safe.end.y - vp.y
-	print("SAFEAREA pos=", safe.position, " size=", safe.size, " insets=", Vector4(safe.position.x, safe.position.y, vp.x - safe.end.x, vp.y - safe.end.y))
+	# clamp insets so a bad report cannot collapse the layout to zero/negative size
+	var left_inset: int = clampi(safe.position.x, 0, int(vp.x) - 1)
+	var top_inset: int = clampi(safe.position.y, 0, int(vp.y) - 1)
+	var right_inset: int = clampi(int(vp.x) - safe.end.x, 0, int(vp.x) - 1)
+	var bottom_inset: int = clampi(int(vp.y) - safe.end.y, 0, int(vp.y) - 1)
+	# reject reports that would shrink the UI too much or collapse it
+	if left_inset + right_inset >= vp.x or top_inset + bottom_inset >= vp.y or left_inset + right_inset > int(vp.x) / 3 or top_inset + bottom_inset > int(vp.y) / 3:
+		left_inset = 0; top_inset = 0; right_inset = 0; bottom_inset = 0
+	offset_left = left_inset
+	offset_top = top_inset
+	offset_right = -right_inset
+	offset_bottom = -bottom_inset
+	print("SAFEAREA pos=", safe.position, " size=", safe.size, " insets=", Vector4(left_inset, top_inset, right_inset, bottom_inset))
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
