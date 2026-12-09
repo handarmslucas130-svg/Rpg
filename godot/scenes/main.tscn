@@ -289,11 +289,12 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -90.0
+offset_left = -180.0
 offset_top = 8.0
 offset_right = -8.0
-offset_bottom = 40.0
+offset_bottom = 72.0
 text = "Menu"
+theme_override_font_sizes/font_size = 48
 
 [node name="TickTimer" type="Timer" parent="."]
 wait_time = 1.0
