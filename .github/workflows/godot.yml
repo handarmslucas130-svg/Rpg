@@ -1,32 +1,76 @@
 name: Godot CI
-
 on:
   push:
   workflow_dispatch:
-
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
-    container:
-      image: barichello/godot-ci:4.3.0
     steps:
       - name: Checkout
         uses: actions/checkout@v5
-
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+      - name: Install Android platform and build tools
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+      - name: Cache Godot editor and export templates
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-4.3-android-v1
+      - name: Install Godot 4.3
+        run: |
+          if [ ! -x "$HOME/godot/godot" ]; then
+            mkdir -p "$HOME/godot"
+            curl -L --retry 3 -o /tmp/godot.zip \
+              "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip"
+            unzip -o /tmp/godot.zip -d /tmp/godot-dl
+            mv /tmp/godot-dl/Godot_v4.3-stable_linux.x86_64 "$HOME/godot/godot"
+            chmod +x "$HOME/godot/godot"
+          fi
+          "$HOME/godot/godot" --version
+      - name: Install Android export templates
+        run: |
+          DIR="$HOME/.local/share/godot/export_templates/4.3.stable"
+          if [ ! -f "$DIR/android_debug.apk" ]; then
+            mkdir -p "$DIR"
+            curl -L --retry 3 -o /tmp/templates.tpz \
+              "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz"
+            unzip -j /tmp/templates.tpz \
+              "templates/android_debug.apk" "templates/android_release.apk" -d "$DIR"
+          fi
+          ls -lh "$DIR"
+      - name: Configure Android SDK and debug key
+        run: |
+          if [ ! -f "$HOME/debug.keystore" ]; then
+            keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android \
+              -keystore "$HOME/debug.keystore" -storepass android \
+              -dname "CN=Android Debug,O=Android,C=US" -validity 9999 -deststoretype pkcs12
+          fi
+          if [ ! -f "$SETTINGS" ]; then
+            printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\n' > "$SETTINGS"
+          fi
+          {
+            echo "export/android/android_sdk_path = \"$ANDROID_HOME\""
+          } >> "$SETTINGS"
       - name: Import project
-        run: godot --headless --path godot --import
-
+        run: $HOME/godot/godot --headless --path godot --import
       - name: Smoke test
-        run: SMOKE=1 godot --headless --path godot res://scenes/main.tscn
-
+        run: SMOKE=1 $HOME/godot/godot --headless --path godot res://scenes/main.tscn
       - name: Gamepad focus test
-        run: godot --headless --path godot --script res://tests/gamepad_test.gd
-
-      - name: Export debug APK (signed with CI debug keystore)
+        run: $HOME/godot/godot --headless --path godot --script res://tests/gamepad_test.gd
+      - name: Export debug APK
         run: |
           mkdir -p build
-          godot --headless --path godot --export-debug "Android" "$(pwd)/build/sombra.apk"
-
+          "$HOME/godot/godot" --headless --path godot --export-debug "Android" "$(pwd)/build/sombra.apk"
       - name: Verify APK exists and is signed
         run: |
           set -e
@@ -34,14 +78,12 @@ jobs:
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | head -1)"
           test -n "$APKSIGNER"
           "$APKSIGNER" verify --verbose build/sombra.apk
-
       - name: Upload APK
         uses: actions/upload-artifact@v5
         with:
           name: sombra-apk
           path: build/sombra.apk
           retention-days: 30
-
   emulator:
     needs: build-and-test
     if: github.ref == 'refs/heads/main'
@@ -52,13 +94,11 @@ jobs:
         with:
           name: sombra-apk
           path: build
-
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-
       - name: Run emulator checks
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -69,7 +109,6 @@ jobs:
           disable-animations: true
           script: |
             set -e
-
             tap_from_log() {
               TAG="$1"
               LINE="$(adb logcat -d | grep "$TAG" | tail -1)"
@@ -87,7 +126,6 @@ jobs:
               echo "tap ${TAG} at $X $Y"
               adb shell input tap "$X" "$Y"
             }
-
             dump_ui() {
               NAME="$1"
               OK=0
@@ -110,19 +148,15 @@ jobs:
                 exit 1
               fi
             }
-
             echo "== enable notch emulation for safe-area test =="
             adb shell cmd overlay enable com.android.internal.display.cutout.emulation.tall || true
-
             echo "== install =="
             adb install -r build/sombra.apk
-
             echo "== launch =="
             adb logcat -c
             adb shell monkey -p com.sombra.monarca -c android.intent.category.LAUNCHER 1
             sleep 20
             dump_ui launch
-
             echo "== safe area logged by app =="
             if adb logcat -d | grep -q "SAFEAREA"; then
               adb logcat -d | grep "SAFEAREA" | tail -1
@@ -130,7 +164,6 @@ jobs:
               echo "NO SAFEAREA LOG"
               exit 1
             fi
-
             echo "== touch start button =="
             tap_from_log "STARTBTN"
             sleep 3
@@ -141,12 +174,10 @@ jobs:
               echo "CHAR_CREATE_NOT_OPENED"
               exit 1
             fi
-
             echo "== enter game =="
             tap_from_log "STARTGAMEBTN"
             sleep 3
             dump_ui game
-
             echo "== open menu =="
             tap_from_log "MENUBTN"
             sleep 2
@@ -157,7 +188,6 @@ jobs:
               echo "MENU_NOT_OPENED"
               exit 1
             fi
-
             echo "== back closes menu =="
             adb shell input keyevent 4
             sleep 2
@@ -168,14 +198,12 @@ jobs:
               echo "MENU_NOT_CLOSED"
               exit 1
             fi
-
             if adb shell pidof com.sombra.monarca >/dev/null; then
               echo "APP_ALIVE_AFTER_BACK"
             else
               echo "APP_QUIT_ON_BACK"
               exit 1
             fi
-
       - name: Upload uiautomator dumps
         if: always()
         uses: actions/upload-artifact@v5

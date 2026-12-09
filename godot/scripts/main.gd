@@ -70,6 +70,8 @@ var _dying: bool = false
 var _shop_gold_lbl: Label
 var _vitals_lbl: Label
 var _mon_squash_tween: Tween
+var _equip_dialog: ConfirmationDialog
+var _pending_equip_idx: int = -1
 var _mon_flash_tween: Tween
 var _battle_zoom_tween: Tween
 
@@ -290,6 +292,10 @@ func _connect_signals() -> void:
 	reset_dialog.confirmed.connect(_on_reset)
 	add_child(reset_dialog)
 	reset_btn.pressed.connect(func(): reset_dialog.popup_centered())
+	_equip_dialog = ConfirmationDialog.new()
+	_equip_dialog.title = "Equipar item"
+	_equip_dialog.confirmed.connect(_on_equip_confirmed)
+	add_child(_equip_dialog)
 	vol_slider.value_changed.connect(_on_volume_changed)
 	up_atk_btn.pressed.connect(func():
 		if _gs.upgrade_atk(): _refresh_upgrades())
@@ -825,10 +831,30 @@ func _refresh_inventory() -> void:
 		eq.text = "Equipar"
 		eq.disabled = str(item.get("slot_key", "")) == ""
 		var idx := i
-		eq.pressed.connect(func(): _gs.equip_item(idx))
+		eq.pressed.connect(func():
+			_pending_equip_idx = idx
+			var it: Dictionary = item
+			if idx >= 0 and idx < _gs.inventory.size():
+				it = _gs.inventory[idx]
+			var key := str(it.get("slot_key", ""))
+			var slot_name := str(it.get("slot", _gs._slot_label(key)))
+			var stats := _item_stats_text(it).strip_edges()
+			var msg := "Equipar %s no slot %s?" % [it.get("name", "Item"), slot_name]
+			if stats != "":
+				msg += "\n" + stats
+			if _gs.equipped.has(key):
+				var old: Dictionary = _gs.equipped[key]
+				msg += "\nSubstitui: %s" % old.get("name", "?")
+			_equip_dialog.dialog_text = msg
+			_equip_dialog.popup_centered())
 		row.add_child(lbl)
 		row.add_child(eq)
 		inv_list.add_child(row)
+
+func _on_equip_confirmed() -> void:
+	if _pending_equip_idx >= 0:
+		_gs.equip_item(_pending_equip_idx)
+	_pending_equip_idx = -1
 
 # Floating damage text
 func show_damage(text: String, x: float, y: float, color: Color = Color(1, 0.32, 0.32)) -> void:
