@@ -22,6 +22,7 @@ signal damage_dealt_to_hero(amount: int)
 # ---------- State ----------
 var hero_name: String = "Sable"
 var hero_id: String = "sable"
+var team: Array = []
 var level: int = 1
 var atk: int = 10
 var max_hp: int = 100
@@ -325,8 +326,8 @@ const SETTINGS_TMP := "user://settings.json.tmp"
 
 # ---------- Hero stats ----------
 func hero_stats() -> void:
-	atk = int(round(10.0 * pow(1.14, level))) + atk_bonus + point_bonus["atk"]
-	max_hp = int(round(100.0 * pow(1.12, level))) + hp_bonus + point_bonus["hp"] * 3
+	atk = int(round(10.0 * pow(1.14, level))) + atk_bonus + point_bonus["atk"] + team.size() * 3
+	max_hp = int(round(100.0 * pow(1.12, level))) + hp_bonus + point_bonus["hp"] * 3 + team.size() * 15
 	def = int(round(5.0 * pow(1.10, level))) + def_bonus + point_bonus["def"]
 	esp = int(round(8.0 * pow(1.13, level))) + esp_bonus + point_bonus["esp"]
 	sorte = int(round(5.0 * pow(1.08, level))) + sorte_bonus + point_bonus["sorte"]
@@ -816,7 +817,7 @@ func _save_to(save_path: String, tmp_path: String) -> void:
 			"mana_cur": mana_cur, "atk_bonus": atk_bonus, "hp_bonus": hp_bonus,
 			"def_bonus": def_bonus, "esp_bonus": esp_bonus, "sorte_bonus": sorte_bonus,
 			"mana_bonus": mana_bonus, "hero_name": hero_name, "hero_id": hero_id,
-			"stat_points": stat_points, "point_bonus": point_bonus,
+			"stat_points": stat_points, "point_bonus": point_bonus, "team": team,
 		},
 		"upgrades": {
 			"atk_cost": up_atk_cost, "hp_cost": up_hp_cost, "def_cost": up_def_cost,
@@ -872,6 +873,7 @@ func load_game() -> void:
 	mana_bonus = int(h.get("mana_bonus", 0))
 	hero_name = str(h.get("hero_name", "Sable"))
 	hero_id = str(h.get("hero_id", "sable"))
+	team = h.get("team", [])
 	stat_points = int(h.get("stat_points", 0))
 	point_bonus = h.get("point_bonus", {"atk":0,"hp":0,"def":0,"esp":0,"sorte":0,"mana":0})
 	var u: Dictionary = data.get("upgrades", {})

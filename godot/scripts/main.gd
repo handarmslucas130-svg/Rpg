@@ -49,6 +49,7 @@ var _gs: Node
 @onready var tab_container: TabContainer = $MenuPanel/VBox/Tabs
 @onready var shop_list: VBoxContainer = $MenuPanel/VBox/Tabs/Loja/Scroll/List
 @onready var inv_list: VBoxContainer = $MenuPanel/VBox/Tabs/Mochila/Scroll/List
+@onready var team_list: VBoxContainer = $MenuPanel/VBox/Tabs/Equipe/Scroll/List
 @onready var attr_list: VBoxContainer = $MenuPanel/VBox/Tabs/Personagem/Scroll/List
 @onready var close_menu_btn: Button = $MenuPanel/VBox/TitleBar/CloseBtn
 @onready var save_btn: Button = $MenuPanel/VBox/Tabs/Ajustes/VBox/SaveBtn
@@ -107,6 +108,7 @@ func _ready() -> void:
 		hero_img.texture = load("res://assets/heroes/sable.png")
 	_build_dungeon_grid()
 	_build_shop()
+	_build_team()
 	_connect_signals()
 	tick_timer.timeout.connect(_on_tick)
 	tick_timer.start()
@@ -261,6 +263,56 @@ func _refresh_shop_buttons() -> void:
 		var item: Dictionary = row.get_meta("item")
 		var btn: Button = row.get_child(row.get_child_count() - 1)
 		btn.disabled = _gs.gold < int(item["cost"]) or _gs.level < int(item.get("min_level", 1))
+
+func _build_team() -> void:
+	for c in team_list.get_children():
+		c.queue_free()
+	var heroes := ["sable", "seraphine", "bjorn", "elyra", "kael", "aurelia", "vesper", "noctis"]
+	for h in heroes:
+		var btn := Button.new()
+		btn.custom_minimum_size = Vector2(0, 40)
+		var hbox := HBoxContainer.new()
+		var img := TextureRect.new()
+		img.custom_minimum_size = Vector2(32, 32)
+		img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		if ResourceLoader.exists("res://assets/heroes/%s.png" % h):
+			img.texture = load("res://assets/heroes/%s.png" % h)
+		var lbl := Label.new()
+		lbl.text = h.capitalize()
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		hbox.add_child(img)
+		hbox.add_child(lbl)
+		btn.add_child(hbox)
+		btn.pressed.connect(func(): _toggle_team_member(h))
+		team_list.add_child(btn)
+	_refresh_team()
+
+func _toggle_team_member(h: String) -> void:
+	if _gs.team.has(h):
+		_gs.team.erase(h)
+	else:
+		if _gs.team.size() >= 3:
+			_on_log("Equipe cheia (max 3)")
+			return
+		if h == _gs.hero_id:
+			_on_log("Heroi principal ja na equipe")
+			return
+		_gs.team.append(h)
+	_gs.hero_stats()
+	_gs.save()
+	_refresh_team()
+	_refresh_all()
+
+func _refresh_team() -> void:
+	var i := 0
+	var heroes := ["sable", "seraphine", "bjorn", "elyra", "kael", "aurelia", "vesper", "noctis"]
+	for btn in team_list.get_children():
+		if i >= heroes.size():
+			break
+		var h: String = heroes[i]
+		btn.modulate = Color(1, 0.85, 0.2) if _gs.team.has(h) else Color(1, 1, 1)
+		i += 1
 
 func _connect_signals() -> void:
 	_gs.gold_changed.connect(_on_gold)
