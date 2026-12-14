@@ -1034,6 +1034,7 @@ func _on_gold(v: int) -> void:
 
 func _on_mana_stones(v: int) -> void:
 	mana_label.text = "Mana %d" % v
+	_refresh_attrs()
 
 func _on_mana_resource(cur: int, mx: int) -> void:
 	if has_node("VBox/Header/Stats/MP"):

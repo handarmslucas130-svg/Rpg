@@ -26,6 +26,7 @@ var hero_id: String = "sable"
 var team: Array = []
 var total_kills: int = 0
 var total_gold_earned: int = 0
+var boss_kills: int = 0
 var last_daily_claim: String = ""
 var achievements: Array = []
 var missions: Array = []
@@ -430,6 +431,8 @@ func tick(delta: float = 1.0) -> void:
 		total_gold_earned += mon_gold
 		mana_stones += 1
 		var _is_boss_kill: bool = (mon_index + 1) % 5 == 0
+		if _is_boss_kill:
+			boss_kills += 1
 		var _exp_gain: int = mon_gold if mon_gold > 0 else 10
 		if _is_boss_kill:
 			_exp_gain *= 3
@@ -536,7 +539,7 @@ func check_achievements() -> void:
 			"level_10":
 				unlock = level >= 10
 			"boss_slayer":
-				unlock = total_kills >= 5
+				unlock = boss_kills >= 1
 			"rich":
 				unlock = gold >= 1000 or total_gold_earned >= 1000
 			"combo_10":
@@ -556,9 +559,9 @@ func _update_missions() -> void:
 			"m2":
 				prog = level
 			"m3":
-				prog = 0
+				prog = int(m.get("progress", 0))
 			"m4":
-				prog = 0
+				prog = boss_kills
 		m["progress"] = prog
 		if prog >= int(m.get("target", 1)):
 			m["completed"] = true
@@ -800,6 +803,7 @@ func reset_points() -> void:
 	stat_points += total
 	hero_stats()
 	stat_points_changed.emit(stat_points)
+	save()
 
 func use_mana_stone() -> bool:
 	if mana_stones <= 0:
@@ -811,7 +815,6 @@ func use_mana_stone() -> bool:
 	log_message.emit("Pedra de Mana usada (+5 Mana)")
 	save()
 	return true
-	save()
 
 # ---------- Shop / equipment ----------
 func _item_power(rarity: String) -> int:
@@ -1050,9 +1053,15 @@ func reset() -> void:
 	hero_name = "Sable"
 	hero_id = "sable"
 	level = 1
-	atk_bonus = 0; hp_bonus = 0; def_bonus = 0; esp_bonus = 0; sorte_bonus = 0; mana_bonus = 0
-	point_bonus = {"atk": 0, "hp": 0, "def": 0, "esp": 0, "sorte": 0, "mana": 0}
+	atk_bonus = 0; hp_bonus = 0; def_bonus = 0; esp_bonus = 0; sorte_bonus = 0; mana_bonus = 0; inteligencia_bonus = 0
+	point_bonus = {"atk": 0, "hp": 0, "def": 0, "esp": 0, "sorte": 0, "inteligencia": 0, "mana": 0}
 	stat_points = 0
+	total_kills = 0
+	total_gold_earned = 0
+	boss_kills = 0
+	exp = 0
+	exp_to_next = 100
+	boss_kills = 0
 	gold = 0; mana_stones = 0
 	inventory.clear()
 	equipped.clear()
@@ -1121,7 +1130,7 @@ func _save_to(save_path: String, tmp_path: String) -> void:
 		"inv": {"items": inventory},
 		"equip": equipped,
 		"features": {
-			"total_kills": total_kills, "total_gold_earned": total_gold_earned,
+			"total_kills": total_kills, "total_gold_earned": total_gold_earned, "boss_kills": boss_kills,
 			"last_daily_claim": last_daily_claim, "achievements": achievements,
 			"missions": missions, "leaderboard": leaderboard,
 		},
@@ -1192,6 +1201,7 @@ func load_game() -> void:
 	var feat: Dictionary = data.get("features", {})
 	total_kills = int(feat.get("total_kills", 0))
 	total_gold_earned = int(feat.get("total_gold_earned", 0))
+	boss_kills = int(feat.get("boss_kills", 0))
 	last_daily_claim = str(feat.get("last_daily_claim", ""))
 	var ach = feat.get("achievements", [])
 	if ach is Array and not ach.is_empty():
